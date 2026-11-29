@@ -116,7 +116,8 @@ struct DiagnosticsSummaryTests {
             let hardware = model.range(of: #"^[A-Za-z]+[0-9]+,[0-9]+$"#, options: .regularExpression) != nil
             #expect(model == "Mac" || hardware, "unexpected device model: \(model)")
         #else
-            #expect(!model.isEmpty)
+            let hardware = model.range(of: #"^[A-Za-z]+[0-9]+,[0-9]+$"#, options: .regularExpression) != nil
+            #expect(model == "iOS" || hardware, "unexpected device model: \(model)")
         #endif
     }
 

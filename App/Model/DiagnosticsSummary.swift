@@ -1,10 +1,6 @@
 import Foundation
 import VaultIndex
 
-#if os(iOS)
-    import UIKit
-#endif
-
 /// Plain-text diagnostics export. Carries no vault paths, person names, or place names.
 struct DiagnosticsSummary: Sendable {
     enum VaultKindLabel: String, Sendable {
@@ -150,21 +146,27 @@ struct DiagnosticsSummary: Sendable {
     /// Hardware model for the Device line. Never the computer's localized host name.
     static func deviceModelLabel() -> String {
         #if os(macOS)
-            return hardwareModel() ?? "Mac"
+            return hardwareModel("hw.model") ?? "Mac"
         #else
-            return UIDevice.current.model
+            // `UIDevice` is main-actor isolated; the sysctl code ("iPhone17,1") needs no actor.
+            #if targetEnvironment(simulator)
+                if let simulated = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"],
+                    !simulated.isEmpty
+                {
+                    return simulated
+                }
+            #endif
+            return hardwareModel("hw.machine") ?? "iOS"
         #endif
     }
 
-    #if os(macOS)
-        private static func hardwareModel() -> String? {
-            var size = 0
-            sysctlbyname("hw.model", nil, &size, nil, 0)
-            guard size > 0 else { return nil }
-            var machine = [CChar](repeating: 0, count: Int(size))
-            guard sysctlbyname("hw.model", &machine, &size, nil, 0) == 0 else { return nil }
-            let bytes = machine.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }
-            return String(decoding: bytes, as: UTF8.self)
-        }
-    #endif
+    private static func hardwareModel(_ name: String) -> String? {
+        var size = 0
+        sysctlbyname(name, nil, &size, nil, 0)
+        guard size > 0 else { return nil }
+        var machine = [CChar](repeating: 0, count: Int(size))
+        guard sysctlbyname(name, &machine, &size, nil, 0) == 0 else { return nil }
+        let bytes = machine.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }
+        return String(decoding: bytes, as: UTF8.self)
+    }
 }

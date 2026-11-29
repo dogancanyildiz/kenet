@@ -22,6 +22,25 @@ struct AppLaunchClockTests {
         #expect(clock() == clock())
     }
 
+    @Test func tourWithADateFreezesThatDayAndTime() {
+        let clock = AppLaunchPolicy.clockNow(
+            environment: ["KENET_UITEST_VAULT": "/tmp/vault", "KENET_UITEST_CLOCK": "2026-09-27T09:41"],
+            calendar: Self.calendar, now: Self.evening)
+        let parts = Self.calendar.dateComponents([.year, .month, .day, .hour, .minute], from: clock())
+        #expect([parts.year, parts.month, parts.day, parts.hour, parts.minute] == [2026, 9, 27, 9, 41])
+    }
+
+    @Test func badDatedValuesAreIgnored() {
+        for value in [
+            "2026-13-01T09:41", "2026-02-30T09:41", "2026-9-27T09:41", "2026-09-27T25:00", "2026-09-27", "T09:41",
+        ] {
+            #expect(
+                AppLaunchPolicy.frozenClock(
+                    environment: ["KENET_UITEST_VAULT": "/tmp/vault", "KENET_UITEST_CLOCK": value]) == nil,
+                "\(value)")
+        }
+    }
+
     @Test func withoutAVaultOrWithABadValueTheClockRuns() {
         let cases: [[String: String]] = [
             ["KENET_UITEST_CLOCK": "09:41"],

@@ -63,7 +63,9 @@ enum AppLaunchPolicy {
             if uiTestVaultPath(environment: environment) != nil {
                 switch environment[uiTestCalendarKey] {
                 case "memory": return InMemoryCalendarSource()
-                case "sample": return InMemoryCalendarSource(events: InMemoryCalendarSource.sampleEvents(on: Date()))
+                case "sample":
+                    return InMemoryCalendarSource(
+                        events: InMemoryCalendarSource.sampleEvents(on: currentInstant(environment: environment)))
                 default: break
                 }
             }
@@ -71,8 +73,9 @@ enum AppLaunchPolicy {
         return EventKitCalendarSource()
     }
 
-    /// DEBUG-only wall clock for the screen tour: `HH:mm` freezes `clockNow` at that time of
-    /// today, so the quick-entry time and the greeting match the simulator's 9:41 status bar.
+    /// DEBUG-only wall clock for the screen tour: `HH:mm` freezes the app's clock at that time of
+    /// today; `YYYY-MM-DDTHH:mm` freezes it at that day and time (the store tour pins the sample
+    /// vault's last day). The quick-entry time and the greeting match the simulator's 9:41 status bar.
     static let uiTestClockKey = "KENET_UITEST_CLOCK"
 
     /// The app's `clockNow`: `Date()` unless a UI test with a vault asks for a frozen time.
@@ -101,13 +104,22 @@ enum AppLaunchPolicy {
         return nil
     }
 
-    /// `HH:mm` on the day of `now`; nil for anything else.
+    /// `HH:mm` on the day of `now`, or `YYYY-MM-DDTHH:mm` on that day; nil for anything else.
     static func fixedTime(_ value: String, calendar: Calendar, now: Date) -> Date? {
-        let parts = value.split(separator: ":", omittingEmptySubsequences: false)
-        guard parts.count == 2, let hour = Int(parts[0]), let minute = Int(parts[1]),
-            (0..<24).contains(hour), (0..<60).contains(minute)
-        else { return nil }
-        return calendar.date(bySettingHour: hour, minute: minute, second: 0, of: now)
+        LocalDay.fixedTime(value, calendar: calendar, now: now)
+    }
+
+    /// "Now" for code that has no `clockNow`: the frozen instant of a UI test, else `Date()`.
+    static func currentInstant(environment: [String: String]) -> Date {
+        let now = Date()
+        #if DEBUG
+            if uiTestVaultPath(environment: environment) != nil, let value = environment[uiTestClockKey],
+                let fixed = fixedTime(value, calendar: .current, now: now)
+            {
+                return fixed
+            }
+        #endif
+        return now
     }
 
     /// Days read the calendar on their own when the app starts normally, or in a UI test whose

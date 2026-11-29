@@ -68,12 +68,21 @@ final class ScreenTourDriver {
     /// Whether the launched app shows the split shell (sidebar) rather than tabs; asked once per launch.
     private var splitShellCache: Bool?
 
+    /// The tour's day: the last day file of `Fixtures/vaults/sample/diary/` (the one place to change).
+    nonisolated static let tourDay = "2026-09-27"
+
     /// Turkish is the development language: the label fallbacks below are Turkish source keys.
     nonisolated static let turkish = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
+    /// `KENET_SCREEN_TOUR_LANG=en` runs the tour in English (store screenshots). Rows picked by a
+    /// Turkish label that the English UI does not match are listed in `atlananlar.txt`.
+    nonisolated static var defaultLanguage: [String] {
+        ProcessInfo.processInfo.environment["KENET_SCREEN_TOUR_LANG"] == "en"
+            ? ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"] : turkish
+    }
 
     init(
         directory: URL, vaultURL: URL, test: XCTestCase, dumpsTree: Bool,
-        launchArguments: [String] = ScreenTourDriver.turkish, launchEnvironment: [String: String] = [:]
+        launchArguments: [String] = ScreenTourDriver.defaultLanguage, launchEnvironment: [String: String] = [:]
     ) {
         self.directory = directory
         self.vaultURL = vaultURL
@@ -89,11 +98,12 @@ final class ScreenTourDriver {
     private static func launch(
         vaultURL: URL, arguments: [String], environment: [String: String]
     ) -> XCUIApplication {
-        // The app's clock matches the simulator's 9:41 status bar (quick-entry time, greeting); the
-        // calendar is an in-memory one with today's fictional events (no permission band).
+        // The app's clock matches the simulator's 9:41 status bar (quick-entry time, greeting) on the
+        // sample vault's last day, so the screens are never empty in the month the tour runs; the
+        // calendar is an in-memory one with that day's fictional events (no permission band).
         UITestSupport.launchApp(
             vaultURL: vaultURL, quickEntryText: nil, extraArguments: arguments,
-            extraEnvironment: ["KENET_UITEST_CLOCK": "09:41", "KENET_UITEST_CALENDAR": "sample"]
+            extraEnvironment: ["KENET_UITEST_CLOCK": "\(tourDay)T09:41", "KENET_UITEST_CALENDAR": "sample"]
                 .merging(environment) { _, new in new })
     }
 
@@ -255,15 +265,60 @@ final class ScreenTourDriver {
         return nil
     }
 
+    /// English tour only: the Turkish label (a source key of the String Catalog) plus its English
+    /// translation, so every label lookup below matches in either language. The script passes the
+    /// catalog path in `KENET_SCREEN_TOUR_CATALOG`. Turkish tour: just the label.
+    nonisolated static func variants(_ label: String) -> [String] {
+        guard ProcessInfo.processInfo.environment["KENET_SCREEN_TOUR_LANG"] == "en" else { return [label] }
+        var result = [label]
+        if let english = catalogEnglish[label] { result.append(english) }
+        // Date labels: "27 Eyl" reads "Sep 27" (and "27 Sep" in some layouts).
+        let months = [
+            "Oca": "Jan", "Şub": "Feb", "Mar": "Mar", "Nis": "Apr", "May": "May", "Haz": "Jun",
+            "Tem": "Jul", "Ağu": "Aug", "Eyl": "Sep", "Eki": "Oct", "Kas": "Nov", "Ara": "Dec",
+        ]
+        let parts = label.split(separator: " ")
+        if parts.count == 2, let month = months[String(parts[1])], Int(parts[0]) != nil {
+            result += ["\(month) \(parts[0])", "\(parts[0]) \(month)"]
+        }
+        return result
+    }
+
+    nonisolated private static let catalogEnglish: [String: String] = {
+        guard let path = ProcessInfo.processInfo.environment["KENET_SCREEN_TOUR_CATALOG"],
+            let data = FileManager.default.contents(atPath: path),
+            let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+            let strings = root["strings"] as? [String: Any]
+        else { return [:] }
+        var map: [String: String] = [:]
+        for (key, value) in strings {
+            guard let entry = value as? [String: Any], let locs = entry["localizations"] as? [String: Any],
+                let en = locs["en"] as? [String: Any], let unit = en["stringUnit"] as? [String: Any],
+                let text = unit["value"] as? String
+            else { continue }
+            map[key] = text
+        }
+        return map
+    }()
+
+    private static func anyOf(_ keyPaths: [String], _ label: String) -> NSPredicate {
+        let clauses = variants(label).map { _ in keyPaths.map { "\($0) ==[c] %@" }.joined(separator: " OR ") }
+        let args = variants(label).flatMap { text in keyPaths.map { _ in text } }
+        return NSPredicate(format: clauses.joined(separator: " OR "), argumentArray: args)
+    }
+
     static func exact(_ label: String) -> NSPredicate {
-        NSPredicate(format: "label ==[c] %@", label)
+        anyOf(["label"], label)
     }
 
     /// Matches "Ad", "Ad, değer" and "Etiket, Ad": a menu picker reads its title with its value.
     static func loose(_ label: String) -> NSPredicate {
-        NSPredicate(
-            format: "label ==[c] %@ OR label BEGINSWITH[c] %@ OR label ENDSWITH[c] %@",
-            label, label + ",", ", " + label)
+        let predicates = variants(label).map {
+            NSPredicate(
+                format: "label ==[c] %@ OR label BEGINSWITH[c] %@ OR label ENDSWITH[c] %@",
+                $0, $0 + ",", ", " + $0)
+        }
+        return NSCompoundPredicate(orPredicateWithSubpredicates: predicates)
     }
 
     /// A hittable button with exactly this label.
@@ -273,7 +328,7 @@ final class ScreenTourDriver {
 
     /// An item of an open menu with exactly this title (Mac menus are not buttons).
     func menuItem(_ label: String) -> XCUIElement? {
-        firstHittable(app.menuItems.matching(NSPredicate(format: "title ==[c] %@ OR label ==[c] %@", label, label)))
+        firstHittable(app.menuItems.matching(ScreenTourDriver.anyOf(["title", "label"], label)))
     }
 
     /// Identifier first, then label: buttons before any other element type.
@@ -308,7 +363,10 @@ final class ScreenTourDriver {
 
     /// Any hittable element whose label contains the text (rows, cards, links).
     func containing(_ text: String, timeout: TimeInterval = 4) -> XCUIElement? {
-        let predicate = NSPredicate(format: "label CONTAINS[c] %@", text)
+        let predicate = NSCompoundPredicate(
+            orPredicateWithSubpredicates: ScreenTourDriver.variants(text).map {
+                NSPredicate(format: "label CONTAINS[c] %@", $0)
+            })
         let deadline = Date().addingTimeInterval(timeout)
         repeat {
             for query in [app.staticTexts, app.buttons, app.cells, app.descendants(matching: .any)] {
@@ -353,7 +411,7 @@ final class ScreenTourDriver {
                 }
             }
             for text in placeholders {
-                let predicate = NSPredicate(format: "placeholderValue ==[c] %@ OR label ==[c] %@", text, text)
+                let predicate = ScreenTourDriver.anyOf(["placeholderValue", "label"], text)
                 for query in [app.textFields, app.searchFields] {
                     if let match = firstHittable(query.matching(predicate)) { return match }
                 }

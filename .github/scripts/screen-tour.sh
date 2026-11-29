@@ -14,11 +14,12 @@
 # sekme yerine kenar çubuğu satırlarıyla gezer, dosya adları iPhone turuyla aynıdır (ayrı klasöre
 # yaz). Aygıt record-screen-snapshots.sh --pad ile aynı kuralla seçilir (pick-simulator.sh). Tur
 # yatay koşar (13 inçte 1376x1032, üç sütun); SCREEN_TOUR_ORIENTATION=portrait dik koşturur. Koşu
-# bitince aygıt dik yöne döndürülür.
+# bitince aygıt dik yöne döndürülür. --store ile yatay koşuda ham PNG dik tamponla yazılır (içerik
+# 90° yan); betik görüntüyü sips ile döndürür ve boyut denetimi 2752x2064 ölçüsüyle yapılır.
 #
 # --mac (ya da SCREEN_TOUR_PLATFORM=mac) Mac uygulamasını gezer ve her ekranın pencere görüntüsünü
 # yazar (Tests/KenetMacUITests/ScreenTourMacUITests.swift). Tur sürerken fare ve klavye testin
-# elindedir; bitene kadar bilgisayara dokunma. Gerçek kasaya ve ayarlara dokunulmaz: uygulama ayrı
+# elindedir; bitene kadar bilgisayara dokunma. SCREEN_TOUR_LANG=en turu İngilizce koşar (iOS ve Mac). Gerçek kasaya ve ayarlara dokunulmaz: uygulama ayrı
 # bir bundle kimliğiyle (….screentour) derlenir, ev klasörü olarak geçici bir klasör görür ve
 # koşu bitince o kimliğin ayarları silinir. Sistem görünümü değiştirilmez. Pencere ana ekranda
 # 1280x800 açılır; SCREEN_TOUR_WINDOW=1000x700 başka bir boyut verir (dar ve geniş pencere
@@ -31,6 +32,9 @@
 # 2880x1800 piksel); SCREEN_TOUR_WINDOW yine geçerlidir. Kasa her zaman Fixtures/ örnek kasasıdır.
 # Koşu sonunda mağazanın kabul etmediği piksel boyutundaki görüntüler listelenir (Mac'te Ayarlar
 # penceresi ve hızlı giriş paneli bunlardandır; mağazaya yüklenmez).
+#
+# Tur uygulamanın saatini örnek kasanın son gününe (2026-09-27 09:41) sabitler
+# (Tests/KenetUITests/ScreenTourDriver.swift, KENET_UITEST_CLOCK); gerçek tarih görüntüye girmez.
 #
 # Çıktı klasörü depo dışında olmalıdır: görüntüler depoya ve PR'a girmez (Kasa ayar sayfası
 # makine yolunu gösterir). Simülatör kimliği ikinci argümanla ya da SCREEN_TOUR_SIMULATOR ile
@@ -117,6 +121,8 @@ if [ "$PLATFORM" = "mac" ]; then
   TEST_RUNNER_KENET_SCREEN_TOUR_TREE="${SCREEN_TOUR_TREE:-}" \
   TEST_RUNNER_KENET_SCREEN_TOUR_ONLY="${SCREEN_TOUR_ONLY:-}" \
   TEST_RUNNER_KENET_SCREEN_TOUR_WINDOW="$WINDOW" \
+  TEST_RUNNER_KENET_SCREEN_TOUR_LANG="${SCREEN_TOUR_LANG:-}" \
+  TEST_RUNNER_KENET_SCREEN_TOUR_CATALOG="$ROOT/App/Resources/Localizable.xcstrings" \
   xcodebuild test \
     -project Kenet.xcodeproj \
     -scheme Kenet_macOS_ScreenTour \
@@ -219,6 +225,8 @@ run_pass() {
   TEST_RUNNER_KENET_SCREEN_TOUR_DIR="$OUT" \
   TEST_RUNNER_KENET_SCREEN_TOUR_TREE="${SCREEN_TOUR_TREE:-}" \
   TEST_RUNNER_KENET_SCREEN_TOUR_ORIENTATION="$ORIENTATION" \
+  TEST_RUNNER_KENET_SCREEN_TOUR_LANG="${SCREEN_TOUR_LANG:-}" \
+  TEST_RUNNER_KENET_SCREEN_TOUR_CATALOG="$ROOT/App/Resources/Localizable.xcstrings" \
   TEST_RUNNER_KENET_SCREEN_TOUR_PASS="$1" \
   xcodebuild test-without-building \
     -project Kenet.xcodeproj \
@@ -295,6 +303,16 @@ else
   [ "$status" -ne 0 ] || status=1
 fi
 [ "$count" -gt 0 ] || { echo "Hiç görüntü alınamadı" >&2; [ "$status" -ne 0 ] || status=1; }
+# Mağaza kipi, yatay iPad: ham PNG dik tamponla yazılır ve içerik 90° yan durur; görüntü burada
+# döndürülür (2064x2752 -> 2752x2064). Olağan tur ve CI bu adımı görmez.
+if [ "$STORE" -eq 1 ] && [ "$PLATFORM" = pad ] && [ "$ORIENTATION" = landscape ]; then
+  for png in "$OUT"/[0-9][0-9]-*.png; do
+    [ -f "$png" ] || continue
+    w=$(sips -g pixelWidth "$png" | awk '/pixelWidth/ {print $2}')
+    h=$(sips -g pixelHeight "$png" | awk '/pixelHeight/ {print $2}')
+    [ "$h" -gt "$w" ] && sips -r "${SCREEN_TOUR_ROTATE:-90}" "$png" >/dev/null
+  done
+fi
 # Mağaza kipi: App Store Connect'in kabul ettiği piksel boyutları (dik ve yatay). Yalnız uyarır.
 if [ "$STORE" -eq 1 ] && [ "$count" -gt 0 ]; then
   python3 - "$OUT" "$PLATFORM" <<'PY'

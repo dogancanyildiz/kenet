@@ -28,8 +28,8 @@
 #
 # --store (ya da SCREEN_TOUR_STORE=1) App Store boyutunda çeker. iPhone: 6,9 inç aygıt (iPhone 17
 # Pro Max, yoksa 16 ya da 15 Pro Max; hiçbiri yoksa en yeni runtime'da geçici bir iPhone 17 Pro Max
-# kurulur ve koşu bitince silinir). iPad: olağan 13 inç aygıt. Mac: pencere 1440x900 (Retina'da
-# 2880x1800 piksel); SCREEN_TOUR_WINDOW yine geçerlidir. Kasa her zaman Fixtures/ örnek kasasıdır.
+# kurulur ve koşu bitince silinir). iPad: olağan 13 inç aygıt. Mac: pencere 1280x800 (Retina'da
+# 2560x1600 piksel); SCREEN_TOUR_WINDOW yine geçerlidir. Kasa her zaman Fixtures/ örnek kasasıdır.
 # Koşu sonunda mağazanın kabul etmediği piksel boyutundaki görüntüler listelenir (Mac'te Ayarlar
 # penceresi ve hızlı giriş paneli bunlardandır; mağazaya yüklenmez).
 #
@@ -93,8 +93,9 @@ if [ "$PLATFORM" = "mac" ]; then
   DERIVED="$HOME/Library/Developer/Xcode/DerivedData/Kenet-mac-screen-tour"
   WATCH=""
   WINDOW="${SCREEN_TOUR_WINDOW:-}"
-  # Mağaza Mac görüntüsü 16:10 ister: 1440x900 pencere Retina'da 2880x1800 piksel verir.
-  [ "$STORE" -eq 0 ] || [ -n "$WINDOW" ] || WINDOW=1440x900
+  # Mağaza Mac görüntüsü 16:10 ister: 1280x800 pencere Retina'da 2560x1600 piksel verir. 1440x900
+  # menü çubuğu ve Dock olan 14 inç ekrana sığmaz; AppKit pencereyi kısar (2880x1728 çıkar).
+  [ "$STORE" -eq 0 ] || [ -n "$WINDOW" ] || WINDOW=1280x800
   cleanup() {
     if [ -n "$WATCH" ]; then
       kill "$WATCH" >/dev/null 2>&1 || true

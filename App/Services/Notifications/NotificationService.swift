@@ -145,6 +145,14 @@ final class NotificationService {
     }
 
     func foreground() async { await replanNow() }
+    /// Asks once when the vault is open and the system has never been asked. Reminder toggles
+    /// default on; without this call a new user never gets a prompt outside Settings.
+    func requestAccessAfterOnboarding() async {
+        guard AppLaunchPolicy.allowsAutomaticStart() else { return }
+        authorization = await center.authorization()
+        guard authorization.canRequest else { return }
+        await requestAccess()
+    }
     func requestAccess() async {
         guard authorization.canRequest, !isRequesting else { return }
         activate()

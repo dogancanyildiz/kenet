@@ -53,7 +53,8 @@ struct EntityTypedFieldEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: InkSpacing.section) {
-            Text(verbatim: definition.key).font(.ink.section).foregroundStyle(.ink.text)
+            Text(verbatim: FrontmatterKeyLabel.display(definition.key)).font(.ink.section).foregroundStyle(
+                .ink.text)
             Group {
                 switch definition.kind {
                 case .date: DatePicker("Değer", selection: $date, displayedComponents: .date)

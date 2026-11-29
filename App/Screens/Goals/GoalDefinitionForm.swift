@@ -26,8 +26,6 @@ struct GoalDefinitionForm: View {
             InkPageTitleRow("Düzenle", byline: model.goal.name)
             Section {
                 textField(.name, text: $draft.name, font: .ink.content)
-                readOnlyRow(
-                    PresentationLocalization.string(localized: "Anahtar", locale: locale), value: model.goal.key)
             }
             Section {
                 scheduleRows

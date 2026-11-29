@@ -131,17 +131,6 @@ struct GoalCreationView: View {
                     .inkListRow()
                 }
             }
-            // The key is derived from the name; it trails the form so the choices stay on the first screen.
-            Section {
-                LabeledContent("Anahtar") {
-                    Text(verbatim: model.key)
-                        .font(.ink.meta)
-                        .foregroundStyle(Color.ink.secondaryText)
-                }
-                .font(.ink.meta)
-                .foregroundStyle(Color.ink.secondaryText)
-                .inkListRow()
-            }
             if let error = model.errorText {
                 Section {
                     InfoBand(kind: .error, verbatim: error)

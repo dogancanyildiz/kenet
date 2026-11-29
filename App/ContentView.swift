@@ -5,6 +5,7 @@ struct ContentView: View {
     let store: IndexStore
     @Environment(IntentNavigation.self) private var intentNavigation
     @Environment(NotificationService.self) private var notifications
+    @Environment(AppLockService.self) private var appLock: AppLockService?
     @AppStorage(EntryPointsTipPreference.key) private var entryPointsTipDismissed = false
     /// Kept as an object so the search action is made once and still reaches the sheet.
     @State private var search = SearchPresentation()
@@ -19,6 +20,11 @@ struct ContentView: View {
         AppRootScreen.resolve(
             requiresOnboarding: store.requiresOnboarding,
             isVaultInaccessible: store.isVaultInaccessible)
+    }
+
+    /// Ask for notification permission only after unlock and the first index publish.
+    private var notificationAskToken: String {
+        "\(root)-\(appLock?.isLocked == true)-\(store.lastUpdated != nil)"
     }
 
     var body: some View {
@@ -96,6 +102,10 @@ struct ContentView: View {
                 }
             #endif
             await store.startAutomatically()
+        }
+        .task(id: notificationAskToken) {
+            guard root == .main, appLock?.isLocked != true, store.lastUpdated != nil else { return }
+            await notifications.requestAccessAfterOnboarding()
         }
     }
 

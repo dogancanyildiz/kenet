@@ -314,6 +314,40 @@ struct DirectoryRefreshTests {
         #expect(store.lastUpdated != opened)
     }
 
+    /// Watcher path: one unreadable sibling must not drop the other file's change (Y2).
+    @Test func directoryUpdateSkipsUnreadableAndIndexesSibling() async throws {
+        let temp = try testDirectory()
+        defer { try? FileManager.default.removeItem(at: temp) }
+        let root = temp.appendingPathComponent("Vault", isDirectory: true)
+        try write("Ece\n", to: root.appendingPathComponent("people/Ece.md"))
+        try write("Deniz\n", to: root.appendingPathComponent("people/Deniz.md"))
+        let blocked = root.appendingPathComponent("people/Ece.md").resolvingSymlinksInPath()
+        final class Gate: @unchecked Sendable {
+            var blocked: URL?
+            func read(_ url: URL) throws -> Data {
+                if let blocked, url.resolvingSymlinksInPath() == blocked {
+                    throw CocoaError(.fileReadNoPermission)
+                }
+                return try Data(contentsOf: url)
+            }
+        }
+        let gate = Gate()
+        let index = try VaultIndex(databaseURL: temp.appendingPathComponent("index.sqlite"), readFile: gate.read)
+        try index.rebuild(vaultRoot: root)
+        gate.blocked = blocked
+        try write("Deniz yeni\n", to: root.appendingPathComponent("people/Deniz.md"))
+        let update = try await IndexUpdate.read(
+            index: index, root: root, rebuild: false, previousTypes: EntityTypeCatalog(),
+            skipUnchanged: false, previousSkipped: [], directories: ["people"])
+        #expect(
+            update.skippedPaths.contains {
+                $0.path == "people/Ece.md" && $0.reason == .unreadable
+            })
+        #expect(update.hasChanges)
+        #expect(try index.search("Deniz yeni").count == 1)
+        #expect(try index.search("Ece").count == 1)
+    }
+
     @Test func failedRefreshMakesTheNextDirectoryRequestAFullScan() async throws {
         let temp = try testDirectory()
         defer { try? FileManager.default.removeItem(at: temp) }

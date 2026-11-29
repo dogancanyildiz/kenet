@@ -75,6 +75,8 @@ final class IndexStore {
     /// the next successful read; Diagnostics shows it.
     private(set) var backgroundReadFailures: [BackgroundReader: Date] = [:]
     private(set) var errorText: String?
+    /// Typed last failure for the diagnostics export (`domain code`). Never free-form text.
+    private(set) var lastErrorKind: String?
     /// Share lists in the App Group (`share/…json`) that could not be read or changed in the last
     /// run of the share queue. They stay in place and wait; Diagnostics names them.
     var shareListProblems: [String] = []
@@ -236,16 +238,16 @@ final class IndexStore {
             switch try location.resolveSavedVault() {
             case .available(let url, let resolvedNotice):
                 notice = resolvedNotice
-                errorText = nil
+                clearReportedError()
                 isVaultInaccessible = false
                 await open(url)
             case .inaccessible:
                 enterInaccessibleState()
-                errorText = String(localized: "Klasöre hâlâ erişilemiyor.")
+                reportInaccessibleVault()
             }
         } catch {
             enterInaccessibleState()
-            errorText = String(localized: "Klasöre hâlâ erişilemiyor.")
+            reportInaccessibleVault()
         }
     }
 
@@ -323,6 +325,23 @@ final class IndexStore {
 
     func report(_ error: Error) {
         errorText = String(localized: "İşlem başarısız: \(error.localizedDescription)")
+        lastErrorKind = Self.errorKindLabel(for: error)
+    }
+
+    /// Stable, path-free label for the diagnostics summary (`NSCocoaErrorDomain 257`).
+    nonisolated static func errorKindLabel(for error: Error) -> String {
+        let ns = error as NSError
+        return "\(ns.domain) \(ns.code)"
+    }
+
+    private func clearReportedError() {
+        errorText = nil
+        lastErrorKind = nil
+    }
+
+    private func reportInaccessibleVault() {
+        errorText = String(localized: "Klasöre hâlâ erişilemiyor.")
+        lastErrorKind = "VaultLocation inaccessible"
     }
 
     func reportTaskEntryError(_ message: String?) { entryErrorText = message }
@@ -915,7 +934,7 @@ final class IndexStore {
         skippedPaths = []
         sync.reset(for: nil)
         lastUpdated = nil
-        errorText = nil
+        clearReportedError()
         notice = nil
         isProcessing = false
         isWriting = false
@@ -962,7 +981,7 @@ final class IndexStore {
         // The vault opened again starts over: lists, requests, merges, the band and its counts.
         sync.reset(for: url)
         lastUpdated = nil
-        errorText = nil
+        clearReportedError()
         isProcessing = true
         let support = supportURL
         do {
@@ -1075,7 +1094,7 @@ final class IndexStore {
                     // A vault opened while recognition loaded owns `lastUpdated` and `errorText`.
                     guard generation == current else { return }
                     lastUpdated = clock()
-                    errorText = nil
+                    clearReportedError()
                     allowSkip = true
                 }
             } catch {

@@ -23,7 +23,7 @@ struct VaultCloudMigrationView: View {
                 PageHeadline("Kasayı iCloud’a taşı?")
                 InkCard {
                     Text(
-                        "Kasan iCloud’a kopyalanır; bu cihazdaki dosyalar korunur. iPhone ve Mac aynı klasörü paylaşır."
+                        "Kasan iCloud’a kopyalanır; bu cihazdaki dosyalar korunur. iPhone, iPad ve Mac aynı klasörü paylaşır."
                     )
                     .font(.ink.byline)
                     .foregroundStyle(Color.ink.text)

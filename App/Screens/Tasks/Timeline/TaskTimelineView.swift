@@ -19,6 +19,7 @@ struct TaskTimelineView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.shellKind) private var shellKind
     @Environment(\.calendar) private var calendar
+    @Environment(\.locale) private var locale
     /// `true` when the Mac shell hosts the timeline full-width (outside ``TasksView``).
     let showsFilters: Bool
     let openDay: (String) -> Void
@@ -379,11 +380,19 @@ struct TaskTimelineView: View {
         case .day:
             return byline
         case .week:
-            return Text("\(TasksByline.number(weekRowCount)) görev")
+            return InkByline.phrase(weekRowCount, locale: locale) { count, locale in
+                String(
+                    localized: "\(count) görev", bundle: PresentationLocalization.bundle(locale),
+                    locale: locale)
+            }
         case .month, .quarter:
             let rows = model.groups.flatMap(\.rows)
             let projects = Set(rows.compactMap { $0.project.map(VaultIndex.projectKey) }).count
-            return Text("\(TasksByline.number(rows.count)) tarihli görev · \(projects) proje")
+            return InkByline.phrase([rows.count, projects], locale: locale) { counts, locale in
+                String(
+                    localized: "\(counts[0]) tarihli görev · \(counts[1]) proje",
+                    bundle: PresentationLocalization.bundle(locale), locale: locale)
+            }
         }
     }
 
@@ -473,12 +482,20 @@ struct TaskTimelineView: View {
         case .day:
             let date = LocalDay.instant(for: selectedDay).formatted(
                 .dateTime.day().month(.wide).year().weekday(.wide))
-            return Text("\(date) · \(TasksByline.number(dayRows.count)) görev")
+            return InkByline.phrase(dayRows.count, locale: locale) { count, locale in
+                String(
+                    localized: "\(date) · \(count) görev",
+                    bundle: PresentationLocalization.bundle(locale), locale: locale)
+            }
         case .week:
             guard let first = weekDates.first, let last = weekDates.last else { return nil }
+            let range = (first..<last).formatted(.interval.day().month(.wide).year())
             let count = weekRowCount
-            return Text(
-                "\((first..<last).formatted(.interval.day().month(.wide).year())) · \(TasksByline.number(count)) görev")
+            return InkByline.phrase(count, locale: locale) { count, locale in
+                String(
+                    localized: "\(range) · \(count) görev",
+                    bundle: PresentationLocalization.bundle(locale), locale: locale)
+            }
         case .month, .quarter:
             let range = model.visibleRange
             let start = LocalDay.instant(for: range.lowerBound)

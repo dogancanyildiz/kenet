@@ -216,7 +216,7 @@ private struct EntityDeleteRow: View {
         .inkListRow()
         .destructiveConfirmationDialog(
             "Varlığı sil", confirmation: $deletion.confirmation,
-            message: "\(name) silinsin mi? Günlük kayıtlarındaki geçişler kalır."
+            message: "\(name) silinsin mi? Not dosyası silinir; günlük kayıtlarındaki geçişler kalır."
         ) { path in
             Task { if await deletion.delete(store: store, path: path, goal: false) { onDeleted() } }
         }

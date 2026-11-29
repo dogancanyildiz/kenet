@@ -75,6 +75,40 @@ struct SearchScopeAndGraphSelectionTests {
                 == "3 people · 1 place · 1 day")
     }
 
+    /// The nine künye keys resolve from the English bundle (no `<<MISSING>>`, no Turkish fallback).
+    @Test func bylineCatalogKeysResolveInEnglish() {
+        let en = Locale(identifier: "en")
+        let bundle = PresentationLocalization.bundle(en)
+        let missing = "<<MISSING>>"
+        let keys = [
+            "%lld olay · %lld görev",
+            "%lld olay · %lld görev · %lld hedef kaydı",
+            "%lld kişi · %lld konum · %lld gün",
+            "%lld konum · %lld ziyaret",
+            "%lld görev",
+            "%lld tarihli görev · %lld proje",
+            "%@ · %lld görev",
+        ]
+        for key in keys {
+            let value = bundle.localizedString(forKey: key, value: missing, table: nil)
+            #expect(value != missing, "missing key \(key)")
+            #expect(!value.contains("olay"), "Turkish fallback for \(key): \(value)")
+            #expect(!value.contains("görev"), "Turkish fallback for \(key): \(value)")
+            #expect(!value.contains("kişi"), "Turkish fallback for \(key): \(value)")
+            #expect(!value.contains("konum"), "Turkish fallback for \(key): \(value)")
+        }
+        let one = 1
+        let two = 2
+        #expect(String(localized: "\(one) olay · \(two) görev", bundle: bundle, locale: en) == "1 event · 2 tasks")
+        #expect(
+            String(localized: "\(one) olay · \(one) görev · \(one) hedef kaydı", bundle: bundle, locale: en)
+                == "1 event · 1 task · 1 goal record")
+        #expect(
+            String(localized: "\(one) tarihli görev · \(two) proje", bundle: bundle, locale: en)
+                == "1 dated task · 2 projects")
+        #expect(String(localized: "\("Mon") · \(one) görev", bundle: bundle, locale: en) == "Mon · 1 task")
+    }
+
     @Test func graphSelectionCountsOnlyExplicitRelations() {
         let day = GraphModel.dayNodeID(CalendarDate("2026-10-01")!)
         let graph = GraphModel(

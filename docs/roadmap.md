@@ -11,13 +11,13 @@
 
 | Konu | Değer |
 |---|---|
-| Son güncelleme | `2026-11-23` |
+| Son güncelleme | `2026-11-29` |
 | Aktif aşama | 12 Yayın |
 | Aktif aşamanın işi | "Yayına kalanlar" tablosunun Şart satırları |
 | Birlikte yürüyen | Aşama 8 ve 11'in Şart kutuları: Y6, Y7, Y10. Y8 yayın sonrası. |
 | Kod işi biten aşamalar | 0–7, 9, 10, 14–17 |
 | Sürüm | `v0.9.0` `main` dalındadır (`2026-10-07`). Hedef `v1.0.0`: ilk mağaza yayını. |
-| Kullanıcıda bekleyen | Y4/Y5 mağaza hesabı; Y9 CI; cihaz turu Y6–Y7 ve Y10–Y12 |
+| Kullanıcıda bekleyen | Y4/Y5 mağaza hesabı; cihaz turu Y6–Y7 ve Y10–Y12 |
 | Dağıtım kanalı | `main` App Store; `dev` TestFlight. Kullanıcı `2026-11-23` teyit etti. |
 | Mağaza yükleme | İlk `1.0.0` elle. CD (Y29) sonra. |
 
@@ -50,8 +50,8 @@ timeline
 
 ```mermaid
 pie title Belgede duran kutular
-    "Bitti" : 4
-    "Açık" : 16
+    "Bitti" : 5
+    "Açık" : 15
 ```
 
 | İşaret | Anlamı |
@@ -88,7 +88,7 @@ Sınıflar `2026-11-23` kullanıcı onayıyla kilitlidir. Ayrıntı [karar günl
 | Y6 | İki cihazda eşitleme denemesi: kayıp ve kopya dosya çıkmaz. Gün kopyası birleştirmesi varsayılan açıktır. Y14 öncesi. | Kullanıcı | TestFlight yapısı; iki cihaz | Şart | E5; Aşama 11 |
 | Y7 | İndirilmemiş iCloud dosyası tespiti. Tespit yalnız `.icloud` yer tutucu adına bakar. Önce cihazda doğrula; yanlışsa düzelt. Y14 öncesi. | Kod ve kullanıcı | Y6 ile aynı deneme | Şart | E6; Aşama 11 |
 | Y8 | iOS 27 CI kapısına girer: runner Xcode 27, referansların yeniden kaydı, `SplitShellHostedTests` | Kod | Runner imajında Xcode 27. Bugün `Xcode_26.6`. | Yayın sonrası | E7; Aşama 13 |
-| Y9 | `dev` CI'ı yeşil kalır: iPad `testTasksPassesAccessibilityAudit` ve XCUITest düşüşleri. Y13 öncesi. | Kod | - | Şart | E8 |
+| Y9 | `dev` CI'ı yeşil kalır: iPad `testTasksPassesAccessibilityAudit` ve XCUITest düşüşleri. Y13 öncesi. | Kod | Bitti `2026-11-29`: koşu `45050754532` | Şart | E8 |
 | Y10 | Kilit "Hemen" ayarının cihaz doğrulaması. Y14 öncesi; Y11 turuyla birlikte. | Kullanıcı | TestFlight yapısı | Şart | Aşama 8 |
 | Y11 | Cihaz kabul turu: widget'ta hedef işaretleme, kilit ekranı widget'ı, Eylem düğmesi ve kilit ekranı kontrolü, günlük önerileri, takvim, Dosyalar'da kasa. Y14 öncesi. | Kullanıcı | TestFlight yapısı | Şart | Aşama 11 |
 | Y12 | Koyu, açık ve Kontrastı Artır doğrulaması; Aşama 15 davranışları. Y14 öncesi; Y11 turuyla birlikte. | Kullanıcı | TestFlight yapısı | Şart | Aşama 15 ve 17 |
@@ -117,6 +117,9 @@ Sınıflar `2026-11-23` kullanıcı onayıyla kilitlidir. Ayrıntı [karar günl
 | Y35 | Mac'te boş ayrıntı kartı; küçük kod kusurları; ekran turunda atlanan kareler | Kod | - | Yayın sonrası | Test turu; belge denetimi |
 | Y36 | Core'da indekssiz yazma (açık soru 13); GRDB yükseltmesi (#368) | Kod | - | Yayın sonrası | Karar günlüğü |
 | Y37 | Gerçek kullanım ölçütleri | Kullanıcı | Haftalar süren kullanım | Yayın sonrası | "Gerçek kullanım ölçütleri" |
+| Y38 | Kasa format sürümü yükseltme planı: eski istemcili cihaz ne görür | Kullanıcı kararı; sonra kod | - | Yayın sonrası | Açık soru 17 |
+| Y39 | `conflicts/` klasörünün bakımı ve yedek anlatımı. Y6 kötü çıkarsa sınıf Şart olur. | Kod; karar kullanıcıda | Y6 sonucu | Yayın sonrası | Açık soru 18 |
+| Y40 | Yeni dilin maliyeti ve "kasanı Obsidian'da aç" rehberi | Kullanıcı; rehber taslağı kod | - | Yayın sonrası | Açık soru 20 |
 
 | Kaynak sütunu | Anlamı |
 |---|---|
@@ -124,6 +127,7 @@ Sınıflar `2026-11-23` kullanıcı onayıyla kilitlidir. Ayrıntı [karar günl
 | İnceleme | Aynı incelemenin engel sayılmayan bulguları |
 | Test turu, büyük yazı turları, belge denetimi | Kasım 2026 turlarının bulguları |
 | Aşama N | O aşamanın açık kutusu ya da çıkış ölçütü |
+| Açık soru N | [Karar günlüğündeki](decisions.md#açık-sorular) açık soru |
 
 | Onaylanan karar (`2026-11-23`) | Etkilediği satır |
 |---|---|
@@ -145,7 +149,7 @@ E1–E9 satırlarını inceleme okuyarak buldu; orkestratör kanıtları tek tek
 - [x] Y3 Destek sayfası yayında. Kanıt: `kenet.app/destek`, `kenet.app/en/support` (`2026-11-23`).
 - [ ] Y4 Üç destek ürünü App Store Connect'te.
 - [ ] Y5 Mağaza kaydı içeriği (Mac dahil).
-- [ ] Y9 `dev` CI'ı yeşil.
+- [x] Y9 `dev` CI'ı yeşil. Kanıt: `dev` tam CI koşuları #417–#419, son koşu `45050754532`.
 - [ ] Y11 Cihaz kabul turu.
 - [ ] Y12 Görünüm ve Aşama 15 doğrulaması.
 - [ ] Y13 Sürüm PR'ı: `VERSION` `1.0.0`.
@@ -206,14 +210,14 @@ Y6, Y7, Y8 ve Y10'un kutuları kendi aşamalarındadır. Y8 sınıfı Yayın son
 | `1.1` | Mac, Duo, otomasyon | Runner imajında Xcode 27 |
 | `1.2` ve sonrası | Karar bekleyen temalar | Her tema ayrı karar ister |
 
-**Varsayım:** Sürüm ataması öneridir; kullanıcı sırayı onaylamadı. Temaların kapsamı kesin değildir.
+Numaralama SemVer'dir; kuralı `AGENTS.md` sürüm tablosu verir. **Varsayım:** Sürüm ataması öneridir; kullanıcı sırayı onaylamadı.
 
 ### 1.0.x: Düzeltmeler
 
 | Tema | İçerik | Belgede tanım düzeyi | Bağımlılık |
 |---|---|---|---|
 | Saha düzeltmeleri | Y33, Y34, Y35; ilk kullanıcı geri bildirimi | Net: kusurlar tek tek sayılı | Yok |
-| Eşitleme sağlamlığı | Çakışan sürüm çözümleme (Y30); indirilmemiş dosyanın kalanı (Y7) | Taslak: tespit var, çözüm yolu kararsız | Y6 sonucu |
+| Eşitleme sağlamlığı | Çakışan sürüm çözümleme (Y30); indirilmemiş dosyanın kalanı (Y7); `conflicts/` bakımı (Y39) | Taslak: tespit var, çözüm yolu kararsız | Y6 sonucu |
 | İç borç | Core'da indekssiz yazma; GRDB yükseltmesi (Y36) | Net: seçenek açık soru 13'te yazılı | Yok |
 | Hata öğrenme yolu | Yayına yetişmezse Y27 | Tanımsız: açık soru 16 | Karar |
 
@@ -238,6 +242,7 @@ Y6, Y7, Y8 ve Y10'un kutuları kendi aşamalarındadır. Y8 sınıfı Yayın son
 | Öteki Apple yüzeyleri | Apple Watch: hızlı giriş ve hedef işaretleme. Kilit ekranında tek hedef widget'ı. | Yalnız anılmış | Widget anlık görüntüsü hazır |
 | Şirket şema paketi | Şirket yapısı, çalışanlar, sorumluluklar | Yalnız anılmış | Özel tipler bitti |
 | Android ve Windows | Ayrı istemci | Yalnız anılmış | Talep |
+| Format ve dil | Format sürümü yükseltme planı (Y38); yeni dil ve Obsidian rehberi (Y40) | Tanımsız: açık soru 17 ve 20 | Karar |
 
 **Varsayım:** Belgelerin hiç anmadığı beş konu vardır. Konuları [açık sorular](decisions.md#açık-sorular) 16–20 listeler. Kodda karşılıkları aranmadı; hiçbiri karar değildir.
 

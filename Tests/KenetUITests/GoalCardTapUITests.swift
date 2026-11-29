@@ -47,8 +47,11 @@ final class GoalCardTapUITests: XCTestCase {
     /// app works on its own copy of the vault, so the values are read back from the cards.
     @MainActor
     func testPastDayCardEditsThatDayAndBackWritesTypedValue() throws {
+        // Today stays the real day: the tour's default pins the sample vault's last day (27 Eyl),
+        // which is the past day this test edits.
         let tour = ScreenTourDriver(
-            directory: FileManager.default.temporaryDirectory, vaultURL: vaultURL, test: self, dumpsTree: false)
+            directory: FileManager.default.temporaryDirectory, vaultURL: vaultURL, test: self, dumpsTree: false,
+            launchEnvironment: ["KENET_UITEST_CLOCK": "09:41"])
         let app = tour.app
         UITestSupport.waitForExistence(UITestSupport.element(in: app, identifier: "screen.today"), timeout: 30)
         try tour.home("tab.days", marker: "screen.days", title: "Günlük")

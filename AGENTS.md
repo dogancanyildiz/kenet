@@ -212,9 +212,11 @@ flowchart TD
 
 | Durum | Numara | Örnek |
 |---|---|---|
-| 1.0 öncesi | `0.<aşama>.<yama>` | Aşama 1 bitince `v0.1.0`; o aşamadaki düzeltme `v0.1.1` |
 | İlk sürüm | `v0.9.0` | 2026-10-07'de `main`'e çıktı |
+| `v0.9.0` ile `v1.0.0` arası | `0.9.<yama>` | Aşama numarası sürüme girmez; `main`'e çıkan düzeltme `v0.9.1` olur |
 | İlk mağaza yayını | `v1.0.0` | Henüz yok |
+| `v1.0.0` sonrası | SemVer: `1.<özellik>.<yama>` | Düzeltme `v1.0.1`; yeni özellik `v1.1.0` |
+| Ana sürüm | `<ana>.0.0` | Kasa formatı geriye uyumsuz değişirse `v2.0.0` |
 
 - Sürüm numarasını kök dizindeki `VERSION` dosyasında tut: tek satır, `X.Y.Z`.
 - Yapı numarasını elle yazma; derleme üretir. Anlatım: `docs/development.md`, "Yapı numarası".
@@ -223,8 +225,8 @@ flowchart TD
 - Sürüm PR'ında `VERSION` dosyasını yükselt.
 - Sürüm PR'ını squash ile değil, merge commit ile birleştir.
 - Sürüm kesme kararını kullanıcıya bırak.
-- `main`'e PR açma.
-- `main`'e birleştirme yapma.
+- `main`'e yalnız kullanıcının istediği sürüm PR'ını aç.
+- `main`'e birleştirme yapma; sürüm PR'ını kullanıcı birleştirir.
 - Sürüm PR'ını yalnız kullanıcı isteyince hazırla.
 
 Xcode projesi ve iş akışları sürüm numarasını `VERSION` dosyasından okur. `main`'e birleştirme `.github/workflows/release.yml` iş akışını başlatır; kararı `.github/scripts/release.sh` verir.

@@ -421,6 +421,7 @@ flowchart TD
    | Paket denetimi | Kimlik, sürüm, yapı numarası ve belge paylaşımı anahtarları |
    | Koşullar | Yerel `dev`, `origin/dev` ile aynıdır; Xcode'da aynı Apple hesabıyla oturum açıktır |
    | `dev` itmesi | `.github/workflows/testflight-check.yml` aynı `--check` denetimini koşar ve yükleme yapmaz |
+   | Mağaza arşivi | İlk `1.0.0` arşivini `main`'den yerel Xcode 27.1 ile al; CI Xcode 26.6 ile derler |
    | Elle yol | `Kenet_iOS` şeması, hedef "Any iOS Device", Product → Archive, Organizer'da Distribute App → TestFlight Internal Only |
 
    **DİKKAT:** Elle yolda Xcode'un değiştirdiği dosyalar arşive girer; önce `git status` çıktısının temiz olduğunu denetle.

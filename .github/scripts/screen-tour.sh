@@ -310,7 +310,7 @@ if [ "$STORE" -eq 1 ] && [ "$PLATFORM" = pad ] && [ "$ORIENTATION" = landscape ]
     [ -f "$png" ] || continue
     w=$(sips -g pixelWidth "$png" | awk '/pixelWidth/ {print $2}')
     h=$(sips -g pixelHeight "$png" | awk '/pixelHeight/ {print $2}')
-    [ "$h" -gt "$w" ] && sips -r "${SCREEN_TOUR_ROTATE:-90}" "$png" >/dev/null
+    [ "$h" -gt "$w" ] && sips -r "${SCREEN_TOUR_ROTATE:-270}" "$png" >/dev/null
   done
 fi
 # Mağaza kipi: App Store Connect'in kabul ettiği piksel boyutları (dik ve yatay). Yalnız uyarır.

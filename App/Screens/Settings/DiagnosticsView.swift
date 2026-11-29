@@ -16,6 +16,7 @@ struct DiagnosticsView: View {
     @State private var conflictCopies: [CopyFile] = []
     /// Counts returns to the foreground: an iCloud conflict may arrive without a vault folder event.
     @State private var activations = 0
+    @State private var sharePreview: String?
 
     var body: some View {
         List {
@@ -43,6 +44,11 @@ struct DiagnosticsView: View {
                 VaultIndexRow(store: store)
                     .inkListRow(cardSegment: .first)
                 clearHistoryButton
+                    .buttonStyle(InkTextButtonStyle())
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, InkSpacing.cardPadding)
+                    .inkListRow(cardSegment: .middle)
+                shareSummaryButton
                     .buttonStyle(InkTextButtonStyle())
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, InkSpacing.cardPadding)
@@ -111,15 +117,9 @@ struct DiagnosticsView: View {
                                     .lineLimit(2)
                                     .truncationMode(.middle)
                                     .textSelection(.enabled)
-                                if skipped.reason == .symbolicLink {
-                                    Text("Sembolik bağlantı")
-                                        .font(.ink.meta)
-                                        .foregroundStyle(Color.ink.secondaryText)
-                                } else {
-                                    Text("Yinelenen normalleştirilmiş yol")
-                                        .font(.ink.meta)
-                                        .foregroundStyle(Color.ink.secondaryText)
-                                }
+                                Text(skippedReasonLabel(skipped.reason))
+                                    .font(.ink.meta)
+                                    .foregroundStyle(Color.ink.secondaryText)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, InkSpacing.cardPadding)
@@ -146,6 +146,11 @@ struct DiagnosticsView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { activations += 1 }
+        }
+        .sheet(isPresented: Binding(get: { sharePreview != nil }, set: { if !$0 { sharePreview = nil } })) {
+            if let sharePreview {
+                DiagnosticsSharePreview(text: sharePreview) { self.sharePreview = nil }
+            }
         }
     }
 
@@ -202,6 +207,29 @@ struct DiagnosticsView: View {
         .disabled(store.vaultURL == nil)
     }
 
+    private var shareSummaryButton: some View {
+        Button("Tanı özetini paylaş") {
+            sharePreview = makeSummary().text
+        }
+        .accessibilityIdentifier("button.settings.diagnostics.share")
+    }
+
+    private func makeSummary() -> DiagnosticsSummary {
+        #if os(macOS)
+            let platform = "macOS"
+        #else
+            let platform = "iOS"
+        #endif
+        let bundle = Bundle.main
+        let version = bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
+        let build = bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
+        return DiagnosticsSummary.makeSummary(
+            appVersion: version, buildNumber: build, platform: platform,
+            vaultKind: store.vaultKind, counts: store.counts, skippedPaths: store.skippedPaths,
+            dayCopyCount: copies.count, conflictVersionCount: conflictedFiles.count,
+            lastErrorKind: store.lastErrorKind)
+    }
+
     /// A background read that failed since its last success, with the moment it failed.
     private func failureRow(_ label: LocalizedStringKey, _ date: Date) -> some View {
         LabeledContent(label) {
@@ -221,6 +249,14 @@ struct DiagnosticsView: View {
         }
         .frame(minHeight: InkButtonChrome.minimumHeight)
         .padding(.horizontal, InkSpacing.cardPadding)
+    }
+
+    private func skippedReasonLabel(_ reason: SkippedPath.Reason) -> LocalizedStringKey {
+        switch reason {
+        case .symbolicLink: "Sembolik bağlantı"
+        case .duplicateNormalizedPath: "Yinelenen normalleştirilmiş yol"
+        case .unreadable: "Okunamadı"
+        }
     }
 }
 
@@ -374,6 +410,42 @@ struct ConflictCopiesSection: View {
                 .inkListRow()
             }
         }
+    }
+}
+
+/// Preview of the diagnostics export before the system share sheet opens.
+struct DiagnosticsSharePreview: View {
+    let text: String
+    var onClose: () -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            InkSheetScaffold(
+                "Tanı özeti",
+                closeIdentifier: "button.settings.diagnostics.shareClose",
+                onClose: {
+                    onClose()
+                    dismiss()
+                }
+            ) {
+                VStack(alignment: .leading, spacing: InkSpacing.section) {
+                    Text(verbatim: text)
+                        .font(.ink.meta)
+                        .foregroundStyle(Color.ink.text)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    ShareLink(item: text) {
+                        Label("Paylaş", systemImage: "square.and.arrow.up")
+                    }
+                    .buttonStyle(InkTextButtonStyle())
+                    .accessibilityIdentifier("button.settings.diagnostics.shareConfirm")
+                }
+            }
+        }
+        #if os(macOS)
+            .frame(minWidth: 360, minHeight: 420)
+        #endif
     }
 }
 

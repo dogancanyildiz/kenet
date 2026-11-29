@@ -124,6 +124,8 @@ struct VaultDisplayTextTests {
     @Test func frontmatterKeyLabelsAreLocalized() {
         #expect(FrontmatterKeyLabel.localized("aliases") == String(localized: "Takma adlar"))
         #expect(FrontmatterKeyLabel.localized("lat") == String(localized: "Enlem"))
+        #expect(FrontmatterKeyLabel.localized("coordinates") == String(localized: "Koordinat"))
+        #expect(FrontmatterKeyLabel.localized("radius") == String(localized: "Yarıçap"))
         #expect(FrontmatterKeyLabel.localized("tanışma") == nil)
         #expect(FrontmatterKeyLabel.display("tanışma") == "tanışma")
     }

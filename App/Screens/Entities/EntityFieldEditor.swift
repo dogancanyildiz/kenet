@@ -9,7 +9,7 @@ struct EntityFieldEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(verbatim: field.key).font(.ink.section).foregroundStyle(.ink.text)
+            Text(verbatim: FrontmatterKeyLabel.display(field.key)).font(.ink.section).foregroundStyle(.ink.text)
             switch field.value {
             case .scalar(let value):
                 EntityScalarEditor(draftID: "field:" + field.key, scalar: value) {

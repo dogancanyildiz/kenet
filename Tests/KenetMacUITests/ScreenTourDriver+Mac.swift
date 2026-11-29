@@ -109,6 +109,8 @@ extension ScreenTourDriver {
         _ texts: [String], ids: [String] = [], in root: XCUIElement? = nil, timeout: TimeInterval = 4
     ) -> XCUIElement? {
         let root = root ?? app
+        // English tour: each Turkish label also matches its English catalog translation.
+        let texts = texts.flatMap { ScreenTourDriver.variants($0) }
         let deadline = Date().addingTimeInterval(timeout)
         repeat {
             for identifier in ids {

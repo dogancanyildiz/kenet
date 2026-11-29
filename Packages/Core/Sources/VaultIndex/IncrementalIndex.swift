@@ -6,16 +6,24 @@ extension VaultIndex {
     /// Scans the vault and atomically replaces only files whose content changed.
     @discardableResult
     public func refresh(vaultRoot: URL) throws -> RebuildResult {
-        try incrementallyUpdate(vaultRoot: vaultRoot, paths: nil)
+        try incrementallyUpdate(vaultRoot: vaultRoot, paths: nil, skippingUnreadable: true)
     }
 
     /// Updates notified vault-relative or absolute paths, including directory descendants.
+    /// - Parameter skippingUnreadable: When `true` (watcher / directory refresh), a stamp or byte
+    ///   read failure lists the file as unreadable and continues. When `false` (VaultStore writes),
+    ///   those failures throw. ENOENT is skipped either way: a vanished file is not an error.
     @discardableResult
-    public func update(paths: Set<String>, vaultRoot: URL) throws -> RebuildResult {
-        try incrementallyUpdate(vaultRoot: vaultRoot, paths: paths)
+    public func update(paths: Set<String>, vaultRoot: URL, skippingUnreadable: Bool = false) throws
+        -> RebuildResult
+    {
+        try incrementallyUpdate(
+            vaultRoot: vaultRoot, paths: paths, skippingUnreadable: skippingUnreadable)
     }
 
-    private func incrementallyUpdate(vaultRoot: URL, paths: Set<String>?) throws -> RebuildResult {
+    private func incrementallyUpdate(
+        vaultRoot: URL, paths: Set<String>?, skippingUnreadable: Bool
+    ) throws -> RebuildResult {
         try validate(vaultRoot: vaultRoot)
         let customKinds = Set(EntityTypeReader.read(vaultRoot: vaultRoot).types.map(\.id))
         let signature = customKinds.sorted().joined(separator: "\n")
@@ -65,15 +73,32 @@ extension VaultIndex {
                 try remove(path, db: db, keys: &keys, identifiers: &identifiers)
             }
             let verified = FileStamp.clock()
+            var unreadable: [SkippedPath] = []
             for file in scan.files where includes(file.path) {
                 // Observe before reading: an edit in between leaves a stale stamp, which forces a later read.
-                let stamp = try FileStamp.reader(file.url)
+                let stamp: FileStamp
+                do {
+                    stamp = try FileStamp.reader(file.url)
+                } catch {
+                    try Self.skipOrThrow(
+                        error, path: file.path, skippingUnreadable: skippingUnreadable,
+                        into: &unreadable)
+                    continue
+                }
                 if let before = previous[file.path], before.stamp == stamp,
                     before.stamp.isSettled(verifiedAt: before.verified)
                 {
                     continue
                 }
-                let data = try readFile(file.url)
+                let data: Data
+                do {
+                    data = try readFile(file.url)
+                } catch {
+                    try Self.skipOrThrow(
+                        error, path: file.path, skippingUnreadable: skippingUnreadable,
+                        into: &unreadable)
+                    continue
+                }
                 if let before = previous[file.path], before.digest == ByteDigest.hex(data) {
                     // Cache the observed metadata without rewriting any source-derived rows.
                     try db.execute(
@@ -104,13 +129,28 @@ extension VaultIndex {
             try repairLinks(keys: keys, sources: added + updated, db: db)
             try db.execute(sql: "DELETE FROM entity_type_state")
             try db.execute(sql: "INSERT INTO entity_type_state VALUES (?)", arguments: [signature])
+            var skipped =
+                scan.result.skippedPaths.filter {
+                    includes($0.path.precomposedStringWithCanonicalMapping)
+                } + unreadable
+            skipped.sort { $0.path.utf8.lexicographicallyPrecedes($1.path.utf8) }
             return RebuildResult(
                 addedPaths: added, updatedPaths: updated, deletedPaths: deleted,
-                skippedPaths: scan.result.skippedPaths.filter {
-                    includes($0.path.precomposedStringWithCanonicalMapping)
-                }, pendingDownloads: scan.result.pendingDownloads.filter(includes),
+                skippedPaths: skipped, pendingDownloads: scan.result.pendingDownloads.filter(includes),
                 dayCopies: scan.result.dayCopies.filter(includes))
         }
+    }
+
+    /// ENOENT is always skipped. Other read failures are listed when `skippingUnreadable`, else thrown.
+    private static func skipOrThrow(
+        _ error: Error, path: String, skippingUnreadable: Bool, into unreadable: inout [SkippedPath]
+    ) throws {
+        if isMissingFileError(error) { return }
+        if skippingUnreadable {
+            unreadable.append(SkippedPath(path: path, reason: .unreadable))
+            return
+        }
+        throw error
     }
 }
 

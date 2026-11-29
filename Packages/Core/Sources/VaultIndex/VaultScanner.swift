@@ -37,9 +37,16 @@ public struct SkippedPath: Sendable, Equatable {
     public enum Reason: String, Sendable {
         case symbolicLink
         case duplicateNormalizedPath
+        /// Stamp or byte read threw; the file is left out and listed in Diagnostics.
+        case unreadable
     }
     public let path: String
     public let reason: Reason
+
+    public init(path: String, reason: Reason) {
+        self.path = path
+        self.reason = reason
+    }
 }
 
 struct ScannedFile: Sendable {

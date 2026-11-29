@@ -40,14 +40,24 @@ public struct VaultIndex: Sendable {
         var owners: Set<String> = []
         var names: [String: String] = [:]
         var paths: [String: String] = [:]
+        var unreadable: [SkippedPath] = []
         for file in files {
+            // Observe before reading: an edit in between leaves a stale stamp, which forces a later read.
+            let stamp: FileStamp
+            let data: Data
+            do {
+                stamp = try FileStamp.reader(file.url)
+                data = try readFile(file.url)
+            } catch {
+                if !isMissingFileError(error) {
+                    unreadable.append(SkippedPath(path: file.path, reason: .unreadable))
+                }
+                continue
+            }
             let stem = String(file.path.dropLast(3))
             let basename = (stem as NSString).lastPathComponent
             if names[nameComparisonKey(basename)] == nil { names[nameComparisonKey(basename)] = file.path }
             if paths[nameComparisonKey(stem)] == nil { paths[nameComparisonKey(stem)] = file.path }
-            // Observe before reading: an edit in between leaves a stale stamp, which forces a later read.
-            let stamp = try FileStamp.reader(file.url)
-            let data = try readFile(file.url)
             let document = RawDocument(bytes: data)
             try IndexBuilder.insert(
                 file: file.path, data: data, document: document, stamp: stamp, verified: verified,
@@ -72,7 +82,14 @@ public struct VaultIndex: Sendable {
         try db.execute(
             sql: "INSERT INTO entity_type_state VALUES (?)",
             arguments: [customKinds.sorted().joined(separator: "\n")])
-        return scan.result
+        var skipped = scan.result.skippedPaths + unreadable
+        skipped.sort { $0.path.utf8.lexicographicallyPrecedes($1.path.utf8) }
+        return RebuildResult(
+            addedPaths: scan.result.addedPaths.filter { path in
+                !unreadable.contains { $0.path == path }
+            },
+            skippedPaths: skipped, pendingDownloads: scan.result.pendingDownloads,
+            dayCopies: scan.result.dayCopies)
     }
 
     func validate(vaultRoot: URL) throws {

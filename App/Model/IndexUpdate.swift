@@ -26,7 +26,8 @@ struct IndexUpdate: Sendable {
             if let directories, !rebuild {
                 // Only the notified subtrees are scanned; skipped paths elsewhere still stand. A type
                 // change makes Core rebuild everything; its list then already holds the others.
-                result = try index.update(paths: directories, vaultRoot: root)
+                result = try index.update(
+                    paths: directories, vaultRoot: root, skippingUnreadable: true)
                 skipped =
                     previousSkipped.filter { !pathIsInside($0.path, directories) && !result.skippedPaths.contains($0) }
                     + result.skippedPaths

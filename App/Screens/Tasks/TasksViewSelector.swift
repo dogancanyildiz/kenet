@@ -164,7 +164,7 @@ extension TasksPageTop where Actions == EmptyView {
 /// count in the warning color ("**6** açık · 2 devreden").
 enum TasksByline {
     static func number(_ value: Int) -> Text {
-        Text(value.formatted()).fontWeight(.semibold).foregroundStyle(.ink.text)
+        InkByline.number(value)
     }
 
     static func counts(open: Int, overdue: Int) -> Text {

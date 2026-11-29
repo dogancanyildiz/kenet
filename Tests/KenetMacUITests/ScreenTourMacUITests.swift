@@ -38,10 +38,10 @@ final class ScreenTourMacUITests: XCTestCase {
     // The system appearance stays as it is: the app alone is told which one to draw.
     // "NSRequiresAquaSystemAppearance" keeps the app light on a Mac that is set to dark.
     private let light =
-        ScreenTourDriver.turkish + ScreenTourDriver.windowFrameArguments()
+        ScreenTourDriver.defaultLanguage + ScreenTourDriver.windowFrameArguments()
         + ["-NSRequiresAquaSystemAppearance", "YES"]
     private let dark =
-        ScreenTourDriver.turkish + ScreenTourDriver.windowFrameArguments() + ["-AppleInterfaceStyle", "Dark"]
+        ScreenTourDriver.defaultLanguage + ScreenTourDriver.windowFrameArguments() + ["-AppleInterfaceStyle", "Dark"]
 
     override func setUpWithError() throws {
         let path = ProcessInfo.processInfo.environment[Self.directoryKey] ?? ""

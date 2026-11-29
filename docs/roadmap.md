@@ -101,12 +101,12 @@ Sınıflar `2026-11-23` kullanıcı onayıyla kilitlidir. Ayrıntı [karar günl
 | Y19 | Hedef `target` türü kararı: ayrıştırıcı metin değeri kabul ediyor | Kullanıcı kararı; sonra kod | - | İyi olur | Belge denetimi |
 | Y20 | Çeviri tamlığı denetimi `AppShortcuts.xcstrings` ve `InfoPlist.xcstrings` dosyalarını kapsar | Kod | - | İyi olur | Belge denetimi |
 | Y21 | Terim tutarsızlıkları: "Geç" ile "devreden", "Açık işler" ile "Açık görevler" | Kod; karar kullanıcıda | - | İyi olur | Belge denetimi |
-| Y22 | İlk kullanım: bildirim izni yalnız Ayarlar'da istenir; ilk açılış ana değeri ve iPad'i anmaz | Kod | - | İyi olur | İnceleme |
-| Y23 | İngilizce cilası: 22 tek biçimli çoğul anahtar; arayüzde ham kasa anahtarları | Kod | - | İyi olur | İnceleme |
-| Y24 | Veri sağlamlığı: okunamayan tek dosya indeks yenilemesini düşürür; varlık silme onayı notların silineceğini söylemez | Kod | - | İyi olur | İnceleme |
-| Y25 | Yükleme taraması: sağlık izni metni ve telif satırı | Kod | - | İyi olur | İnceleme |
+| Y22 | İlk kullanım: bildirim izni yalnız Ayarlar'da istenir; ilk açılış ana değeri ve iPad'i anmaz | Kod | Bitti `2026-11-29` | İyi olur | İnceleme |
+| Y23 | İngilizce cilası: 22 tek biçimli çoğul anahtar; arayüzde ham kasa anahtarları | Kod | Bitti `2026-11-29` | İyi olur | İnceleme |
+| Y24 | Veri sağlamlığı: okunamayan tek dosya indeks yenilemesini düşürür; varlık silme onayı notların silineceğini söylemez | Kod | Bitti `2026-11-29` | İyi olur | İnceleme |
+| Y25 | Yükleme taraması: sağlık izni metni ve telif satırı | Kod | Bitti `2026-11-29` | İyi olur | İnceleme |
 | Y26 | Kapı kapsamı: 7 ekranda erişilebilirlik denetimi yok; görüntü referansı tavanı 330/360 dolu; iPhone'da 5 yıllık kasa ölçümü yok | Kod | - | İyi olur | İnceleme |
-| Y27 | Hata öğrenme yolu: Tanılama dışa aktarımı ya da benzeri | Kod | Açık soru 16 | İyi olur | İnceleme |
+| Y27 | Hata öğrenme yolu: Tanılama dışa aktarımı ya da benzeri | Kod | Bitti `2026-11-29` | İyi olur | İnceleme |
 | Y28 | İlk dış kullanıcı uygulamayı TestFlight'tan kurar ve kendi kasasını açar | Kullanıcı | Beta incelemesi | İyi olur | Aşama 12 |
 | Y29 | CD'nin ilk koşusu: `testflight.yml`. CD, sürekli dağıtım demektir. | Kullanıcı | GitHub'da App Store Connect anahtarı ve imza sertifikaları | İyi olur | Aşama 12 |
 | Y30 | `NSFileVersion` sürüm çözümleme. Y6 kötü çıkarsa sınıf Şart olur. | Kod | Y6 sonucu | Yayın sonrası | Aşama 11 |

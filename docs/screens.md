@@ -1433,7 +1433,7 @@ stateDiagram-v2
 
 | Konu | Davranış |
 |---|---|
-| İzin | Uygulama izni yalnız kullanıcının izin düğmesiyle ister. Açılışta sistem diyaloğu yoktur. |
+| İzin | Ana kabuk açılınca, kilit yokken ve ilk indeks bitince uygulama izni bir kez ister. Mevcut kullanıcı güncellemeden sonraki ilk açılışta görür. Ayarlar’daki izin düğmesi de ister. |
 | Tercihler | Kullanıcı her türü ayrı açar ve kapatır. Saatler cihazdadır. |
 | İçeriği göster | Anahtar: "Bildirimde içeriği göster", varsayılan kapalı. Kapalıyken afiş, bildirim merkezi ve kilit ekranı yalnız sayı ve genel başlık gösterir; görev metni, hedef adları ve kişi adları girmez. Anahtarın altındaki açıklama bunu söyler. |
 | İçeriği göster: genel başlıklar | "N görev bugün", "Bugün bekleyen hedefler var", "Görüşme zamanı gelen N kişi var", "Bir hedefin yakınındasın". |
@@ -1481,9 +1481,10 @@ stateDiagram-v2
 
 | Öğe | Davranış |
 |---|---|
-| İndeks eylemleri | Sayılardan ayrı kartta. İlk satır Kasa'daki İndeks satırıdır: son güncelleme ve ikincil "İndeksi yeniden kur". Altında "Arama geçmişini temizle" eylemi durur. |
+| İndeks eylemleri | Sayılardan ayrı kartta. İlk satır Kasa'daki İndeks satırıdır: son güncelleme ve ikincil "İndeksi yeniden kur". Altında "Arama geçmişini temizle" ve "Tanı özetini paylaş" eylemleri durur. |
+| Tanı özeti | Düğme düz metin önizlemesini açar. Özet sürüm, OS, cihaz, kasa türü, indeks sayıları ve son indeks hatasının türünü (`domain code`) taşır. Dosya, kişi ya da konum adı yoktur. Kullanıcı önizlemeden paylaşır. |
 | İndeks sayıları | "Sayılar" kartı: dosya, gün, kişi, konum, hedef, not, olay, görev, varlık, bağlantı, çözülmemiş, reddedilen iCloud indirme istekleri. Sayılar tabulardır. Widget verisi ya da konum hatırlatmaları okunamadıysa hata anı tehlike renginde bir satırda görünür. Sonraki başarılı okuma satırı kaldırır. |
-| Atlanan yollar | Sembolik bağlantı ya da yinelenen yol. Ekran uzun yolu kırpar. Kullanıcı yolu kopyalar. |
+| Atlanan yollar | Sembolik bağlantı, yinelenen yol ya da okunamayan dosya. Ekran uzun yolu kırpar. Kullanıcı yolu kopyalar. |
 | Kopya dosyalar | Gün kopyaları ve varlık kopyaları. Her satır kopyanın yolunu ve altında özgün dosyanın yolunu gösterir; kopya yoksa bölüm görünmez. Kural: [Varlık kopyası](vault-format.md#varlık-kopyası). |
 | Kopya dosyalar: sıra | Önce gün kopyaları birleştirme sırasıyla gelir. Sonra varlık kopyaları özgün yola ve sayıya göre gelir. |
 | Kopya dosyalar: birleştirme | Tanılama kopyayı birleştirmez. Uygulama iCloud kasasında gün kopyalarını kendiliğinden birleştirir; birleşemeyen kopya burada kalır. |
@@ -1694,8 +1695,9 @@ flowchart TD
 
 | Durum | Ekran |
 |---|---|
-| İlk açılış | Tek ekran. Üstte simge, "Kenet" ve veri sahipliği vaadi; seçenekler ekranın altındadır. En altta yeni kasanın yeri yazar. |
-| İlk açılış: iCloud varsa | İlk ve birincil seçenek “iCloud’da sakla” düğmesidir; altında “iPhone ve Mac aynı klasörü paylaşır.” açıklaması durur. Sonra “Bu cihazda” ve metin bağlantısı “Var olan klasörü seç” gelir. |
+| İlk açılış | Tek ekran. Üstte simge, "Kenet" ve ana değer cümlesi; seçenekler ekranın altındadır. En altta yeni kasanın yeri yazar. |
+| İlk açılış: ana değer | "Kısa olay yaz; kişi ve konumlar kendiliğinden bağlanır. Günlerin senin klasöründe, düz Markdown olarak kalır." |
+| İlk açılış: iCloud varsa | İlk ve birincil seçenek “iCloud’da sakla” düğmesidir; altında “iPhone, iPad ve Mac aynı klasörü paylaşır.” açıklaması durur. Sonra “Bu cihazda” ve metin bağlantısı “Var olan klasörü seç” gelir. |
 | İlk açılış: iCloud yoksa | İlk seçenek ve açıklaması görünmez; “Bu cihazda” birincil düğme olur. |
 | İlk açılış: inen kasa | Kapsayıcıdaki kasa başka cihazdan iniyorsa “iCloud’daki kasa açılıyor…” ilerlemesi görünür ve ekran bekler. Süre dolarsa hata satırı yeniden denemeyi söyler. |
 | Yerel kasayı iCloud’a taşıma | Güncellemeden sonraki açılışta varsayılan yerel kasa önce açılıp indekslenir; sonra iCloud varsa ana ekranın üstünde bir kez sorulur. Onboarding yalnız kasa yokken görünür. |

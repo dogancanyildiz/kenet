@@ -377,18 +377,18 @@ extension DayView {
         let tasks = tasksModel.rows?.count ?? 0
         let goals = goalRecordCount
         guard presented.eventCount > 0 || tasks > 0 || goals > 0 else { return nil }
-        let events = Self.countNumber(presented.eventCount, locale: locale)
-        let taskText = Self.countNumber(tasks, locale: locale)
         if goals > 0 {
-            let goalText = Self.countNumber(goals, locale: locale)
-            return Text("\(events) olay · \(taskText) görev · \(goalText) hedef kaydı")
+            return InkByline.phrase([presented.eventCount, tasks, goals], locale: locale) { counts, locale in
+                String(
+                    localized: "\(counts[0]) olay · \(counts[1]) görev · \(counts[2]) hedef kaydı",
+                    bundle: PresentationLocalization.bundle(locale), locale: locale)
+            }
         }
-        return Text("\(events) olay · \(taskText) görev")
-    }
-
-    /// A count in a künye: semibold in the text colour, the words stay secondary.
-    static func countNumber(_ value: Int, locale: Locale) -> Text {
-        Text(verbatim: value.formatted(.number.locale(locale))).fontWeight(.semibold).foregroundStyle(Color.ink.text)
+        return InkByline.phrase([presented.eventCount, tasks], locale: locale) { counts, locale in
+            String(
+                localized: "\(counts[0]) olay · \(counts[1]) görev",
+                bundle: PresentationLocalization.bundle(locale), locale: locale)
+        }
     }
 
     /// iPhone (drawing): one navigation row with the back chip, the month picker in the middle

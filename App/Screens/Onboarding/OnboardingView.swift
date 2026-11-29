@@ -59,7 +59,7 @@ struct OnboardingView: View {
             KenetRingsBadge(size: 64, cornerRadius: 20, ringDiameter: 24, ringOffset: 6)
             PageHeadline("Kenet")
             Text(
-                "Günlerin **senin klasöründe**, düz Markdown dosyaları olarak kalır. Başka uygulamayla da açarsın."
+                "Kısa olay yaz; kişi ve konumlar kendiliğinden bağlanır. Günlerin **senin klasöründe**, düz Markdown olarak kalır."
             )
             .font(.body)
             .foregroundStyle(Color.ink.text)
@@ -78,7 +78,7 @@ struct OnboardingView: View {
                     choiceLabel("iCloud’da sakla", systemImage: "icloud")
                 }
                 .buttonStyle(InkPrimaryButtonStyle())
-                Text("iPhone ve Mac aynı klasörü paylaşır.")
+                Text("iPhone, iPad ve Mac aynı klasörü paylaşır.")
                     .font(.ink.meta)
                     .foregroundStyle(Color.ink.secondaryText)
                     .frame(maxWidth: .infinity, alignment: .center)

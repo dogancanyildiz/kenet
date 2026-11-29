@@ -39,9 +39,11 @@ extension DayView {
                     // A section title, as ``SectionHeader``'s: not a page manşet.
                     .accessibilityIdentifier(SectionHeader.titleIdentifier)
                 Spacer(minLength: 8)
-                Text(
-                    "\(Self.countNumber(events, locale: locale)) olay · \(Self.countNumber(tasks, locale: locale)) görev"
-                )
+                InkByline.phrase([events, tasks], locale: locale) { counts, locale in
+                    String(
+                        localized: "\(counts[0]) olay · \(counts[1]) görev",
+                        bundle: PresentationLocalization.bundle(locale), locale: locale)
+                }
                 .font(.ink.meta)
                 .foregroundStyle(Color.ink.secondaryText)
             }

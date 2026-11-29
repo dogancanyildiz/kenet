@@ -186,15 +186,14 @@ struct GraphView: View {
 
     private var rootBylineText: Text {
         let nodes = model.graph.nodes
-        let people = Self.bylineNumber(nodes.filter { $0.kind == .person }.count, locale: locale)
-        let places = Self.bylineNumber(nodes.filter { $0.kind == .place }.count, locale: locale)
-        let days = Self.bylineNumber(nodes.filter { $0.kind == .day }.count, locale: locale)
-        return Text("\(people) kişi · \(places) konum · \(days) gün")
-    }
-
-    /// A künye number: semibold in the text colour, the rest of the line stays secondary.
-    static func bylineNumber(_ value: Int, locale: Locale) -> Text {
-        Text(value.formatted(.number.locale(locale))).fontWeight(.semibold).foregroundStyle(Color.ink.text)
+        let people = nodes.filter { $0.kind == .person }.count
+        let places = nodes.filter { $0.kind == .place }.count
+        let days = nodes.filter { $0.kind == .day }.count
+        return InkByline.phrase([people, places, days], locale: locale) { counts, locale in
+            String(
+                localized: "\(counts[0]) kişi · \(counts[1]) konum · \(counts[2]) gün",
+                bundle: PresentationLocalization.bundle(locale), locale: locale)
+        }
     }
 
     /// Counts of what the graph draws for the chosen period.

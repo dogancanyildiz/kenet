@@ -397,7 +397,7 @@ struct EntityRow: View {
             }
             .destructiveConfirmationDialog(
                 "Varlığı sil", confirmation: $deletion.confirmation,
-                message: "\(entity.name) silinsin mi? Günlük kayıtlarındaki geçişler kalır."
+                message: "\(entity.name) silinsin mi? Not dosyası silinir; günlük kayıtlarındaki geçişler kalır."
             ) { path in
                 guard let store else { return }
                 Task {

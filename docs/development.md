@@ -273,7 +273,7 @@ Tam uygulama akışı için XCUITest dumanı kalır. CI dumanı `-only-testing:K
 |---|---|
 | `SCREEN_TOUR_SIMULATOR` | Simülatör kimliği; ikinci bağımsız değişkenin yerine geçer |
 | `SCREEN_TOUR_PLATFORM=mac`, `=pad` | `--mac`, `--pad` ile aynı |
-| `--store`, `SCREEN_TOUR_STORE=1` | Mağaza boyutu: iPhone 6,9 inç Pro Max, iPad 13 inç (yatay kare betikte döner), Mac 1280x800 pencere (2560x1600); uymayan görüntüleri listeler |
+| `--store`, `SCREEN_TOUR_STORE=1` | Mağaza boyutu: iPhone 6,9 inç Pro Max, iPad 13 inç (yatay kare betikte döner), Mac 1280x800 pencere (2560x1600); iOS derlemesinde görünen ad `Kenet` olur; uymayan görüntüleri listeler |
 | `SCREEN_TOUR_ORIENTATION=portrait` | iPad turunu dik koşturur; varsayılan yatay |
 | `SCREEN_TOUR_DERIVED_DATA` | iPhone ve iPad turunun derleme klasörü; varsayılan `.dd/screen-tour` |
 | `SCREEN_TOUR_WINDOW=1000x700` | Mac penceresinin boyutu; varsayılan 1280x800 |
@@ -286,8 +286,8 @@ Tam uygulama akışı için XCUITest dumanı kalır. CI dumanı `-only-testing:K
 | Konu | Davranış |
 |---|---|
 | Amaç | Tasarım işinde önce ve sonra karşılaştırması |
-| Saat | Tur uygulama saatini örnek kasanın son gününe, `2026-09-27T09:41`, kendisi sabitler (`KENET_UITEST_CLOCK`, `HH:mm` ya da `YYYY-MM-DDTHH:mm`); bu değeri betik okumaz. Tarih tek yerde durur: `ScreenTourDriver.tourDay`. Yalnız DEBUG ve UI test kasasıyla çalışır; `LocalDay` varsayılanları da bu saati kullanır |
-| iPad mağaza kipi | `--store --pad` yatay koşuda ham PNG dik tamponla yazılır; betik `sips` ile döndürür, boyut denetimi 2752x2064 ölçer |
+| Saat | Tur uygulama saatini örnek kasanın son gününe, `2026-09-27T09:41`, kendisi sabitler (`KENET_UITEST_CLOCK`, `HH:mm` ya da `YYYY-MM-DDTHH:mm`). Tarih tek yerde durur: `ScreenTourDriver.tourDay`. Yalnız DEBUG ve UI test kasasıyla çalışır; `LocalDay` varsayılanları da bu saati kullanır |
+| iPad mağaza kipi | `--store --pad` yatay koşuda ham PNG dik tamponla yazılır; betik `sips` ile döndürür, boyut denetimi 2752x2064 ölçer. Durum çubuğu tarihi `ScreenTourDriver.tourDay` gününe sabitlenir; "Kenet Test" uygulama adını gizlemek için simülatör koşu süresince tam ekran uygulama kipine alınır ve çıkışta geri çevrilir |
 | iPhone | Tur uygulamayı örnek kasayla simülatörde gezer |
 | iPad | Bölünmüş kabukta sekme yoktur. `UITestSupport` her sekme kimliğini kenar çubuğu satırına eşler: `tab.entities` → `sidebar.people` |
 | iPad satırları | Kanban, zaman çizelgesi, proje, Konumlar, Özetler, Graph ve harita kendi satırından açılır |

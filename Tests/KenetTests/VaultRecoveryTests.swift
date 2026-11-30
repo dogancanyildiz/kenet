@@ -409,6 +409,9 @@ struct VaultInaccessibleStoreTests {
         #expect(AppRootScreen.resolve(requiresOnboarding: true, isVaultInaccessible: true) == .onboarding)
         #expect(AppRootScreen.resolve(requiresOnboarding: false, isVaultInaccessible: true) == .vaultInaccessible)
         #expect(AppRootScreen.resolve(requiresOnboarding: false, isVaultInaccessible: false) == .main)
+        #expect(
+            AppRootScreen.resolve(
+                requiresOnboarding: true, isVaultInaccessible: false, shouldShowTour: true) == .tour)
     }
 }
 

@@ -2235,6 +2235,22 @@
         }
       }
     },
+    "Başla" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get started"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başla"
+          }
+        }
+      }
+    },
     "Bu takma ad zaten var." : {
       "localizations" : {
         "en" : {
@@ -2263,6 +2279,198 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu, kaydın kendi adı."
+          }
+        }
+      }
+    },
+    "Deniz'le kahve" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coffee with Deniz"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deniz'le kahve"
+          }
+        }
+      }
+    },
+    "'le kahve" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " coffee"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "'le kahve"
+          }
+        }
+      }
+    },
+    "3 gün önce" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 days ago"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 gün önce"
+          }
+        }
+      }
+    },
+    "Sayfa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sayfa"
+          }
+        }
+      }
+    },
+    "Sayfa %lld / %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page %lld / %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sayfa %lld / %lld"
+          }
+        }
+      }
+    },
+    "Spor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exercise"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spor"
+          }
+        }
+      }
+    },
+    "Görevler ve hedefler" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasks and goals"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevler ve hedefler"
+          }
+        }
+      }
+    },
+    "Güncel zincir: 4" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current streak: 4"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güncel zincir: 4"
+          }
+        }
+      }
+    },
+    "Kişi sayfasında son görüşmeyi gör. Graph ilişkileri gösterir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See the last meeting on a person page. Graph shows relations."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kişi sayfasında son görüşmeyi gör. Graph ilişkileri gösterir."
+          }
+        }
+      }
+    },
+    "Kişi ve gün geçmişi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People and day history"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kişi ve gün geçmişi"
+          }
+        }
+      }
+    },
+    "Kısa bir olay yaz. Kişi ve konum adları kendiliğinden bağlanır." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write a short event. Person and place names link on their own."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısa bir olay yaz. Kişi ve konum adları kendiliğinden bağlanır."
+          }
+        }
+      }
+    },
+    "Raporu bitir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish the report"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raporu bitir"
           }
         }
       }
@@ -2311,6 +2519,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Takma adı kaldır: %@"
+          }
+        }
+      }
+    },
+    "Tanıtımı geç" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geç"
+          }
+        }
+      }
+    },
+    "Tanıtımı göster" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show tour"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanıtımı göster"
+          }
+        }
+      }
+    },
+    "Tarihli görev ekle, Kanban'da taşı, zincirli hedefi işaretle." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a dated task, move it on the Kanban, mark a streak goal."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarihli görev ekle, Kanban'da taşı, zincirli hedefi işaretle."
           }
         }
       }
@@ -2407,6 +2663,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uygulama bu adları yazarken tanır ve %@ kaydına bağlar."
+          }
+        }
+      }
+    },
+    "Yaz, bağlansın" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write, and it links"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaz, bağlansın"
           }
         }
       }

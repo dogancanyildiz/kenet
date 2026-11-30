@@ -73,11 +73,11 @@ final class ScreenTourDriver {
 
     /// Turkish is the development language: the label fallbacks below are Turkish source keys.
     nonisolated static let turkish = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
+    nonisolated static let english = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     /// `KENET_SCREEN_TOUR_LANG=en` runs the tour in English (store screenshots). Rows picked by a
     /// Turkish label that the English UI does not match are listed in `atlananlar.txt`.
     nonisolated static var defaultLanguage: [String] {
-        ProcessInfo.processInfo.environment["KENET_SCREEN_TOUR_LANG"] == "en"
-            ? ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"] : turkish
+        ProcessInfo.processInfo.environment["KENET_SCREEN_TOUR_LANG"] == "en" ? english : turkish
     }
 
     init(

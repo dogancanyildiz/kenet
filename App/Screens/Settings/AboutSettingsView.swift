@@ -38,6 +38,7 @@ struct AboutSettingsView: View {
     @Environment(SupportService.self) private var support: SupportService?
     /// Fixed in snapshots: the build number follows the commit time and would change every reference.
     var versionText: String = AppVersionText.text()
+    @State private var showsTour = false
     #if os(macOS)
         /// The Settings tab swaps its content; a push would shift the tab strip's highlight.
         var openLicenses: () -> Void = {}
@@ -83,6 +84,8 @@ struct AboutSettingsView: View {
                             InkCardDivider()
                             supportRow(support)
                         }
+                        InkCardDivider()
+                        tourRow
                     }
                 }
                 .inkListRow()
@@ -97,6 +100,26 @@ struct AboutSettingsView: View {
         .inkPageScrollColumn()
         .inkPage()
         .task { await support?.refreshBadges() }
+        #if os(iOS)
+            .fullScreenCover(isPresented: $showsTour) {
+                TourView(onFinished: { showsTour = false })
+            }
+        #else
+            .sheet(isPresented: $showsTour) {
+                TourView(onFinished: { showsTour = false })
+                .frame(minWidth: 480, minHeight: 560)
+            }
+        #endif
+    }
+
+    private var tourRow: some View {
+        Button {
+            showsTour = true
+        } label: {
+            InkDisclosureRowLabel("Tanıtımı göster")
+        }
+        .inkDisclosureRow("Tanıtımı göster")
+        .accessibilityIdentifier("button.settings.about.tour")
     }
 
     /// Opens the support page. The purchase itself happens there, never from this row.

@@ -11,7 +11,7 @@
 
 | Konu | Değer |
 |---|---|
-| Son güncelleme | `2026-11-29` |
+| Son güncelleme | `2026-11-30` |
 | Aktif aşama | 12 Yayın |
 | Aktif aşamanın işi | "Yayına kalanlar" tablosunun Şart satırları |
 | Birlikte yürüyen | Aşama 8 ve 11'in Şart kutuları: Y6, Y7, Y10. Y8 yayın sonrası. |
@@ -120,6 +120,7 @@ Sınıflar `2026-11-23` kullanıcı onayıyla kilitlidir. Ayrıntı [karar günl
 | Y38 | Kasa format sürümü yükseltme planı: eski istemcili cihaz ne görür | Kullanıcı kararı; sonra kod | - | Yayın sonrası | Açık soru 17 |
 | Y39 | `conflicts/` klasörünün bakımı ve yedek anlatımı. Y6 kötü çıkarsa sınıf Şart olur. | Kod; karar kullanıcıda | Y6 sonucu | Yayın sonrası | Açık soru 18 |
 | Y40 | Yeni dilin maliyeti ve "kasanı Obsidian'da aç" rehberi | Kullanıcı; rehber taslağı kod | - | Yayın sonrası | Açık soru 20 |
+| Y41 | İlk açılış tanıtımı: üç kaydırılan sayfa, kasa seçiminden önce; Ayarlar → Hakkında'dan yeniden açılır | Kod | - | İyi olur | kullanıcı 2026-11-30 |
 
 | Kaynak sütunu | Anlamı |
 |---|---|

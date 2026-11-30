@@ -129,6 +129,7 @@ Bugün girdisi de Günlük sütununu gösterir. Kullanıcı o sütunda bir gün 
 | Arama | Manşet satırındaki simge; iPad’de donanım klavyesiyle ⇧⌘F ve ⌘K | Kenar çubuğunun tepesindeki alan, ⌘F, ⌘K | `App/Screens/Shared/SearchView.swift` |
 | Serbest not | Aramadan ve bağlantıdan | Aramadan ve bağlantıdan | `App/Screens/Shared/SearchNoteView.swift` |
 | Ayarlar | Bugün'den sheet | Sistem Settings sahnesi | `App/Screens/Settings`, `App/Mac/MacSettingsView.swift` |
+| Tanıtım | Kasa yokken, bir kez; Ayarlar → Hakkında | Kasa yokken, bir kez; Ayarlar → Hakkında | `App/Screens/Onboarding/TourView.swift` |
 | İlk açılış | Kasa yokken | Kasa yokken | `App/Screens/Onboarding` |
 | Uygulama kilidi örtüsü | Kilit açıkken | Kilit açıkken | `App/Screens/Shared/AppLockCover.swift` |
 | Paylaşım formu | Paylaşım sayfasında "Kenet" | Yok | `ShareExtension/Form/ShareFormView.swift` |
@@ -1517,6 +1518,7 @@ stateDiagram-v2
 | Yardım | Web bağlantısı: `https://www.kenet.app/destek` ya da `https://www.kenet.app/en/support`. Satırın adı "Destek" değildir; "Kenet'i destekle" satırıyla karışmaz. |
 | Üçüncü taraf lisansları | Tanılama'daki lisans alt ekranının aynısı. Mac'te sekmenin içeriğinin yerine geçer; "Hakkında" düğmesi geri döndürür. |
 | Kenet'i destekle | Destek alt ekranını açar. Satır satın alma başlatmaz. Mac'te alt ekran sekmenin içeriğinin yerine geçer; "Hakkında" düğmesi geri döndürür. |
+| Tanıtımı göster | İlk açılış tanıtımını iOS'ta tam ekran, Mac'te sheet açar. Kapanınca Hakkında'ya döner. Bayrağı değiştirmez; her zaman açılır. |
 | Dipnot | Kenet veri toplamaz; veri yalnız kullanıcının dosyalarındadır. |
 
 Adresler tek sabittedir: `AppLinks`. Karar: `docs/decisions.md` 2026-10-21 alan adı satırı. App Store 5.1.1(i) uygulama içinde gizlilik bağlantısı ister.
@@ -1693,7 +1695,10 @@ Widget galeride "Zincir" adıyla görünür. Widget yalnız günlük evet/hayır
 ```mermaid
 flowchart TD
     Acilis[Açılış] --> YerImi{Yer imi ya da varsayılan kasa var mı}
-    YerImi -->|hayır| Ilk[İlk açılış ekranı]
+    YerImi -->|hayır| Tur{Tanıtım görüldü mü}
+    Tur -->|hayır| Tanitim[Tanıtım]
+    Tur -->|evet| Ilk[İlk açılış ekranı]
+    Tanitim -->|Geç ya da Başla| Ilk
     YerImi -->|evet| Erisim{Klasör açılıyor mu}
     Erisim -->|hayır| Erisilemiyor[Kayıtlı kasaya erişilemiyor ekranı]
     Erisim -->|evet| Ana[Sekmeler ya da Mac penceresi]
@@ -1703,6 +1708,10 @@ flowchart TD
 
 | Durum | Ekran |
 |---|---|
+| Tanıtım | Kayıtlı kasası olmayan yeni kurulumda, bir kez. Üç tam ekran sayfa; kasa seçiminden önce. Çizim içerik alanının en çok %55'i (erişilebilirlik boyutunda %28); metin hemen altında; düğmeler en altta. Ara sayfada "İleri" ve "Geç"; son sayfada yalnız "Başla". Bayrak cihazda; kasaya yazılmaz. Güncellemede mevcut kullanıcıya çıkmaz. Mac'te sekme şeridi yok; sayfa düğmeyle değişir. |
+| Tanıtım: sayfalar | (1) Yaz, bağlansın: kapsülde bağlı "Deniz", çip, gün satırında olay. (2) Görevler ve hedefler: üç sütunlu Kanban kesiti ve 7 günlük zincir şeridi. (3) Kişi ve gün geçmişi: ad, takma ad, son görüşme, nokta şeridi; Graph'ta adlı düğümler. |
+| Tanıtım: çizim | Her sayfada gerçek bileşenlerle kurgusal örnek (`QuickEntryCapsule`, `InkLinkedText`, `TagChip`, `InkEventRow`, `InkKanbanCard`, `HeatmapCell`, `GraphNodeShape`). Görsel dosya yok. Erişilebilirlik boyutunda çizim küçülür. |
+| Tanıtım: yeniden | Ayarlar → Hakkında → "Tanıtımı göster" iOS'ta tam ekran, Mac'te sheet açar; kapanınca Hakkında'ya döner. |
 | İlk açılış | Tek ekran. Üstte simge, "Kenet" ve ana değer cümlesi; seçenekler ekranın altındadır. En altta yeni kasanın yeri yazar. |
 | İlk açılış: ana değer | "Kısa olay yaz; kişi ve konumlar kendiliğinden bağlanır. Günlerin senin klasöründe, düz Markdown olarak kalır." |
 | İlk açılış: iCloud varsa | İlk ve birincil seçenek “iCloud’da sakla” düğmesidir; altında “iPhone, iPad ve Mac aynı klasörü paylaşır.” açıklaması durur. Sonra “Bu cihazda” ve metin bağlantısı “Var olan klasörü seç” gelir. |

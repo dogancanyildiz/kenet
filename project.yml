@@ -21,6 +21,13 @@ options:
   xcodeVersion: "26.0"
   createIntermediateGroups: true
   generateEmptyDirectories: true
+  # Xcode proje kilit dosyasını bulamazsa yerel paket Core'un Packages/Core/Package.resolved
+  # dosyasını devralıp test paketlerini (SnapshotTesting ve bağımlılıkları) içine yazar; sonra
+  # `cd Packages/Core && swift test` onları siler ve çalışma ağacı kirlenir. Üretilen projenin
+  # (izlenmeyen) kilit dosyasını Core'un kilit dosyasından tohumlamak iki komutu da kararlı tutar.
+  postGenCommand: |
+    mkdir -p Kenet.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
+    [ -f Kenet.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved ] || cp Packages/Core/Package.resolved Kenet.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
 
 packages:
   Core:

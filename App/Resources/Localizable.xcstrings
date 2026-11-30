@@ -394,22 +394,6 @@
         }
       }
     },
-    "%@ kişi · %@ konum · %@ gün" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ people · %2$@ places · %3$@ days"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ kişi · %@ konum · %@ gün"
-          }
-        }
-      }
-    },
     "%@ konum olarak eklendi" : {
       "localizations" : {
         "en" : {
@@ -422,22 +406,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ konum olarak eklendi"
-          }
-        }
-      }
-    },
-    "%@ konum · %@ ziyaret" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ places · %2$@ visits"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ konum · %@ ziyaret"
           }
         }
       }
@@ -486,38 +454,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ olay"
-          }
-        }
-      }
-    },
-    "%@ olay · %@ görev" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ events · %2$@ tasks"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ olay · %2$@ görev"
-          }
-        }
-      }
-    },
-    "%@ olay · %@ görev · %@ hedef kaydı" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ events · %2$@ tasks · %3$@ goal records"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ olay · %2$@ görev · %3$@ hedef kaydı"
           }
         }
       }
@@ -749,22 +685,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · %@"
-          }
-        }
-      }
-    },
-    "%@ · %@ görev" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@ tasks"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@ görev"
           }
         }
       }
@@ -2735,7 +2655,29 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%2$lld of %1$lld days done, %3$lld forgiven"
+            "value" : "%2$lld of %#@total@ done, %3$lld forgiven"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "tr" : {
@@ -13890,9 +13832,21 @@
     "Ortalama %@ · %lld günde hedefin üstünde" : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Average %1$@ · %2$lld days at or above target"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Average %1$@ · %2$lld day at or above target"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Average %1$@ · %2$lld days at or above target"
+                }
+              }
+            }
           }
         },
         "tr" : {
@@ -13903,18 +13857,30 @@
         }
       }
     },
-    "Ortalama %@ · hedefin üstünde %@ gün" : {
+    "Ortalama %@ · hedefin üstünde %lld gün" : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Average %1$@ · above target on %2$@ days"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Average %1$@ · above target on %2$lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Average %1$@ · above target on %2$lld days"
+                }
+              }
+            }
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ortalama %@ · hedefin üstünde %@ gün"
+            "value" : "Ortalama %@ · hedefin üstünde %lld gün"
           }
         }
       }
@@ -14952,7 +14918,49 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last %1$lld days: average %2$@, %3$lld days at or above target, highest %4$@ on %5$@"
+            "value" : "Last %#@span@: average %2$@, %#@met@ at or above target, highest %4$@ on %5$@"
+          },
+          "substitutions" : {
+            "met" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            },
+            "span" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "tr" : {

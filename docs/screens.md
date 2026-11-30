@@ -1235,7 +1235,15 @@ Grafiğin ortalama, sayı ve çizgi hesabı [Mimari](architecture.md#hedef-hesap
 
 ### Serbest notlar
 
-Telefonda serbest not okuma ve basit düzenleme vardır. Kullanıcı nota aramadan ve bağlantılardan ulaşır. Notların ayrı sekmesi yoktur. Zengin düzenleme Mac'tedir.
+| Konu | Davranış |
+|---|---|
+| Erişim | Kullanıcı nota Aramadan, gün sonundaki bağlantılardan ve çözülmeyen bağlantı ekranındaki "Not olarak oluştur" adımından ulaşır. Notların ayrı sekmesi ya da kenar çubuğu girdisi yoktur. |
+| Kapsam | iPhone, iPad ve Mac aynı salt okunur ekranı açar (`SearchNoteView`). Uygulama içinde serbest not düzenleme yoktur. |
+| İçerik | Uygulama frontmatter'ı gizler ve gövdeyi seçilebilir düz metin olarak gösterir. Ham wikilink işareti ve blok kimliği gizlidir. |
+| Bu nota bağlananlar | Nota bağlanan günler metnin altında kart olarak listelenir. Bir satıra dokunmak o günün sayfasını açar. |
+| Platform farkı | Mac'te arama sheet'i içinden açılan notta sonuçlara dönen geri düğmesi ve sheet'i kapatan "Kapat" düğmesi durur. |
+
+Mac'te serbest not düzenleme yol haritasının "Yayın sonrası" bölümündedir.
 
 ### Bağlam menüsü
 

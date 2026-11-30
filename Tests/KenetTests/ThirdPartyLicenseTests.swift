@@ -5,8 +5,9 @@ import Testing
 
 /// Every package that ships in the app is named in the license notice, with the unmodified
 /// LICENSE file bundled beside it. Test-target packages are read from `project.yml` and left out.
-/// `Package.resolved` also lists transitive pins of the test package (the lockfile has no
-/// dependency edges); those URLs are not declared by the app or by Core, so they are not attributed.
+/// The generated workspace's `Package.resolved` also lists transitive pins of the test package
+/// (the lockfile has no dependency edges); those URLs are not declared by the app or by Core, so
+/// they are not attributed.
 struct ThirdPartyLicenseTests {
     @Test func everyShippingPackageIsNamedWithItsLicenseText() throws {
         let pins = try Self.resolvedPins()
@@ -65,8 +66,20 @@ struct ThirdPartyLicenseTests {
     }
 
     private static func resolvedPins() throws -> [Pin] {
-        let data = Data(try read("Packages/Core/Package.resolved").utf8)
-        return try JSONDecoder().decode(Resolved.self, from: data).pins
+        let candidates = [
+            "Kenet.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+            "Packages/Core/Package.resolved",
+        ]
+        var seen: Set<String> = []
+        var pins: [Pin] = []
+        for path in candidates {
+            guard let raw = try? read(path) else { continue }
+            for pin in try JSONDecoder().decode(Resolved.self, from: Data(raw.utf8)).pins
+            where seen.insert(pin.identity).inserted {
+                pins.append(pin)
+            }
+        }
+        return pins
     }
 
     /// Remote URLs the application target links: its own package URLs, plus `.package(url:)`

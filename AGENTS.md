@@ -200,7 +200,7 @@ Hotfix sonrası `main` dalını `dev` dalına merge commit ile geri birleştir. 
 
 ```mermaid
 flowchart TD
-  A["dev'den main'e sürüm PR'ı aç"] --> B["PR içinde VERSION dosyasını yükselt"]
+  A["dev'e PR ile VERSION'ı yükselt"] --> B["dev'den main'e sürüm PR'ı aç"]
   B --> C["PR'ı merge commit ile birleştir"]
   C --> D["release.yml çalışır"]
   D --> E["release.sh VERSION numarasını okur"]
@@ -222,7 +222,8 @@ flowchart TD
 - Yapı numarasını elle yazma; derleme üretir. Anlatım: `docs/development.md`, "Yapı numarası".
 - Mağazaya yükleyeceğin yapıyı commit'lenmiş bir `dev` ya da `main` durumundan arşivle.
 - Sürümü `dev`'den `main`'e bir PR ile kes.
-- Sürüm PR'ında `VERSION` dosyasını yükselt.
+- `VERSION`'ı önce `dev`'e açılan bir PR'la yükselt.
+- Sonra `dev`'i `main`'e sürüm PR'ıyla getir.
 - Sürüm PR'ını squash ile değil, merge commit ile birleştir.
 - Sürüm kesme kararını kullanıcıya bırak.
 - `main`'e yalnız kullanıcının istediği sürüm PR'ını aç.

@@ -7,6 +7,10 @@ enum AppLaunchPolicy {
     /// opens this folder via `IndexStore.select` instead.
     static let uiTestVaultEnvironmentKey = "KENET_UITEST_VAULT"
 
+    /// DEBUG-only: show the first-launch tour, then onboarding, without opening a vault. The
+    /// dedicated tour smoke test sets this; a UI test vault takes precedence and hides the tour.
+    static let uiTestTourEnvironmentKey = "KENET_UITEST_TOUR"
+
     /// DEBUG-only text placed in quick entry at launch, so UI tests do not depend on the
     /// simulator's keyboard or paste menu (both vary between iOS versions).
     static let uiTestQuickEntryTextKey = "KENET_UITEST_QUICK_ENTRY_TEXT"
@@ -180,5 +184,6 @@ enum AppLaunchPolicy {
             && environment["XCTestConfigurationFilePath"] == nil
             && environment["KENET_NO_AUTOSTART"] == nil
             && !arguments.contains("KENET_NO_AUTOSTART")
+            && environment[uiTestTourEnvironmentKey] == nil
     }
 }

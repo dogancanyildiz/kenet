@@ -7,19 +7,30 @@ struct ContentView: View {
     @Environment(NotificationService.self) private var notifications
     @Environment(AppLockService.self) private var appLock: AppLockService?
     @AppStorage(EntryPointsTipPreference.key) private var entryPointsTipDismissed = false
+    @AppStorage(TourPreference.key) private var tourSeen = false
+    /// Session-only: hides the tour after Geç/Başla even when UserDefaults cannot flip (`-tour.seen`).
+    @State private var tourFinishedThisSession = false
     /// Kept as an object so the search action is made once and still reaches the sheet.
     @State private var search = SearchPresentation()
 
-    /// The hint is session chrome. `AppRootScreen` only chooses onboarding, the inaccessible
+    /// The hint is session chrome. `AppRootScreen` only chooses tour, onboarding, the inaccessible
     /// vault, or the main shell; it does not present views.
     private var showsEntryPointsTip: Bool {
         root == .main && EntryPointsTipPreference.shouldPresent(dismissed: entryPointsTipDismissed)
     }
 
+    /// UI-test tour launches force onboarding after the tour even when the simulator has a vault.
+    private var forcesTourOnboarding: Bool {
+        TourPreference.isForcedByUITest()
+    }
+
     private var root: AppRootScreen {
-        AppRootScreen.resolve(
+        TourPreference.launchRoot(
+            hasSeen: tourSeen,
+            finishedThisSession: tourFinishedThisSession,
             requiresOnboarding: store.requiresOnboarding,
-            isVaultInaccessible: store.isVaultInaccessible)
+            isVaultInaccessible: store.isVaultInaccessible,
+            forced: forcesTourOnboarding)
     }
 
     /// Ask for notification permission only after unlock and the first index publish.
@@ -30,6 +41,12 @@ struct ContentView: View {
     var body: some View {
         Group {
             switch root {
+            case .tour:
+                TourView(onFinished: {
+                    tourFinishedThisSession = true
+                    TourPreference.markSeen(in: .standard)
+                    tourSeen = true
+                })
             case .onboarding:
                 OnboardingView(store: store)
             case .vaultInaccessible:

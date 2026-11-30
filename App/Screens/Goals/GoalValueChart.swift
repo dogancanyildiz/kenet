@@ -366,11 +366,26 @@ struct GoalValueChart: View {
     /// The card's summary in the drawing's form: "Ortalama **25,2** · hedefin üstünde **78** gün". The
     /// average carries no unit; the target's legend item names it.
     private func dailySummary(average: Double, metCount: Int) -> Text {
-        let mean = Text(average.formatted(Self.axisNumber.locale(locale))).fontWeight(.semibold)
-            .foregroundStyle(Color.ink.text)
-        let days = Text(metCount.formatted(.number.locale(locale))).fontWeight(.semibold)
-            .foregroundStyle(Color.ink.text)
-        return Text("Ortalama \(mean) · hedefin üstünde \(days) gün")
+        let mean = average.formatted(Self.axisNumber.locale(locale))
+        let days = metCount.formatted(.number.locale(locale))
+        let text = PresentationLocalization.string(
+            localized: "Ortalama \(mean) · hedefin üstünde \(metCount) gün", locale: locale)
+        return Self.styledSummary(text, highlights: [mean, days])
+    }
+
+    private static func styledSummary(_ text: String, highlights: [String]) -> Text {
+        var attributed = AttributedString(text)
+        var searchEnd = text.endIndex
+        for token in highlights.reversed() {
+            guard let range = text.range(of: token, options: .backwards, range: text.startIndex..<searchEnd),
+                let lower = AttributedString.Index(range.lowerBound, within: attributed),
+                let upper = AttributedString.Index(range.upperBound, within: attributed)
+            else { continue }
+            attributed[lower..<upper].foregroundColor = Color.ink.text
+            attributed[lower..<upper].font = .caption.monospacedDigit().weight(.semibold)
+            searchEnd = range.lowerBound
+        }
+        return Text(attributed)
     }
 
     /// The daily plot's key under the chart: filled point, ring, the 7-day line and the dashed target.

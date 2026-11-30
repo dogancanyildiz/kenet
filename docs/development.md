@@ -273,7 +273,7 @@ Tam uygulama akışı için XCUITest dumanı kalır. CI dumanı `-only-testing:K
 |---|---|
 | `SCREEN_TOUR_SIMULATOR` | Simülatör kimliği; ikinci bağımsız değişkenin yerine geçer |
 | `SCREEN_TOUR_PLATFORM=mac`, `=pad` | `--mac`, `--pad` ile aynı |
-| `--store`, `SCREEN_TOUR_STORE=1` | Mağaza boyutu: iPhone 6,9 inç Pro Max, iPad 13 inç (yatay kare betikte döner), Mac 1280x800 pencere (2560x1600); uymayan görüntüleri listeler |
+| `--store`, `SCREEN_TOUR_STORE=1` | Mağaza boyutu: iPhone 6,9 inç Pro Max, iPad 13 inç (yatay kare betikte döner), Mac 1280x800 pencere (2560x1600); iOS derlemesinde görünen ad `Kenet` olur; uymayan görüntüleri listeler |
 | `SCREEN_TOUR_ORIENTATION=portrait` | iPad turunu dik koşturur; varsayılan yatay |
 | `SCREEN_TOUR_DERIVED_DATA` | iPhone ve iPad turunun derleme klasörü; varsayılan `.dd/screen-tour` |
 | `SCREEN_TOUR_WINDOW=1000x700` | Mac penceresinin boyutu; varsayılan 1280x800 |
@@ -286,8 +286,8 @@ Tam uygulama akışı için XCUITest dumanı kalır. CI dumanı `-only-testing:K
 | Konu | Davranış |
 |---|---|
 | Amaç | Tasarım işinde önce ve sonra karşılaştırması |
-| Saat | Tur uygulama saatini örnek kasanın son gününe, `2026-09-27T09:41`, kendisi sabitler (`KENET_UITEST_CLOCK`, `HH:mm` ya da `YYYY-MM-DDTHH:mm`); bu değeri betik okumaz. Tarih tek yerde durur: `ScreenTourDriver.tourDay`. Yalnız DEBUG ve UI test kasasıyla çalışır; `LocalDay` varsayılanları da bu saati kullanır |
-| iPad mağaza kipi | `--store --pad` yatay koşuda ham PNG dik tamponla yazılır; betik `sips` ile döndürür, boyut denetimi 2752x2064 ölçer |
+| Saat | Tur uygulama saatini örnek kasanın son gününe, `2026-09-27T09:41`, kendisi sabitler (`KENET_UITEST_CLOCK`, `HH:mm` ya da `YYYY-MM-DDTHH:mm`). Tarih tek yerde durur: `ScreenTourDriver.tourDay`. Yalnız DEBUG ve UI test kasasıyla çalışır; `LocalDay` varsayılanları da bu saati kullanır |
+| iPad mağaza kipi | `--store --pad` yatay koşuda ham PNG dik tamponla yazılır; betik `sips` ile döndürür, boyut denetimi 2752x2064 ölçer. Durum çubuğu tarihi `ScreenTourDriver.tourDay` gününe sabitlenir; "Kenet Test" uygulama adını gizlemek için simülatör koşu süresince tam ekran uygulama kipine alınır ve çıkışta geri çevrilir |
 | iPhone | Tur uygulamayı örnek kasayla simülatörde gezer |
 | iPad | Bölünmüş kabukta sekme yoktur. `UITestSupport` her sekme kimliğini kenar çubuğu satırına eşler: `tab.entities` → `sidebar.people` |
 | iPad satırları | Kanban, zaman çizelgesi, proje, Konumlar, Özetler, Graph ve harita kendi satırından açılır |
@@ -307,7 +307,7 @@ Tam uygulama akışı için XCUITest dumanı kalır. CI dumanı `-only-testing:K
 | Biçim ve kurallar | Linux kabı, Swift 6.4 | `swift format lint`, dört denetim betiği (`check-docs.sh` kaynak–katalog denetimini de çalıştırır), görüntü tavanı denetimi (`check-snapshot-budget.sh`), CI betiklerinin testleri (`test-record-snapshots.py` hariç; CI onu koşmaz) | Her zaman; belge PR'ında da | 15 dk |
 | Core (Linux) | Linux kabı, Swift 6.4 | `swift test` | Belge dışı her koşu | 20 dk |
 | Uygulama (macOS ve Core) | macOS | Core `swift test` yalnız Darwin dalı olan kümeler (tamamı Linux'ta), ölçek bütçesi, Mac testleri `TZ=UTC`, Mac testleri `TZ=Pacific/Auckland` (PR'da yalnız `timezone-suites.sh` kümeleri, `dev`'e itmede tam) | Belge dışı her koşu; ölçek bütçesi yalnız `dev` itmesinde koşar ve düşse de iş geçer | 35 dk |
-| Uygulama (iPhone) | macOS | Derle, iPhone simülatörünü aç, birim testleri, iPhone görüntü kümeleri | Belge dışı her koşu | 30 dk |
+| Uygulama (iPhone) | macOS | Derle, iPhone simülatörünü aç, birim testleri, iPhone görüntü kümeleri | Belge dışı her koşu | 40 dk |
 | Uygulama (iPhone arayüz) | macOS | Derle, iPhone simülatörünü aç, arayüz akışı (`KenetUITests`, `ui-audit-suites.sh` kümeleri hariç) | Belge dışı her koşu | 30 dk |
 | Uygulama (iPhone arayüz denetimi) | macOS | Derle, iPhone simülatörünü aç, iPhone'a özgü erişilebilirlik denetimi kümeleri (`.github/scripts/ui-audit-suites.sh --iphone`: adı `AccessibilityUITests` ya da `AuditUITests` ile biten sınıflar, iPad'in koştuğu ortak küme hariç) | Belge dışı her koşu | 25 dk |
 | Uygulama (iPad) | macOS | Derle, iPad simülatörünü aç, iPad görüntü kümeleri (`--pad`), ortak erişilebilirlik denetimi (`ui-audit-suites.sh --shared`: `AccessibilityAuditUITests`, yatay) | Belge dışı her koşu | 35 dk |

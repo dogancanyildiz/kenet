@@ -16,6 +16,9 @@
 # yatay koşar (13 inçte 1376x1032, üç sütun); SCREEN_TOUR_ORIENTATION=portrait dik koşturur. Koşu
 # bitince aygıt dik yöne döndürülür. --store ile yatay koşuda ham PNG dik tamponla yazılır (içerik
 # 90° yan); betik görüntüyü sips ile döndürür ve boyut denetimi 2752x2064 ölçüsüyle yapılır.
+# --store --pad koşusunda betik iPad simülatörünü tam ekran uygulama kipine alır (durum çubuğundaki
+# "Kenet Test" uygulama adını gizlemek için) ve durum çubuğu tarihini ScreenTourDriver.tourDay
+# gününe sabitler; koşu bitince eski çoklu görev ayarlarını geri yazar.
 #
 # --mac (ya da SCREEN_TOUR_PLATFORM=mac) Mac uygulamasını gezer ve her ekranın pencere görüntüsünü
 # yazar (Tests/KenetMacUITests/ScreenTourMacUITests.swift). Tur sürerken fare ve klavye testin
@@ -29,9 +32,11 @@
 # --store (ya da SCREEN_TOUR_STORE=1) App Store boyutunda çeker. iPhone: 6,9 inç aygıt (iPhone 17
 # Pro Max, yoksa 16 ya da 15 Pro Max; hiçbiri yoksa en yeni runtime'da geçici bir iPhone 17 Pro Max
 # kurulur ve koşu bitince silinir). iPad: olağan 13 inç aygıt. Mac: pencere 1280x800 (Retina'da
-# 2560x1600 piksel); SCREEN_TOUR_WINDOW yine geçerlidir. Kasa her zaman Fixtures/ örnek kasasıdır.
-# Koşu sonunda mağazanın kabul etmediği piksel boyutundaki görüntüler listelenir (Mac'te Ayarlar
-# penceresi ve hızlı giriş paneli bunlardandır; mağazaya yüklenmez).
+# 2560x1600 piksel); SCREEN_TOUR_WINDOW yine geçerlidir. iOS (iPhone ve iPad) mağaza derlemesi
+# INFOPLIST_KEY_CFBundleDisplayName=Kenet ile yapılır (DebugTest varsayılanı "Kenet Test" yerine).
+# Kasa her zaman Fixtures/ örnek kasasıdır. Koşu sonunda mağazanın kabul etmediği piksel
+# boyutundaki görüntüler listelenir (Mac'te Ayarlar penceresi ve hızlı giriş paneli bunlardandır;
+# mağazaya yüklenmez).
 #
 # Tur uygulamanın saatini örnek kasanın son gününe (2026-09-27 09:41) sabitler
 # (Tests/KenetUITests/ScreenTourDriver.swift, KENET_UITEST_CLOCK); gerçek tarih görüntüye girmez.
@@ -180,11 +185,31 @@ uninstall() {
   xcrun simctl uninstall "$ID" "$APP.testhost" >/dev/null 2>&1 || true
   xcrun simctl uninstall "$ID" "$APP.uitests.xctrunner" >/dev/null 2>&1 || true
 }
+PAD_FULLSCREEN_CHANGED=0
+PREV_MEDUSA=""
+PREV_CHAMOIS=""
+restore_sb_pref() {
+  if [ "$2" = "__unset__" ]; then
+    xcrun simctl spawn "$ID" defaults delete com.apple.springboard "$1" >/dev/null 2>&1 || true
+  elif [ "$2" = "0" ]; then
+    xcrun simctl spawn "$ID" defaults write com.apple.springboard "$1" -bool false >/dev/null 2>&1 || true
+  elif [ "$2" = "1" ]; then
+    xcrun simctl spawn "$ID" defaults write com.apple.springboard "$1" -bool true >/dev/null 2>&1 || true
+  elif [ -n "$2" ]; then
+    xcrun simctl spawn "$ID" defaults write com.apple.springboard "$1" -int "$2" >/dev/null 2>&1 || true
+  fi
+}
 # Ne olursa olsun simülatör bulunduğu gibi bırakılır: açık görünüm, gerçek saat, uygulama kaldırılmış.
 cleanup() {
   xcrun simctl ui "$ID" appearance light >/dev/null 2>&1 || true
   xcrun simctl status_bar "$ID" clear >/dev/null 2>&1 || true
   uninstall
+  if [ "$PAD_FULLSCREEN_CHANGED" -eq 1 ]; then
+    restore_sb_pref SBMedusaMultitaskingEnabled "$PREV_MEDUSA"
+    restore_sb_pref SBChamoisWindowingEnabled "$PREV_CHAMOIS"
+    xcrun simctl shutdown "$ID" >/dev/null 2>&1 || true
+    xcrun simctl bootstatus "$ID" -b >/dev/null 2>&1 || true
+  fi
   if [ -n "$CREATED" ]; then
     xcrun simctl shutdown "$CREATED" >/dev/null 2>&1 || true
     xcrun simctl delete "$CREATED" >/dev/null 2>&1 || true
@@ -194,12 +219,37 @@ cleanup() {
 trap cleanup EXIT
 
 xcrun simctl bootstatus "$ID" -b >/dev/null
+# Mağaza iPad koşusu: pencereli uygulama kipi (iPadOS 27 varsayılanı) durum çubuğunda etkin
+# uygulamanın adını ("Kenet Test") ve pencere tutamacını gösterir. Tam ekran kipine geçip
+# yeniden başlatınca yalnız saat ve tarih kalır; koşu bitince eski ayarlar geri yazılır.
+if [ "$STORE" -eq 1 ] && [ "$PLATFORM" = "pad" ]; then
+  PREV_MEDUSA=$(xcrun simctl spawn "$ID" defaults read com.apple.springboard SBMedusaMultitaskingEnabled 2>/dev/null || printf '__unset__')
+  PREV_CHAMOIS=$(xcrun simctl spawn "$ID" defaults read com.apple.springboard SBChamoisWindowingEnabled 2>/dev/null || printf '__unset__')
+  if [ "$PREV_MEDUSA" != "0" ] || [ "$PREV_CHAMOIS" != "0" ]; then
+    xcrun simctl spawn "$ID" defaults write com.apple.springboard SBMedusaMultitaskingEnabled -bool false >/dev/null 2>&1 || true
+    xcrun simctl spawn "$ID" defaults write com.apple.springboard SBChamoisWindowingEnabled -bool false >/dev/null 2>&1 || true
+    PAD_FULLSCREEN_CHANGED=1
+    xcrun simctl shutdown "$ID" >/dev/null 2>&1 || true
+    xcrun simctl bootstatus "$ID" -b >/dev/null
+  fi
+fi
 # Kurulu kalan uygulamanın kayıtlı durumu (son Görevler görünümü, arama geçmişi) görüntüleri kaydırır.
 uninstall
 xcrun simctl ui "$ID" appearance light
-# Saat ve pil koşudan koşuya aynı görünsün.
-xcrun simctl status_bar "$ID" override --time "9:41" --batteryState charged --batteryLevel 100 \
-  --wifiBars 3 --cellularBars 4 >/dev/null 2>&1 || true
+# Saat ve pil koşudan koşuya aynı görünsün. Mağaza iPad koşusunda durum çubuğu tarihi de
+# ScreenTourDriver.tourDay gününe sabitlenir: simctl yalnız milisaniyeli ISO dizgesini kabul
+# eder ve --time öteki bayraklarla aynı çağrıda verilirse haftanın gününü kaydırır (iki çağrı).
+if [ "$STORE" -eq 1 ] && [ "$PLATFORM" = "pad" ]; then
+  TOUR_DAY=$(sed -n 's/.*static let tourDay = "\([^"]*\)".*/\1/p' Tests/KenetUITests/ScreenTourDriver.swift)
+  [ -n "$TOUR_DAY" ] || { echo "ScreenTourDriver.swift içinde tourDay bulunamadı" >&2; exit 1; }
+  STATUS_TIME=$(date -j -f "%Y-%m-%d %H:%M:%S" "$TOUR_DAY 09:41:00" "+%Y-%m-%dT%H:%M:%S.000%z")
+  xcrun simctl status_bar "$ID" override --batteryState charged --batteryLevel 100 \
+    --wifiBars 3 --cellularBars 4 >/dev/null 2>&1 || true
+  xcrun simctl status_bar "$ID" override --time "$STATUS_TIME" >/dev/null 2>&1 || true
+else
+  xcrun simctl status_bar "$ID" override --time "9:41" --batteryState charged --batteryLevel 100 \
+    --wifiBars 3 --cellularBars 4 >/dev/null 2>&1 || true
+fi
 
 clear_output
 
@@ -210,6 +260,10 @@ DERIVED="${SCREEN_TOUR_DERIVED_DATA:-.dd/screen-tour}"
 ORIENTATION="${SCREEN_TOUR_ORIENTATION:-}"
 [ -n "$ORIENTATION" ] || [ "$PLATFORM" != "pad" ] || ORIENTATION=landscape
 # TEST_RUNNER_ önekli değişkenler test koşucusuna öneksiz iletilir; şemaya eklemek gerekmez.
+# Mağaza kipinde (iPhone ve iPad) görünen ad "Kenet" olur; DebugTest varsayılanı "Kenet Test"
+# yalnız olağan turda ve CI'da kalır.
+BUILD_DISPLAY_NAME=""
+[ "$STORE" -eq 1 ] && BUILD_DISPLAY_NAME="INFOPLIST_KEY_CFBundleDisplayName=Kenet"
 set +e
 xcodebuild build-for-testing \
   -project Kenet.xcodeproj \
@@ -217,6 +271,7 @@ xcodebuild build-for-testing \
   -destination "platform=iOS Simulator,id=$ID" \
   -derivedDataPath "$DERIVED" \
   CODE_SIGNING_ALLOWED=NO \
+  ${BUILD_DISPLAY_NAME:+"$BUILD_DISPLAY_NAME"} \
   -quiet
 status=$?
 # İki koşu: önce açık görünümde bütün ekranlar, sonra koyu görünümde 20-koyu-* görüntüleri.

@@ -17,16 +17,6 @@ enum TourPreference {
         #endif
     }
 
-    static func hasSeen(in defaults: UserDefaults) -> Bool {
-        defaults.bool(forKey: key)
-    }
-
-    /// Marks the tour as seen on this device. Settings → "Tanıtımı göster" ignores this flag.
-    /// ContentView also sets its session-only hide and `@AppStorage`.
-    static func markSeen(in defaults: UserDefaults) {
-        defaults.set(true, forKey: key)
-    }
-
     /// Pure decision for whether the tour covers the root at launch.
     ///
     /// - New install (onboarding required, not yet seen): shows.
@@ -54,10 +44,11 @@ enum TourPreference {
         finishedThisSession: Bool,
         requiresOnboarding: Bool,
         isVaultInaccessible: Bool,
-        forced: Bool,
         environment: [String: String] = ProcessInfo.processInfo.environment,
         arguments: [String] = ProcessInfo.processInfo.arguments
     ) -> AppRootScreen {
+        // UI-test tour launches force onboarding after the tour even when the simulator has a vault.
+        let forced = isForcedByUITest(environment: environment)
         let showTour =
             !finishedThisSession
             && shouldShow(

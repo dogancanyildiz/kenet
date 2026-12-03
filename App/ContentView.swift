@@ -19,18 +19,12 @@ struct ContentView: View {
         root == .main && EntryPointsTipPreference.shouldPresent(dismissed: entryPointsTipDismissed)
     }
 
-    /// UI-test tour launches force onboarding after the tour even when the simulator has a vault.
-    private var forcesTourOnboarding: Bool {
-        TourPreference.isForcedByUITest()
-    }
-
     private var root: AppRootScreen {
         TourPreference.launchRoot(
             hasSeen: tourSeen,
             finishedThisSession: tourFinishedThisSession,
             requiresOnboarding: store.requiresOnboarding,
-            isVaultInaccessible: store.isVaultInaccessible,
-            forced: forcesTourOnboarding)
+            isVaultInaccessible: store.isVaultInaccessible)
     }
 
     /// Ask for notification permission only after unlock and the first index publish.
@@ -44,7 +38,6 @@ struct ContentView: View {
             case .tour:
                 TourView(onFinished: {
                     tourFinishedThisSession = true
-                    TourPreference.markSeen(in: .standard)
                     tourSeen = true
                 })
             case .onboarding:

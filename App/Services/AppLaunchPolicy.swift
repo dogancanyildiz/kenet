@@ -8,7 +8,7 @@ enum AppLaunchPolicy {
     static let uiTestVaultEnvironmentKey = "KENET_UITEST_VAULT"
 
     /// DEBUG-only: show the first-launch tour, then onboarding, without opening a vault. The
-    /// dedicated tour smoke test sets this; a UI test vault takes precedence and hides the tour.
+    /// dedicated tour smoke test sets this; it forces the tour even when a UI test vault is set.
     static let uiTestTourEnvironmentKey = "KENET_UITEST_TOUR"
 
     /// DEBUG-only text placed in quick entry at launch, so UI tests do not depend on the

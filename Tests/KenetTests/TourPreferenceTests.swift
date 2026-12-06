@@ -4,15 +4,10 @@ import Testing
 @testable import Kenet
 
 struct TourPreferenceTests {
-    @Test func newInstallShowsTourOnce() throws {
-        let defaults = try TestDefaults()
-        defer { defaults.clean() }
-        #expect(!TourPreference.hasSeen(in: defaults.defaults))
+    @Test func newInstallShowsTourOnce() {
         #expect(
             TourPreference.shouldShow(
                 hasSeen: false, requiresOnboarding: true, environment: [:], arguments: []))
-        TourPreference.markSeen(in: defaults.defaults)
-        #expect(TourPreference.hasSeen(in: defaults.defaults))
         #expect(
             !TourPreference.shouldShow(
                 hasSeen: true, requiresOnboarding: true, environment: [:], arguments: []))
@@ -56,19 +51,11 @@ struct TourPreferenceTests {
                 == .onboarding)
     }
 
-    @Test func markSeenWritesSeenFlag() throws {
-        let defaults = try TestDefaults()
-        defer { defaults.clean() }
-        #expect(!TourPreference.hasSeen(in: defaults.defaults))
-        TourPreference.markSeen(in: defaults.defaults)
-        #expect(TourPreference.hasSeen(in: defaults.defaults))
-    }
-
     @Test func launchRootShowsTourForNewInstall() {
         #expect(
             TourPreference.launchRoot(
                 hasSeen: false, finishedThisSession: false, requiresOnboarding: true,
-                isVaultInaccessible: false, forced: false, environment: [:], arguments: [])
+                isVaultInaccessible: false, environment: [:], arguments: [])
                 == .tour)
     }
 
@@ -76,7 +63,7 @@ struct TourPreferenceTests {
         #expect(
             TourPreference.launchRoot(
                 hasSeen: false, finishedThisSession: true, requiresOnboarding: true,
-                isVaultInaccessible: false, forced: false, environment: [:], arguments: [])
+                isVaultInaccessible: false, environment: [:], arguments: [])
                 == .onboarding)
     }
 
@@ -84,7 +71,7 @@ struct TourPreferenceTests {
         #expect(
             TourPreference.launchRoot(
                 hasSeen: false, finishedThisSession: false, requiresOnboarding: false,
-                isVaultInaccessible: false, forced: false, environment: [:], arguments: [])
+                isVaultInaccessible: false, environment: [:], arguments: [])
                 == .main)
     }
 
@@ -92,12 +79,12 @@ struct TourPreferenceTests {
         #expect(
             TourPreference.launchRoot(
                 hasSeen: true, finishedThisSession: false, requiresOnboarding: false,
-                isVaultInaccessible: false, forced: true,
+                isVaultInaccessible: false,
                 environment: ["KENET_UITEST_TOUR": "1"], arguments: []) == .tour)
         #expect(
             TourPreference.launchRoot(
                 hasSeen: true, finishedThisSession: true, requiresOnboarding: false,
-                isVaultInaccessible: false, forced: true,
+                isVaultInaccessible: false,
                 environment: ["KENET_UITEST_TOUR": "1"], arguments: []) == .onboarding)
     }
 }

@@ -17,7 +17,7 @@
 | Birlikte yürüyen | Aşama 8 ve 11'in Şart kutuları: Y6, Y7, Y10. Y8 yayın sonrası. |
 | Kod işi biten aşamalar | 0–7, 9, 10, 14–17 |
 | Sürüm | `v0.9.0` `main` dalındadır (`2026-10-07`). Hedef `v1.0.0`: ilk mağaza yayını. |
-| Kullanıcıda bekleyen | Cihaz turu Y6–Y7, Y10 ve Y12; Paid Apps sözleşmesinin Apple onayı |
+| Kullanıcıda bekleyen | Cihaz turu Y6–Y7 ve Y10; Paid Apps sözleşmesinin Apple onayı |
 | Dağıtım kanalı | `main` App Store; `dev` TestFlight. Kullanıcı `2026-11-23` teyit etti. |
 | Mağaza yükleme | İlk `1.0.0` elle. CD (Y29) sonra. |
 
@@ -50,8 +50,8 @@ timeline
 
 ```mermaid
 pie title Belgede duran kutular
-    "Bitti" : 9
-    "Açık" : 11
+    "Bitti" : 10
+    "Açık" : 10
 ```
 
 | İşaret | Anlamı |
@@ -152,7 +152,7 @@ E1–E9 satırlarını inceleme okuyarak buldu; orkestratör kanıtları tek tek
 - [x] Y5 Mağaza kaydı içeriği (Mac dahil). Kanıt: TR ve EN metinler, 59 görüntü, gizlilik etiketi (`2026-12-07`).
 - [x] Y9 `dev` CI'ı yeşil. Kanıt: `dev` tam CI koşuları #417–#419, son koşu `45050754532`.
 - [x] Y11 Cihaz kabul turu. Kanıt: kullanıcı onayı (`2026-12-07`).
-- [ ] Y12 Görünüm ve Aşama 15 doğrulaması.
+- [x] Y12 Görünüm ve Aşama 15 doğrulaması. Kanıt: kullanıcı onayı, yapı `1.0.0 (261207.214318)` (`2026-12-08`).
 - [x] Y13 Sürüm PR'ı: `VERSION` `1.0.0` (`2026-12-07`).
 - [ ] Y14 Mağaza gönderimi ve inceleme onayı.
 - [ ] Y29 CD: TestFlight'a otomatik gönderimin ilk koşusu. Sınıfı "İyi olur"dur.

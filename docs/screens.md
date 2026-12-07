@@ -1519,6 +1519,8 @@ stateDiagram-v2
 | Üçüncü taraf lisansları | Tanılama'daki lisans alt ekranının aynısı. Mac'te sekmenin içeriğinin yerine geçer; "Hakkında" düğmesi geri döndürür. |
 | Kenet'i destekle | Destek alt ekranını açar. Satır satın alma başlatmaz. Mac'te alt ekran sekmenin içeriğinin yerine geçer; "Hakkında" düğmesi geri döndürür. |
 | Tanıtımı göster | İlk açılış tanıtımını iOS'ta tam ekran, Mac'te sheet açar. Kapanınca Hakkında'ya döner. Bayrağı değiştirmez; her zaman açılır. |
+| Geliştirici | Web bağlantısı, Safari'de açılır: `https://dogancanyildiz.com`. Adres dilden bağımsızdır. |
+| Kaynak kod | Web bağlantısı: herkese açık depo, `https://github.com/dogancanyildiz/kenet`. |
 | Dipnot | Kenet veri toplamaz; veri yalnız kullanıcının dosyalarındadır. |
 
 Adresler tek sabittedir: `AppLinks`. Karar: `docs/decisions.md` 2026-10-21 alan adı satırı. App Store 5.1.1(i) uygulama içinde gizlilik bağlantısı ister.

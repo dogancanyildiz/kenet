@@ -8840,6 +8840,22 @@
         }
       }
     },
+    "Geliştirici" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Developer"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geliştirici"
+          }
+        }
+      }
+    },
     "Genişletilmiş" : {
       "localizations" : {
         "en" : {
@@ -12158,6 +12174,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaynak güne git"
+          }
+        }
+      }
+    },
+    "Kaynak kod" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source code"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaynak kod"
           }
         }
       }

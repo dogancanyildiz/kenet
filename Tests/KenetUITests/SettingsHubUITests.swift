@@ -50,6 +50,36 @@ final class SettingsHubUITests: XCTestCase {
         }
     }
 
+    /// Back from an About subpage lands on About. The subpage rows once pushed by destination in a
+    /// stack that pushes the sections by value, and back opened another page.
+    @MainActor
+    func testBackFromAnAboutSubpageReturnsToAbout() throws {
+        let app = UITestSupport.launchApp(vaultURL: vaultURL, quickEntryText: nil)
+        UITestSupport.activateSystemAlertMonitor(in: app)
+        UITestSupport.waitForExistence(UITestSupport.element(in: app, identifier: "screen.today"), timeout: 30)
+        UITestSupport.element(in: app, identifier: "button.settings").tap()
+        let hub = UITestSupport.element(in: app, identifier: "screen.settings")
+        UITestSupport.waitForExistence(hub)
+        let section = UITestSupport.element(in: app, identifier: "settings.section.about")
+        UITestSupport.waitForExistence(section)
+        for _ in 0..<4 where !section.isHittable {
+            hub.swipeUp(velocity: .slow)
+        }
+        section.tap()
+        let about = UITestSupport.element(in: app, identifier: "screen.settings.about")
+        UITestSupport.waitForExistence(about)
+
+        for name in ["licenses", "supportKenet"] {
+            let row = app.buttons.matching(identifier: "button.settings.about.\(name)").firstMatch
+            UITestSupport.waitForExistence(row)
+            row.tap()
+            XCTAssertTrue(row.waitForNonExistence(timeout: 10), "\(name) did not open")
+            goBack(in: app)
+            XCTAssertTrue(row.waitForExistence(timeout: 10), "back from \(name) did not return to About")
+            XCTAssertTrue(row.isHittable, "back from \(name) left About covered")
+        }
+    }
+
     /// A scrolled page goes under an opaque bar (iPhone and iPad): the band of the bar beside the
     /// round back button shows no text. Under a clear bar the page title and rows read through
     /// ("Sayılar" under the back button on the iPad form sheet).

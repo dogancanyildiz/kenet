@@ -57,7 +57,7 @@ enum AppLaunchPolicy {
     }
 
     /// DEBUG-only: `memory` puts an in-memory calendar with full access in place of EventKit;
-    /// `sample` fills it with today's fictional events (the screen tour).
+    /// `sample` and `sample-en` fill it with today's fictional events (the screen tour).
     static let uiTestCalendarKey = "KENET_UITEST_CALENDAR"
 
     @MainActor static func calendarSource(
@@ -70,6 +70,11 @@ enum AppLaunchPolicy {
                 case "sample":
                     return InMemoryCalendarSource(
                         events: InMemoryCalendarSource.sampleEvents(on: currentInstant(environment: environment)))
+                case "sample-en":
+                    return InMemoryCalendarSource(
+                        events: InMemoryCalendarSource.sampleEvents(
+                            on: currentInstant(environment: environment), english: true),
+                        calendars: InMemoryCalendarSource.englishCalendars)
                 default: break
                 }
             }
@@ -134,7 +139,7 @@ enum AppLaunchPolicy {
         if allowsAutomaticStart(environment: environment) { return true }
         #if DEBUG
             return uiTestVaultPath(environment: environment) != nil
-                && ["memory", "sample"].contains(environment[uiTestCalendarKey] ?? "")
+                && ["memory", "sample", "sample-en"].contains(environment[uiTestCalendarKey] ?? "")
         #else
             return false
         #endif

@@ -21,19 +21,19 @@ final class ScreenTourMacUITests: XCTestCase {
     private var tour: ScreenTourDriver!
 
     // Fixture rows the tour opens (the same ones as the iPhone tour).
-    private let cardTask = "Hafta sonu dinlenme planı yap"
-    private let listTask = "Haftalık sprint hedeflerini belirle"
-    // Typed text avoids "i": with a Turkish keyboard layout XCUITest drops it.
-    private let typedName = "Baran"
-    private let typedPlace = "Kaf"
-    // An event of the sample vault ("Ev'de kahvaltı"); its result opens the day page.
-    private let typedEvent = "kahv"
+    private let content = ScreenTourDriver.content
+    private var cardTask: String { content.weekendTask }
+    private var listTask: String { content.sprintTask }
+    private var typedName: String { content.macName }
+    private var typedPlace: String { content.macPlace }
+    // A breakfast event of the vault; its result opens the day page.
+    private var typedEvent: String { content.macEvent }
     private let pastDay = "27 Eyl"
-    private let person = "Deniz Arıkan"
-    private let place = "Liman Ofis"
-    private let project = "mobil"
-    private let numberGoal = "Su"
-    private let note = "Okuma Listesi"
+    private var person: String { content.person }
+    private var place: String { content.place }
+    private var project: String { content.project }
+    private var numberGoal: String { content.numberGoal }
+    private var note: String { content.note }
 
     // The system appearance stays as it is: the app alone is told which one to draw.
     // "NSRequiresAquaSystemAppearance" keeps the app light on a Mac that is set to dark.
@@ -50,7 +50,7 @@ final class ScreenTourMacUITests: XCTestCase {
                 "Ekran turu yalnız \(Self.directoryKey) verilince koşar (.github/scripts/screen-tour.sh --mac).")
         }
         continueAfterFailure = true
-        vaultURL = try UITestSupport.prepareSampleVault()
+        vaultURL = try UITestSupport.prepareFixtureVault(named: ScreenTourDriver.vaultName)
         let home = FileManager.default.temporaryDirectory
             .appendingPathComponent("KenetMacTourHome-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
@@ -91,7 +91,7 @@ final class ScreenTourMacUITests: XCTestCase {
         ]
         for (name, run) in parts where only.isEmpty || only.contains(name) { run() }
 
-        let fixture = UITestSupport.repositoryRoot().appendingPathComponent("Fixtures/vaults/sample")
+        let fixture = ScreenTourDriver.vaultFixture
         // The app copies the vault into its caches folder when it can (`openUITestVault`) and
         // works on the folder it was given otherwise; check the one it really used.
         let used = UITestSupport.appVault(for: vault, home: home) ?? vault
@@ -398,7 +398,7 @@ final class ScreenTourMacUITests: XCTestCase {
             tour.type(typedName, into: field)
             tour.shot(prefix + "-sorgu", settle: 1.5)
             tour.erase(typedName.count)
-            tour.type("Okuma", into: field)
+            tour.type(content.noteQuery, into: field)
             try tour.macRow(note, in: tour.app.sheets.firstMatch, scrolls: 0).click()
             tour.shot(prefix + "-not", settle: 1.5)
             guard prefix == "13-arama" else { return }

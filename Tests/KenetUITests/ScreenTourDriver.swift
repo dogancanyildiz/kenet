@@ -40,6 +40,24 @@ extension XCUICoordinate {
     }
 }
 
+/// The rows and typed words the tours pick, which differ between the sample vaults. The typed words
+/// the Mac tour uses avoid "i": with a Turkish keyboard layout XCUITest drops it.
+struct ScreenTourContent: Sendable {
+    let weekendTask, sprintTask, person, firstName, place, placeQuery, project, numberGoal: String
+    let note, noteQuery, macName, macPlace, macEvent: String
+
+    static let turkish = ScreenTourContent(
+        weekendTask: "Hafta sonu dinlenme planı yap", sprintTask: "Haftalık sprint hedeflerini belirle",
+        person: "Deniz Arıkan", firstName: "Deniz", place: "Liman Ofis", placeQuery: "Li", project: "mobil",
+        numberGoal: "Su", note: "Okuma Listesi", noteQuery: "Okuma", macName: "Baran", macPlace: "Kaf",
+        macEvent: "kahv")
+    static let english = ScreenTourContent(
+        weekendTask: "Plan some weekend downtime", sprintTask: "Set the weekly sprint goals",
+        person: "Alex Rowan", firstName: "Alex", place: "Harbor Office", placeQuery: "Ha", project: "mobile",
+        numberGoal: "Water", note: "Reading List", noteQuery: "Read", macName: "Owen", macPlace: "Caf",
+        macEvent: "Breakf")
+}
+
 /// Drives the app for `ScreenTourUITests` (iPhone and iPad) and `ScreenTourMacUITests` (Mac): finds controls by
 /// identifier first and by accessibility label second, writes numbered PNGs, and never fails the
 /// test for a screen it cannot reach (the step lands in `atlananlar.txt` instead). On iPad the
@@ -68,8 +86,21 @@ final class ScreenTourDriver {
     /// Whether the launched app shows the split shell (sidebar) rather than tabs; asked once per launch.
     private var splitShellCache: Bool?
 
-    /// The tour's day: the last day file of `Fixtures/vaults/sample/diary/` (the one place to change).
-    nonisolated static let tourDay = "2026-09-27"
+    /// `KENET_SCREEN_TOUR_VAULT` names the fictional vault under `Fixtures/vaults/` the tour walks.
+    nonisolated static let vaultName: String = {
+        let name = ProcessInfo.processInfo.environment["KENET_SCREEN_TOUR_VAULT"] ?? ""
+        return name.isEmpty ? "sample" : name
+    }()
+    nonisolated static var vaultFixture: URL {
+        UITestSupport.repositoryRoot().appendingPathComponent("Fixtures/vaults/\(vaultName)", isDirectory: true)
+    }
+    /// The tour's day: the vault's last day file.
+    nonisolated static let tourDay: String = {
+        let diary = vaultFixture.appendingPathComponent("diary").path
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: diary)) ?? []
+        return files.filter { $0.hasSuffix(".md") }.max().map { String($0.dropLast(3)) } ?? "2026-09-27"
+    }()
+    nonisolated static var content: ScreenTourContent { vaultName == "sample-en" ? .english : .turkish }
 
     /// Turkish is the development language: the label fallbacks below are Turkish source keys.
     nonisolated static let turkish = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
@@ -101,9 +132,10 @@ final class ScreenTourDriver {
         // The app's clock matches the simulator's 9:41 status bar (quick-entry time, greeting) on the
         // sample vault's last day, so the screens are never empty in the month the tour runs; the
         // calendar is an in-memory one with that day's fictional events (no permission band).
-        UITestSupport.launchApp(
+        let calendar = vaultName == "sample-en" ? "sample-en" : "sample"
+        return UITestSupport.launchApp(
             vaultURL: vaultURL, quickEntryText: nil, extraArguments: arguments,
-            extraEnvironment: ["KENET_UITEST_CLOCK": "\(tourDay)T09:41", "KENET_UITEST_CALENDAR": "sample"]
+            extraEnvironment: ["KENET_UITEST_CLOCK": "\(tourDay)T09:41", "KENET_UITEST_CALENDAR": calendar]
                 .merging(environment) { _, new in new })
     }
 

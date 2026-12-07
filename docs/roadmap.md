@@ -14,10 +14,10 @@
 | Son güncelleme | `2026-11-30` |
 | Aktif aşama | 12 Yayın |
 | Aktif aşamanın işi | "Yayına kalanlar" tablosunun Şart satırları |
-| Birlikte yürüyen | Aşama 8 ve 11'in Şart kutuları: Y6, Y7, Y10. Y8 yayın sonrası. |
+| Birlikte yürüyen | Aşama 8 ve 11'in Şart kutuları Y6, Y7, Y10 kapandı (`2026-12-08`). Y8 yayın sonrası. |
 | Kod işi biten aşamalar | 0–7, 9, 10, 14–17 |
 | Sürüm | `v0.9.0` `main` dalındadır (`2026-10-07`). Hedef `v1.0.0`: ilk mağaza yayını. |
-| Kullanıcıda bekleyen | Cihaz turu Y6–Y7 ve Y10; Paid Apps sözleşmesinin Apple onayı |
+| Kullanıcıda bekleyen | Paid Apps sözleşmesinin Apple onayı |
 | Dağıtım kanalı | `main` App Store; `dev` TestFlight. Kullanıcı `2026-11-23` teyit etti. |
 | Mağaza yükleme | İlk `1.0.0` elle. CD (Y29) sonra. |
 
@@ -50,8 +50,8 @@ timeline
 
 ```mermaid
 pie title Belgede duran kutular
-    "Bitti" : 10
-    "Açık" : 10
+    "Bitti" : 14
+    "Açık" : 6
 ```
 
 | İşaret | Anlamı |
@@ -156,7 +156,7 @@ E1–E9 satırlarını inceleme okuyarak buldu; orkestratör kanıtları tek tek
 - [x] Y13 Sürüm PR'ı: `VERSION` `1.0.0` (`2026-12-07`).
 - [ ] Y14 Mağaza gönderimi ve inceleme onayı.
 - [ ] Y29 CD: TestFlight'a otomatik gönderimin ilk koşusu. Sınıfı "İyi olur"dur.
-- [ ] Yayın öncesi cila turları: büyük yazı dalgaları, tasarım farkı turları ve test turu bulguları (#385–#415). Kalan kusurlar Y16–Y26 ve Y33–Y35 satırlarındadır.
+- [x] Yayın öncesi cila turları: büyük yazı dalgaları, tasarım farkı turları ve test turu bulguları (#385–#415). Kalan kusurlar Y16–Y26 ve Y33–Y35 satırlarındadır. Kanıt: sürüm PR'ı #432.
 - [x] Gönüllü destek ekranı ve StoreKit katmanı: Ayarlar → Hakkında → Kenet'i destekle. Kanıt: #408, #411.
 
 Y6, Y7, Y8 ve Y10'un kutuları kendi aşamalarındadır. Y8 sınıfı Yayın sonrası'dır. Cila kutusu sürüm PR'ı açılınca kapanır; sınıfı "İyi olur"dur. Cila turlarının PR'ları hiçbir kutuya bağlı değildi; bu kutu o işi adlandırır.
@@ -165,11 +165,7 @@ Y6, Y7, Y8 ve Y10'un kutuları kendi aşamalarındadır. Y8 sınıfı Yayın son
 
 ## Aşama 8: Sağlamlaştırma
 
-| Açık kutu | Kalan iş | Satır |
-|---|---|---|
-| Uygulama kilidi, "Hemen" ayarı | Kod ve test `dev` dalında. Kalan iş gerçek cihazda doğrulamadır. | Y10 |
-
-- [ ] Uygulama kilidi: "Hemen" ayarında başarılı doğrulamadan sonra uygulama kendini yeniden kilitlemez. Kullanıcı davranışı gerçek cihazda doğrular.
+- [x] Uygulama kilidi: "Hemen" ayarında başarılı doğrulamadan sonra uygulama kendini yeniden kilitlemez. Kullanıcı davranışı gerçek cihazda doğrular. Kanıt: kullanıcı onayı, yapı `1.0.0 (261207.214318)` (`2026-12-08`).
 
 **Çıkış ölçütü:** Aşama 8'deki her hatayı bir test ya da fixture koruyor. 5 yıllık sentetik kasada olay eklemek arayüzü dondurmuyor. İki haftalık gerçek kullanımda veri kaybı ya da yanlış gösterim çıkmıyor.
 
@@ -177,13 +173,11 @@ Y6, Y7, Y8 ve Y10'un kutuları kendi aşamalarındadır. Y8 sınıfı Yayın son
 
 | Açık kutu | Kalan iş | Satır |
 |---|---|---|
-| Eşitlenen kasada güvenli yazma | Koordinasyon, birleştirme, kopya dosya kuralı ve eşitleme göstergesi kodda. Kalan iş iki cihazda doğrulamadır. | Y6 |
-| İndirilmemiş dosya tespiti | Tespit yalnız `.icloud` yer tutucu adına bakar. Kalan iş cihazda doğrulama ve gerekirse düzeltmedir. | Y7 |
 | `NSFileVersion` sürüm çözümleme | Tespit ve Tanılama listesi var (#287). Çözümleme kodu yok. | Y30 |
 | Mac widget'ları | Kod yok. Widget hedefi yalnız iOS'tur. | Y31 |
 
-- [ ] Eşitlenen kasada güvenli yazma: iki cihazda doğrulama.
-- [ ] İndirilmemiş iCloud dosyası tespiti: cihazda doğrulama ve gerekirse düzeltme.
+- [x] Eşitlenen kasada güvenli yazma: iki cihazda doğrulama. Kanıt: kullanıcı onayı, yapı `1.0.0 (261207.214318)` (`2026-12-08`).
+- [x] İndirilmemiş iCloud dosyası tespiti: cihazda doğrulama ve gerekirse düzeltme. Kanıt: kullanıcı onayı, yapı `1.0.0 (261207.214318)` (`2026-12-08`).
 - [ ] Çakışan dosya sürümlerini çözümleme: `NSFileVersion`.
 - [ ] Mac widget'ları: hedefler ve Bugün.
 

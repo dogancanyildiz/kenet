@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// iPhone Settings hub: vault status card at top and six sections in a card below (Mac uses Settings tabs instead).
+/// iPhone Settings hub: vault status card at top and the sections in a card below (Mac uses Settings tabs instead).
 struct PhoneSettingsView: View {
     let store: IndexStore
     @Environment(AppLockService.self) private var lock: AppLockService?
@@ -8,7 +8,9 @@ struct PhoneSettingsView: View {
     @Environment(CalendarService.self) private var calendar: CalendarService?
     @Environment(GeofenceService.self) private var geofences: GeofenceService?
     @Environment(\.timeZone) private var timeZone
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.clockNow) private var clockNow
+    @AppStorage(AppearancePreference.key) private var appearance = AppearancePreference.system
     /// Calendars the hub row counts ("2 takvim"); read again when the calendar store changes.
     @State private var calendarCount = 0
 
@@ -37,6 +39,25 @@ struct PhoneSettingsView: View {
             isProcessing: store.isProcessing)
     }
 
+    private var fileCount: some View {
+        Text("\(store.counts.files) dosya")
+            .font(.ink.rowDetail)
+            .foregroundStyle(Color.ink.secondaryText)
+            .monospacedDigit()
+    }
+
+    private var indexLine: some View {
+        HStack(spacing: 6) {
+            Image(systemName: indexState.symbol(isCloudVault: store.vaultKind == .icloud))
+                .font(.ink.rowDetail)
+                .foregroundStyle(indexState.isFailure ? Color.ink.danger : Color.ink.secondaryText)
+                .accessibilityHidden(true)
+            Text(indexState.title)
+                .font(.ink.rowDetail)
+                .foregroundStyle(Color.ink.secondaryText)
+        }
+    }
+
     var body: some View {
         List {
             InkPageTitleRow("Ayarlar")
@@ -47,37 +68,29 @@ struct PhoneSettingsView: View {
             NavigationLink(value: SettingsSection.vault) {
                 VaultHubCard {
                     HStack(spacing: InkSpacing.row) {
-                        RoundedRectangle(cornerRadius: InkCorner.sm, style: .continuous)
-                            .fill(Color.ink.accentSoft)
-                            .frame(width: 36, height: 36)
-                            .overlay {
-                                Image(systemName: store.vaultKind == .icloud ? "icloud" : "folder")
-                                    .font(.ink.section)
-                                    .foregroundStyle(Color.ink.accent)
-                            }
-                            .accessibilityHidden(true)
+                        SettingsIconTile(
+                            symbol: store.vaultKind == .icloud ? "icloud" : "folder",
+                            fill: Color.ink.accentSoft, corner: InkCorner.sm)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: vaultLocationTitle)
-                                .font(.ink.section)
+                                .font(.ink.sectionTitle)
                                 .foregroundStyle(Color.ink.text)
-                            HStack(spacing: 6) {
-                                Text("\(store.counts.files) dosya")
-                                    .font(.ink.meta)
-                                    .foregroundStyle(Color.ink.secondaryText)
-                                    .monospacedDigit()
-                                Text("·")
-                                    .font(.ink.meta)
-                                    .foregroundStyle(Color.ink.secondaryText)
-                                    .accessibilityHidden(true)
-                                Image(systemName: indexState.symbol(isCloudVault: store.vaultKind == .icloud))
-                                    .font(.ink.meta)
-                                    .foregroundStyle(
-                                        indexState.isFailure ? Color.ink.danger : Color.ink.secondaryText
-                                    )
-                                    .accessibilityHidden(true)
-                                Text(indexState.title)
-                                    .font(.ink.meta)
-                                    .foregroundStyle(Color.ink.secondaryText)
+                                .fixedSize(horizontal: false, vertical: true)
+                            // Two lines at accessibility sizes. AnyLayout keeps the texts' identity,
+                            // so they still grow when the size changes under the open page.
+                            let line =
+                                typeSize.isAccessibilitySize
+                                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                                : AnyLayout(HStackLayout(spacing: 6))
+                            line {
+                                fileCount
+                                if !typeSize.isAccessibilitySize {
+                                    Text("·")
+                                        .font(.ink.rowDetail)
+                                        .foregroundStyle(Color.ink.secondaryText)
+                                        .accessibilityHidden(true)
+                                }
+                                indexLine
                             }
                             // One element ("30 dosya, dizin güncel"): inside the list cell the
                             // hidden "·" still surfaced as an element of its own, and the iPad
@@ -135,6 +148,8 @@ struct PhoneSettingsView: View {
     /// kapalı"); otherwise what the page holds.
     private func summary(_ section: SettingsSection) -> Text {
         switch section {
+        case .appearance:
+            return Text(appearance.title)
         case .privacy:
             guard let lock else { return Text(section.summary) }
             return lock.isEnabled
@@ -164,18 +179,10 @@ struct PhoneSettingsView: View {
     /// inside, so every row keeps the spacing it had in one card.
     private func sectionRow(_ section: SettingsSection, segment: InkCardSegment) -> some View {
         HStack(spacing: InkSpacing.row) {
-            RoundedRectangle(cornerRadius: InkCorner.xs, style: .continuous)
-                .fill(Color.ink.well)
-                .frame(width: 30, height: 30)
-                .overlay {
-                    Image(systemName: section.symbol)
-                        .font(.ink.meta.weight(.semibold))
-                        .foregroundStyle(Color.ink.accent)
-                }
-                .accessibilityHidden(true)
+            SettingsIconTile(symbol: section.symbol, fill: Color.ink.well, corner: InkCorner.xs)
             VStack(alignment: .leading, spacing: 1) {
                 Text(section.title)
-                    .font(.subheadline)
+                    .font(.ink.content)
                     .foregroundStyle(Color.ink.text)
                     // On the title text the audit reads: NavigationLink cells
                     // drop identifiers on the link itself (settings a11y / AX3).
@@ -183,7 +190,7 @@ struct PhoneSettingsView: View {
                 // VoiceOver reads the summary as the hint: in the label,
                 // "Eylem düğmesi" / "Action button" repeats the button trait.
                 summary(section)
-                    .font(.caption)
+                    .font(.ink.rowDetail)
                     .foregroundStyle(Color.ink.secondaryText)
                     .accessibilityHidden(true)
             }
@@ -207,6 +214,8 @@ struct PhoneSettingsView: View {
         switch section {
         case .quickEntry:
             EntryPointsSettingsView()
+        case .appearance:
+            AppearanceSettingsView()
         case .privacy:
             PrivacySettingsView()
         case .notifications:
@@ -220,6 +229,36 @@ struct PhoneSettingsView: View {
         case .about:
             AboutSettingsView()
         }
+    }
+}
+
+/// The icon tile of the hub's rows and vault card. The glyph fills 58 % of the tile; both grow with
+/// Dynamic Type up to a cap. At accessibility sizes the decorative tile leaves: the text needs the width.
+private struct SettingsIconTile: View {
+    let symbol: String
+    let fill: Color
+    let corner: CGFloat
+    @ScaledMetric(relativeTo: .body) private var scaled: CGFloat = 36
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if !typeSize.isAccessibilitySize { tile }
+    }
+
+    private var tile: some View {
+        let side = min(scaled, 52)
+        return RoundedRectangle(cornerRadius: corner, style: .continuous)
+            .fill(fill)
+            .frame(width: side, height: side)
+            .overlay {
+                Image(systemName: symbol)
+                    .resizable()
+                    .scaledToFit()
+                    .fontWeight(.medium)
+                    .foregroundStyle(Color.ink.accent)
+                    .frame(width: side * 0.58, height: side * 0.58)
+            }
+            .accessibilityHidden(true)
     }
 }
 

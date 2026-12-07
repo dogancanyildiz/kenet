@@ -236,6 +236,7 @@ import Testing
 struct EntryPointSettingsTests {
     private static let sectionOrder = [
         "Hızlı giriş|square.and.pencil",
+        "settings.appearance.title|circle.lefthalf.filled",
         "Gizlilik|lock",
         "Bildirimler|bell",
         "Takvim ve Konum|calendar",
@@ -244,16 +245,16 @@ struct EntryPointSettingsTests {
         "Hakkında|info.circle",
     ]
 
-    @Test func phoneSettingsHasSevenSectionsInTheDocumentedOrder() {
+    @Test func phoneSettingsHasEightSectionsInTheDocumentedOrder() {
         let table = SettingsSection.allCases.map { "\($0.title.key)|\($0.symbol)" }
-        #expect(SettingsSection.allCases.count == 7)
+        #expect(SettingsSection.allCases.count == 8)
         #expect(table == Self.sectionOrder)
     }
 
     #if os(macOS)
-        @Test func macSettingsHasSevenTabsInTheDocumentedOrder() {
+        @Test func macSettingsHasEightTabsInTheDocumentedOrder() {
             let table = MacSettingsTab.allCases.map { "\($0.title.key)|\($0.systemImage)" }
-            #expect(MacSettingsTab.allCases.count == 7)
+            #expect(MacSettingsTab.allCases.count == 8)
             #expect(table == Self.sectionOrder)
         }
     #endif

@@ -387,6 +387,7 @@ Parıltı bilgi taşımaz. Kod karşılığı `.inkGlow()` değiştiricisidir; K
 | Küçük içerik: gün önizlemesi, kısa alıntı | `contentSmall` | `content` ile aynı aile | `footnote` | 13 | 10 |
 | Yer tutucu | `placeholder` | `content` ailesi, italik değil | `body` | 17 | 13 |
 | Meta | `meta` | SF Pro Regular | `footnote` | 13 | 10 |
+| Ayar satırının alt satırı ve değeri | `rowDetail` | SF Pro Regular, ikincil metin | `subheadline` | 15 | 11 |
 | Saat | `time` | SF Pro, tabular | `subheadline` | 15 | 11 |
 | Değer | `value` | SF Pro, tabular | `body` | 17 | 13 |
 | Hafta şeridi gün harfi | `weekday` | SF Pro Medium | `caption1` | 12 | 10 |
@@ -787,7 +788,7 @@ Kod karşılığı: `InkListSelectionBackground` ve `inkListRow(columnSelected:)
 | Hedef ayrıntısı | Grafikte hedefte ya da üstünde nokta dolu, altında boştur; hedef çizgisi kesiktir. "Hedefi düzenle" kalem simgeli küçük düz yazıdır. "Hedefi sil" çöp kutusu simgeli, tehlike renginde küçük düz yazıdır. |
 | Arama | Parıltı yok. Sonuç grubunun başlığı küçük gri yazıdır. Eşleşen metin kalın değil, `accentSoft` zeminlidir. |
 | Serbest not | Okuma metni kart dışında, tam genişlik. |
-| Ayarlar | En üstteki kasa kartı parıltı tonludur. Eylem satırı mürdüm metin düğmesidir. Mac Settings sahnesi sistem biçiminde kalır. |
+| Ayarlar | En üstteki kasa kartı parıltı tonludur. Satır simge karosu 36 pt'dir, Dynamic Type ile en çok 52 pt olur; glif karonun %58'idir. Erişilebilirlik boyutlarında karo gizlenir. Satır başlığı `content`, alt satır `rowDetail`, kasa adı `sectionTitle`. Eylem satırı mürdüm metin düğmesidir. Mac Settings sahnesi sistem biçiminde kalır. |
 | İlk açılış | Parıltılı zemin; adımlar 24 pt köşeli kart. Birincil seçenek dolu düğmedir; "Bu cihazda" tam genişliktedir. |
 | Uygulama kilidi örtüsü | Parıltılı `paper` zemin. |
 | Paylaşım formu | Alan `well` zemindedir. "Kenet'e ekle" birincil dolu düğmedir; "Vazgeç" kapsülsüz düz sözcüktür. |

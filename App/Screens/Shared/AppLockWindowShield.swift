@@ -34,6 +34,7 @@ import SwiftUI
             guard let scene = window?.windowScene, shield == nil else { return }
             let shield = UIWindow(windowScene: scene)
             shield.windowLevel = .alert + 1
+            shield.overrideUserInterfaceStyle = AppearancePreference.stored().interfaceStyle
             shield.rootViewController = UIHostingController(rootView: AppLockCover(lock: lock))
             shield.rootViewController?.view.accessibilityViewIsModal = true
             self.shield = shield

@@ -1334,11 +1334,12 @@ Kabuk cihaz türüne bakmaz; yalnız boyut sınıflarına ve genişliğe bakar. 
 
 ## Ayarlar
 
-**Ayarlar'da 7 bölüm var; sıra iki platformda aynıdır.**
+**Ayarlar'da 8 bölüm var; sıra iki platformda aynıdır.**
 
 ```mermaid
 flowchart LR
     Ayarlar[Ayarlar] --> HG[Hızlı giriş]
+    Ayarlar --> Gor[Görünüm]
     Ayarlar --> Giz[Gizlilik]
     Ayarlar --> Bil[Bildirimler]
     Ayarlar --> TK[Takvim ve Konum]
@@ -1357,10 +1358,10 @@ flowchart LR
 
 | Konu | Davranış |
 |---|---|
-| Giriş | iPhone'da Ayarlar, Bugün gün başlığındaki düğmenin açtığı sheet'tir. Mac'te aynı 7 bölüm Settings sekmeleridir; Hızlı giriş ilk sekmedir. |
+| Giriş | iPhone'da Ayarlar, Bugün gün başlığındaki düğmenin açtığı sheet'tir. Mac'te aynı 8 bölüm Settings sekmeleridir; Hızlı giriş ilk sekmedir. |
 | Manşet | Ekran adı ve alt ekran adları manşet olarak listenin içindedir. |
 | Kasa kartı | En üstte durur: kasa konumu (iCloud, Bu cihazda ya da Seçilen klasör) ve dosya sayısı. Karta dokunma Kasa bölümünü açar. |
-| Bölüm satırları | Kasa kartının altında 7 bölüm kart içinde satırdır. Her satırın altındaki kısa satır bölümün durumunu söyler; durumu olmayan bölümde içeriğini söyler. |
+| Bölüm satırları | Kasa kartının altında 8 bölüm kart içinde satırdır. Her satırın altındaki kısa satır bölümün durumunu söyler; durumu olmayan bölümde içeriğini söyler. |
 
 Hiçbir ayar kaybolmaz: iki platformda aynı ayarlar vardır.
 
@@ -1371,6 +1372,7 @@ Hiçbir ayar kaybolmaz: iki platformda aynı ayarlar vardır.
 | Gizlilik | "Uygulama kilidi açık · kişi hatırlatmaları" ya da "kapalı" |
 | Bildirimler | "Günlük hatırlatması 21:30" ya da "Günlük hatırlatması kapalı" |
 | Takvim ve Konum | "2 takvim · konuma girince kapalı"; izin yoksa "Takvim izni yok" |
+| Görünüm | Seçili tema: "Sistem", "Açık" ya da "Koyu" |
 | Öteki bölümler | Bölümün içeriği: "Konum, varlık tipleri", "Sürüm, gizlilik politikası, yardım" |
 
 **Alt ekran satır dili.**
@@ -1395,6 +1397,13 @@ Hiçbir ayar kaybolmaz: iki platformda aynı ayarlar vardır.
 | İlk kullanım ipucu | Ana ekranda, kasa açıldıktan sonra kapatma düğmeli bir ipucu durur. Tercih cihazdadır. Kullanıcı kapatınca ipucu bir daha görünmez. |
 | İpucunun görünmediği durum | UI testinde ve `AppLaunchPolicy` otomatik başlatmaya izin vermediğinde. |
 | İpucu içeriği | iPhone ipucu Siri, Kısayollar ve Eylem düğmesini adlandırır. iPad ipucu Siri ve Kısayollar'ı adlandırır. Mac ipucu Siri, Kısayollar ve klavye kısayolunu adlandırır. |
+
+### Ayarlar — Görünüm
+
+| Öğe | Davranış |
+|---|---|
+| Tema | Menü: Sistem (varsayılan), Açık, Koyu. Seçim bütün uygulama pencerelerine hemen uygulanır. |
+| Kapsam | Cihaz tercihidir; uygulama kasaya yazmaz. Widget'lar ve paylaşım uzantısı sistemi izler. |
 
 ### Ayarlar — Gizlilik
 

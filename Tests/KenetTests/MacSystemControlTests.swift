@@ -177,9 +177,9 @@
             let table = MacSettingsTab.allCases.map { "\($0.title.key)|\($0.systemImage)" }
             #expect(
                 table == [
-                    "Hızlı giriş|square.and.pencil", "Gizlilik|lock", "Bildirimler|bell",
-                    "Takvim ve Konum|calendar", "Kasa|folder", "Tanılama|wrench.and.screwdriver",
-                    "Hakkında|info.circle",
+                    "Hızlı giriş|square.and.pencil", "settings.appearance.title|circle.lefthalf.filled",
+                    "Gizlilik|lock", "Bildirimler|bell", "Takvim ve Konum|calendar", "Kasa|folder",
+                    "Tanılama|wrench.and.screwdriver", "Hakkında|info.circle",
                 ])
         }
 

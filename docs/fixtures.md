@@ -151,6 +151,7 @@ Paket deponun dışında derlenirse `FIXTURES_DIR` ortam değişkeni klasörün 
 | `summaries/entity-density.json` | Kişi ve konum geçiş yoğunluğu | `SummariesTests/EntityMentionDensityTests.swift` | JSON vaka |
 | `summaries/weekday-distribution.json` | Haftanın günleri yazma oranı | `SummariesTests/WeekdayDistributionTests.swift` | JSON vaka |
 | `vaults/sample/` | Uçtan uca örnek kasa. Okuyan: `index/sample`, `summaries/cases.json`. | `IndexTests`, `PeriodSummaryTests`, `WikiLinkTests`, `MergeTests` ve uygulama testlerinin çoğu | Ad kodda |
+| `vaults/sample-en/` | `sample` kasasının İngilizce içerikli eşi; mağaza görüntüleri ve tanıtım videosu | `ScreenTourUITests`, `ScreenTourMacUITests`, `AppPreviewUITests` (elle); `RoundTripTests` | `KENET_SCREEN_TOUR_VAULT` |
 | `vaults/typed/` | Özel kitap tipi | `EntityTypeTests`, `EntityTypeStoreTests`, `InitialIndexTests`, `Tests/KenetTests/CustomEntityTypeTests.swift` | Ad kodda |
 | `vaults/gallery/` | Hazır tip galerisi | `VaultStoreTests/EntityTypeGalleryTests.swift`, `Tests/KenetTests/EntityTypeGalleryTests.swift` | Ad kodda |
 | `vaults/backlinks/` | Bu güne bağlananlar sorgusu | `VaultIndexTests/DayBacklinksTests.swift` | Ad kodda |
@@ -967,6 +968,19 @@ Her kasanın amacı ve testi [Fixture ve test eşlemesi](#fixture-ve-test-eşlem
 | 4 | Kod bloğu içindeki bağlantı ve başlık | `notes/Toplantı Notları.md` içinde çitli kod bloğunda `[[Deniz Arıkan]]` ve `## Events`. Ayrıştırıcı bunları bağlantı ya da bölüm başlığı saymamalıdır. |
 | 5 | Saklanan sürüm | `conflicts/2026-09-20 (conflict 20260920T183000Z).md`, `diary/2026-09-20.md` dosyasının bir olay metni farklı sürümüdür. İndekse girmez. |
 | 6 | Çok satırlı `aliases` | `people/Deniz Arıkan.md` dosyasında blok liste biçiminde. Diğer varlıklarda tek satırlı liste (`[Selin]`) biçiminde. |
+
+### `sample-en`
+
+`vaults/sample-en/` `sample` kasasının İngilizce eşidir. Dosya sayısı, tarihler ve blok kimlikleri aynıdır; adlar kurgusaldır.
+
+| `sample` | `sample-en` |
+|---|---|
+| Deniz Arıkan, Selin Korkmaz, Baran Tunç, Ece Yalın | Alex Rowan, Nora Ellery, Owen Marsh, Ivy Calloway |
+| Mert Aksu ve `Mert Aksu (iş)` | Sam Porter ve `Sam Porter (work)` |
+| Liman Ofis, Çınaraltı Kafe, Tepe Spor Salonu, Ev | Harbor Office, Willow Cafe, Hilltop Gym, Home |
+| Kitap, Spor, Su | Reading, Workout, Water |
+
+Bir kasa değişirse ötekinde aynı değişikliği yap. Turun seçtiği satırlar `ScreenTourContent` içindedir.
 
 ### Sorgu ve ad kasaları
 

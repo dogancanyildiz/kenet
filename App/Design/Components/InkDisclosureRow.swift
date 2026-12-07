@@ -24,7 +24,7 @@ struct InkDisclosureRowLabel: View {
             Spacer(minLength: 8)
             if let value {
                 value
-                    .font(.ink.meta)
+                    .font(.ink.rowDetail)
                     .foregroundStyle(Color.ink.secondaryText)
                     .multilineTextAlignment(.trailing)
                     .fixedSize(horizontal: false, vertical: true)

@@ -5,6 +5,7 @@
     /// title, its icon and its page, so a tab cannot be tagged with another tab's content.
     enum MacSettingsTab: Hashable, CaseIterable {
         case quickEntry
+        case appearance
         case privacy
         case notifications
         case calendarAndLocation
@@ -15,6 +16,7 @@
         var title: LocalizedStringResource {
             switch self {
             case .quickEntry: "Hızlı giriş"
+            case .appearance: "settings.appearance.title"
             case .privacy: "Gizlilik"
             case .notifications: "Bildirimler"
             case .calendarAndLocation: "Takvim ve Konum"
@@ -27,6 +29,7 @@
         var systemImage: String {
             switch self {
             case .quickEntry: "square.and.pencil"
+            case .appearance: "circle.lefthalf.filled"
             case .privacy: "lock"
             case .notifications: "bell"
             case .calendarAndLocation: "calendar"
@@ -46,6 +49,7 @@
         var body: some View {
             switch tab {
             case .quickEntry: HotKeySettingsView(model: shortcut)
+            case .appearance: AppearanceSettingsView()
             case .privacy: PrivacySettingsView()
             case .notifications: NotificationSettingsView()
             case .calendarAndLocation: CalendarAndLocationSettingsView()
@@ -186,7 +190,7 @@
         }
     }
 
-    /// Mac Settings scene: seven tabs (Hakkında last). Hızlı giriş is first: the keyboard shortcut, then the same
+    /// Mac Settings scene: eight tabs (Hakkında last). Hızlı giriş is first: the keyboard shortcut, then the same
     /// Siri and Shortcuts rows as the iPhone page. The Action Button is not on this tab.
     struct MacSettingsView: View {
         let store: IndexStore

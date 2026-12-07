@@ -3,6 +3,7 @@ import SwiftUI
 /// Top-level Settings destinations shared by iPhone (list) and Mac (tabs).
 enum SettingsSection: String, CaseIterable, Identifiable, Hashable {
     case quickEntry
+    case appearance
     case privacy
     case notifications
     case calendarAndLocation
@@ -15,6 +16,7 @@ enum SettingsSection: String, CaseIterable, Identifiable, Hashable {
     var title: LocalizedStringResource {
         switch self {
         case .quickEntry: "Hızlı giriş"
+        case .appearance: "settings.appearance.title"
         case .privacy: "Gizlilik"
         case .notifications: "Bildirimler"
         case .calendarAndLocation: "Takvim ve Konum"
@@ -27,6 +29,7 @@ enum SettingsSection: String, CaseIterable, Identifiable, Hashable {
     var symbol: String {
         switch self {
         case .quickEntry: "square.and.pencil"
+        case .appearance: "circle.lefthalf.filled"
         case .privacy: "lock"
         case .notifications: "bell"
         case .calendarAndLocation: "calendar"
@@ -41,6 +44,7 @@ enum SettingsSection: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .quickEntry:
             DeviceIdiom.current == .phone ? "Siri, Kısayollar, Eylem düğmesi" : "Siri, Kısayollar"
+        case .appearance: "settings.appearance.footnote"
         case .privacy: "Uygulama kilidi, kişi hatırlatmaları"
         case .notifications: "Hatırlatmalar, planlanan bildirimler"
         case .calendarAndLocation: "Takvim izni, konuma girince"

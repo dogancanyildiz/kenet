@@ -63,6 +63,9 @@ struct KenetApp: App {
     init() {
         // Before any service reads its settings: values stored under the old code name move once.
         LegacyDefaults.migrate()
+        #if os(macOS)
+            AppearancePreference.stored().applyToApp()
+        #endif
         if let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
             LegacyDefaults.removeOldIndexes(applicationSupport: support)
         }
@@ -187,6 +190,9 @@ struct KenetApp: App {
                     .safeAreaInset(edge: .top, spacing: 0) { ShareImportBand(processor: shareQueue) }
                 #endif
                 .appLockShield(appLock)
+                #if os(iOS)
+                    .appAppearance()
+                #endif
                 #if os(macOS)
                     .background(MainWindowMarker())
                     .environment(

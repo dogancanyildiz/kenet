@@ -42,6 +42,9 @@ extension Font {
         /// Meta: SF Pro Regular ≈ footnote (13).
         static var meta: Font { .footnote }
 
+        /// The second line and the trailing value of a settings row.
+        static var rowDetail: Font { .subheadline }
+
         /// Value: SF Pro tabular ≈ body (17).
         static var value: Font { .body.monospacedDigit() }
 

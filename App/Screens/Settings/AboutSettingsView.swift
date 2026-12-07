@@ -59,52 +59,50 @@ struct AboutSettingsView: View {
                     SupportBadgesCard(service: support)
                         .inkListRow()
                 }
-                InkCard(padded: false) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        LabeledContent("Sürüm") {
-                            Text(verbatim: versionText)
-                                .font(.ink.value)
-                                .foregroundStyle(Color.ink.secondaryText)
-                                .textSelection(.enabled)
-                        }
-                        .frame(minHeight: InkButtonChrome.minimumHeight)
-                        .padding(.horizontal, InkSpacing.cardPadding)
-                        InkCardDivider()
-                        // Links open in the browser (Safari), outside the app.
-                        Link(destination: AppLinks.privacyPolicy(locale: locale)) {
-                            InkDisclosureRowLabel("Gizlilik politikası", symbol: "arrow.up.right")
-                        }
-                        .inkDisclosureRow("Gizlilik politikası")
-                        .accessibilityIdentifier("link.settings.about.privacy")
-                        InkCardDivider()
-                        Link(destination: AppLinks.support(locale: locale)) {
-                            InkDisclosureRowLabel("Yardım", symbol: "arrow.up.right")
-                        }
-                        .inkDisclosureRow("Yardım")
-                        .accessibilityIdentifier("link.settings.about.support")
-                        InkCardDivider()
-                        licensesRow
-                        if let support {
-                            InkCardDivider()
-                            supportRow(support)
-                        }
-                        InkCardDivider()
-                        tourRow
-                        InkCardDivider()
-                        Link(destination: AppLinks.developer) {
-                            InkDisclosureRowLabel("Geliştirici", symbol: "arrow.up.right")
-                        }
-                        .inkDisclosureRow("Geliştirici")
-                        .accessibilityIdentifier("link.settings.about.developer")
-                        InkCardDivider()
-                        Link(destination: AppLinks.sourceCode) {
-                            InkDisclosureRowLabel("Kaynak kod", symbol: "arrow.up.right")
-                        }
-                        .inkDisclosureRow("Kaynak kod")
-                        .accessibilityIdentifier("link.settings.about.source")
-                    }
+                // One list row per control, the card drawn across the rows (InkCardSegment): the two
+                // links in one row's card both pushed on a tap, and "back" showed the other page.
+                LabeledContent("Sürüm") {
+                    Text(verbatim: versionText)
+                        .font(.ink.value)
+                        .foregroundStyle(Color.ink.secondaryText)
+                        .textSelection(.enabled)
                 }
-                .inkListRow()
+                .frame(minHeight: InkButtonChrome.minimumHeight)
+                .padding(.horizontal, InkSpacing.cardPadding)
+                .inkListRow(cardSegment: .first)
+                // Links open in the browser (Safari), outside the app.
+                Link(destination: AppLinks.privacyPolicy(locale: locale)) {
+                    InkDisclosureRowLabel("Gizlilik politikası", symbol: "arrow.up.right")
+                }
+                .inkDisclosureRow("Gizlilik politikası")
+                .accessibilityIdentifier("link.settings.about.privacy")
+                .inkListRow(cardSegment: .middle)
+                Link(destination: AppLinks.support(locale: locale)) {
+                    InkDisclosureRowLabel("Yardım", symbol: "arrow.up.right")
+                }
+                .inkDisclosureRow("Yardım")
+                .accessibilityIdentifier("link.settings.about.support")
+                .inkListRow(cardSegment: .middle)
+                licensesRow
+                    .inkListRow(cardSegment: .middle)
+                if let support {
+                    supportRow(support)
+                        .inkListRow(cardSegment: .middle)
+                }
+                tourRow
+                    .inkListRow(cardSegment: .middle)
+                Link(destination: AppLinks.developer) {
+                    InkDisclosureRowLabel("Geliştirici", symbol: "arrow.up.right")
+                }
+                .inkDisclosureRow("Geliştirici")
+                .accessibilityIdentifier("link.settings.about.developer")
+                .inkListRow(cardSegment: .middle)
+                Link(destination: AppLinks.sourceCode) {
+                    InkDisclosureRowLabel("Kaynak kod", symbol: "arrow.up.right")
+                }
+                .inkDisclosureRow("Kaynak kod")
+                .accessibilityIdentifier("link.settings.about.source")
+                .inkListRow(cardSegment: .last)
                 Text("Kenet verini yalnız kendi dosyalarında tutar; hiçbir veri toplamaz ya da göndermez.")
                     .font(.ink.meta)
                     .foregroundStyle(Color.ink.secondaryText)

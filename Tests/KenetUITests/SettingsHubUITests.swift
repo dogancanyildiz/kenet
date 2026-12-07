@@ -18,7 +18,7 @@ final class SettingsHubUITests: XCTestCase {
 
     /// `SettingsSection` raw values, in the hub's order.
     private let sections = [
-        "quickEntry", "privacy", "notifications", "calendarAndLocation", "vault", "diagnostics", "about",
+        "quickEntry", "appearance", "privacy", "notifications", "calendarAndLocation", "vault", "diagnostics", "about",
     ]
 
     @MainActor
@@ -47,6 +47,36 @@ final class SettingsHubUITests: XCTestCase {
             goBack(in: app)
             XCTAssertTrue(page.waitForNonExistence(timeout: 10), "page \(section) did not close")
             UITestSupport.waitForExistence(hub)
+        }
+    }
+
+    /// Back from an About subpage lands on About. The About card was one list row holding several
+    /// links, so a tap pushed two pages and back showed the other one.
+    @MainActor
+    func testBackFromAnAboutSubpageReturnsToAbout() throws {
+        let app = UITestSupport.launchApp(vaultURL: vaultURL, quickEntryText: nil)
+        UITestSupport.activateSystemAlertMonitor(in: app)
+        UITestSupport.waitForExistence(UITestSupport.element(in: app, identifier: "screen.today"), timeout: 30)
+        UITestSupport.element(in: app, identifier: "button.settings").tap()
+        let hub = UITestSupport.element(in: app, identifier: "screen.settings")
+        UITestSupport.waitForExistence(hub)
+        let section = UITestSupport.element(in: app, identifier: "settings.section.about")
+        UITestSupport.waitForExistence(section)
+        for _ in 0..<4 where !section.isHittable {
+            hub.swipeUp(velocity: .slow)
+        }
+        section.tap()
+        let about = UITestSupport.element(in: app, identifier: "screen.settings.about")
+        UITestSupport.waitForExistence(about)
+
+        for name in ["licenses", "supportKenet"] {
+            let row = app.buttons.matching(identifier: "button.settings.about.\(name)").firstMatch
+            UITestSupport.waitForExistence(row)
+            row.tap()
+            XCTAssertTrue(row.waitForNonExistence(timeout: 10), "\(name) did not open")
+            goBack(in: app)
+            XCTAssertTrue(row.waitForExistence(timeout: 10), "back from \(name) did not return to About")
+            XCTAssertTrue(row.isHittable, "back from \(name) left About covered")
         }
     }
 

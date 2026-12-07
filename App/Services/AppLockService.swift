@@ -2,14 +2,38 @@ import Foundation
 import LocalAuthentication
 import Observation
 
+enum AppLockBiometry: Equatable, Sendable {
+    case faceID
+    case touchID
+    case opticID
+    case none
+}
+
 /// A fresh context is used for each attempt; device credentials are always allowed.
 @MainActor protocol AppLockAuthenticating: AnyObject {
+    var biometry: AppLockBiometry { get }
     func authenticate(reason: String) async throws -> Bool
     func invalidate()
 }
 
+extension AppLockAuthenticating {
+    var biometry: AppLockBiometry { .none }
+}
+
 @MainActor final class SystemAppLockContext: AppLockAuthenticating {
     private let context = LAContext()
+
+    var biometry: AppLockBiometry {
+        var error: NSError?
+        _ = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
+        switch context.biometryType {
+        case .faceID: return .faceID
+        case .touchID: return .touchID
+        case .opticID: return .opticID
+        case .none: return .none
+        @unknown default: return .none
+        }
+    }
 
     func authenticate(reason: String) async throws -> Bool {
         try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)
@@ -38,14 +62,21 @@ enum AppLockDelay: Int, CaseIterable {
         didSet { defaults.set(delay.rawValue, forKey: Self.delayKey) }
     }
     var shouldCover: Bool { isEnabled && (isLocked || !isForeground) }
+    /// The device's biometry, asked once: views read it in `body`, and each ask builds an
+    /// `LAContext` and evaluates the policy. Enrollment changes while the app runs are rare; the
+    /// next launch reads them.
+    var biometry: AppLockBiometry { cachedBiometry }
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let makeContext: () -> any AppLockAuthenticating
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private var suspendedAt: Date?
+    /// When the app last went inactive; unlike `suspendedAt` it starts no timeout.
+    @ObservationIgnored private var resignedAt: Date?
     @ObservationIgnored private var context: (any AppLockAuthenticating)?
     @ObservationIgnored private var attempt = UUID()
     @ObservationIgnored private var covers: [UUID: () -> Void] = [:]
+    @ObservationIgnored private lazy var cachedBiometry: AppLockBiometry = makeContext().biometry
 
     init(
         defaults: UserDefaults = .standard,
@@ -78,6 +109,7 @@ enum AppLockDelay: Int, CaseIterable {
     /// On macOS resignation of application activity is the equivalent of background.
     func resignActive(startTimeout: Bool) {
         isForeground = false
+        if resignedAt == nil { resignedAt = now() }
         if startTimeout { cancelAuthentication() }
         if isEnabled && startTimeout {
             if suspendedAt == nil { suspendedAt = now() }
@@ -104,6 +136,7 @@ enum AppLockDelay: Int, CaseIterable {
         isForeground = true
         updateLockForElapsedTime()
         suspendedAt = nil
+        resignedAt = nil
         refreshCovers()
     }
 
@@ -118,6 +151,7 @@ enum AppLockDelay: Int, CaseIterable {
         isLocked = false
         // System auth prompts deactivate the scene; do not treat that as suspension.
         suspendedAt = nil
+        resignedAt = nil
         refreshCovers()
         return true
     }
@@ -150,6 +184,18 @@ enum AppLockDelay: Int, CaseIterable {
     }
 
     func unregisterCover(_ id: UUID) { covers[id] = nil }
+
+    /// When the lock engages while the app is away: the moment the delay runs out, counted from
+    /// the background or, while the app is only inactive, from then. Nil when the lock is off or
+    /// engaged already, or the app is in the foreground. The widget, which cannot ask this
+    /// service, learns it from its snapshot (`WidgetSnapshotWriter.lockDeferred`).
+    var locksAt: Date? {
+        guard isEnabled, !isLocked, !isForeground, let since = suspendedAt ?? resignedAt else { return nil }
+        let moment = since.addingTimeInterval(Double(delay.rawValue)).timeIntervalSince1970
+        // The snapshot keeps whole seconds (ISO 8601): rounded down, the moment read back from
+        // the file equals this one, and the widget stops early rather than late.
+        return Date(timeIntervalSince1970: moment.rounded(.down))
+    }
 
     /// Intents and geofence mark actions call this while the app may stay backgrounded;
     /// elapsed time is applied first so a long-lived process does not keep reporting unlocked.

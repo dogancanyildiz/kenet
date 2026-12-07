@@ -13,22 +13,23 @@ extension VaultIndex {
                 db,
                 sql: """
                     SELECT f.date, SUM(CASE WHEN b.kind='event' THEN 1 ELSE 0 END) AS events,
-                        MAX(CASE WHEN b.section='Journal' AND b.kind IN ('paragraph','heading')
-                            AND trim(b.text)<>'' THEN 1 ELSE 0 END) AS hasJournal
+                        MAX(CASE WHEN b.section='Diary' AND b.kind IN ('paragraph','heading')
+                            AND trim(b.text)<>'' THEN 1 ELSE 0 END) AS hasDiary
                     FROM files f LEFT JOIN blocks b ON b.file=f.path
-                    WHERE f.kind='day' AND f.readable=1 AND f.date BETWEEN ? AND ?
+                    WHERE f.kind='day' AND f.readable=1 AND f.date BETWEEN ? AND ? AND \(Self.countsForItsDate("f"))
                     GROUP BY f.date ORDER BY f.date
                     """, arguments: [from.description, to.description])
             let days = dayRows.compactMap { row -> SummaryInput.Day? in
                 let source: String = row["date"]
                 guard let date = CalendarDate(source) else { return nil }
-                return .init(date: date, events: row["events"], hasJournal: (row["hasJournal"] as Int) != 0)
+                return .init(date: date, events: row["events"], hasDiary: (row["hasDiary"] as Int) != 0)
             }
             let entityRows = try Row.fetchAll(
                 db,
                 sql: """
                     SELECT e.*, (SELECT MIN(f.date) FROM links l JOIN files f ON f.path=l.file
-                        WHERE l.resolvedFile=e.file AND l.key IS NULL AND f.kind='day' AND f.date<=?) AS firstMention
+                        WHERE l.resolvedFile=e.file AND l.key IS NULL AND f.kind='day' AND f.date<=?
+                            AND \(Self.countsForItsDate("f"))) AS firstMention
                     FROM entities e WHERE e.kind IN ('person','place') ORDER BY e.file
                     """, arguments: [to.description])
             let entities = entityRows.compactMap { row -> SummaryInput.Entity? in
@@ -45,29 +46,15 @@ extension VaultIndex {
                 sql: """
                     SELECT f.date, l.resolvedFile FROM links l JOIN files f ON f.path=l.file
                     JOIN entities e ON e.file=l.resolvedFile AND e.kind IN ('person','place')
-                    WHERE f.kind='day' AND l.key IS NULL AND f.date BETWEEN ? AND ? ORDER BY f.date,l.file,l.ordinal
+                    WHERE f.kind='day' AND l.key IS NULL AND f.date BETWEEN ? AND ?
+                        AND \(Self.countsForItsDate("f")) ORDER BY f.date,l.file,l.ordinal
                     """, arguments: [from.description, to.description])
             let mentions = linkRows.compactMap { row -> SummaryInput.Mention? in
                 let source: String = row["date"]
                 guard let date = CalendarDate(source) else { return nil }
                 return .init(day: date, entity: row["resolvedFile"])
             }
-            let taskRows = try Row.fetchAll(
-                db,
-                sql: """
-                    SELECT b.*, CASE WHEN f.kind='day' THEN f.date ELSE NULL END AS created
-                    FROM blocks b JOIN files f ON f.path=b.file WHERE b.kind='task' ORDER BY b.file,b.ordinal
-                    """)
-            let tasks = taskRows.map { row -> SummaryInput.Task in
-                let created: String? = row["created"]
-                let due: String? = row["dueDate"]
-                let done: String? = row["doneDate"]
-                let status: String? = row["status"]
-                return .init(
-                    created: created.flatMap(CalendarDate.init),
-                    status: status.flatMap(TaskStatus.init(rawValue:)) ?? .unknown,
-                    due: due.flatMap(CalendarDate.init), done: done.flatMap(CalendarDate.init))
-            }
+            let tasks = try Self.summaryTasks(in: db)
             let definitions = try IndexedEntity.fetchAll(
                 db, sql: "SELECT * FROM entities WHERE kind='goal' ORDER BY file"
             ).compactMap { GoalDefinition(entity: $0) }
@@ -79,6 +66,30 @@ extension VaultIndex {
                 goals: definitions.map {
                     .init(definition: $0, logs: (grouped[$0.key] ?? []).compactMap(GoalLog.init(indexed:)))
                 })
+        }
+    }
+
+    /// All source-derived tasks, including older inventory and tasks outside day files.
+    public func summaryTasks() throws -> [SummaryInput.Task] {
+        try database.read { try Self.summaryTasks(in: $0) }
+    }
+
+    private static func summaryTasks(in db: Database) throws -> [SummaryInput.Task] {
+        let taskRows = try Row.fetchAll(
+            db,
+            sql: """
+                SELECT b.*, CASE WHEN f.kind='day' AND \(Self.countsForItsDate("f")) THEN f.date ELSE NULL END AS created
+                FROM blocks b JOIN files f ON f.path=b.file WHERE b.kind='task' ORDER BY b.file,b.ordinal
+                """)
+        return taskRows.map { row -> SummaryInput.Task in
+            let created: String? = row["created"]
+            let due: String? = row["dueDate"]
+            let done: String? = row["doneDate"]
+            let status: String? = row["status"]
+            return .init(
+                created: created.flatMap(CalendarDate.init),
+                status: status.flatMap(TaskStatus.init(rawValue:)) ?? .unknown,
+                due: due.flatMap(CalendarDate.init), done: done.flatMap(CalendarDate.init))
         }
     }
 }

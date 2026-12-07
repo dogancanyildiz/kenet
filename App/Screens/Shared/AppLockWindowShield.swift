@@ -34,6 +34,7 @@ import SwiftUI
             guard let scene = window?.windowScene, shield == nil else { return }
             let shield = UIWindow(windowScene: scene)
             shield.windowLevel = .alert + 1
+            shield.overrideUserInterfaceStyle = AppearancePreference.stored().interfaceStyle
             shield.rootViewController = UIHostingController(rootView: AppLockCover(lock: lock))
             shield.rootViewController?.view.accessibilityViewIsModal = true
             self.shield = shield
@@ -44,6 +45,8 @@ import SwiftUI
             guard let shield else { return }
             if lock.shouldCover {
                 if shield.isHidden { window?.endEditing(true) }
+                // The appearance can change after the shield was built; read it again on every show.
+                shield.overrideUserInterfaceStyle = AppearancePreference.stored().interfaceStyle
                 shield.isHidden = false
                 if lock.isForeground { shield.makeKey() }
             } else {

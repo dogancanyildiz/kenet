@@ -1,0 +1,248 @@
+[
+  {
+    "id": "today-through-day-seven",
+    "description": "Pencere bugünden 7. güne kadardır; sıra tarih, alan adı ve dosya yoludur.",
+    "vault": "anniversaries",
+    "today": "2026-09-20",
+    "expected": [
+      {
+        "date": "2026-09-20",
+        "daysUntil": 0,
+        "year": 31,
+        "file": "people/Nila.md",
+        "key": "doğum günü"
+      },
+      {
+        "date": "2026-09-20",
+        "daysUntil": 0,
+        "year": 27,
+        "file": "people/Sera.md",
+        "key": "doğum günü"
+      },
+      {
+        "date": "2026-09-21",
+        "daysUntil": 1,
+        "year": 16,
+        "file": "people/Nila.md",
+        "key": "tanışma"
+      },
+      {
+        "date": "2026-09-22",
+        "daysUntil": 2,
+        "year": 11,
+        "file": "books/Fable.md",
+        "key": "bitirme"
+      },
+      {
+        "date": "2026-09-22",
+        "daysUntil": 2,
+        "year": 46,
+        "file": "people/Duru.md",
+        "key": "doğum günü"
+      },
+      {
+        "date": "2026-09-22",
+        "daysUntil": 2,
+        "year": 34,
+        "file": "people/Cenk.md",
+        "key": "yıldönümü"
+      },
+      {
+        "date": "2026-09-27",
+        "daysUntil": 7,
+        "year": 26,
+        "file": "people/Ada.md",
+        "key": "yıldönümü"
+      }
+    ]
+  },
+  {
+    "id": "first-anniversary-included-on-its-day",
+    "description": "İlk yıl dönümü kendi gününde listeye girer.",
+    "vault": "anniversaries",
+    "today": "2026-09-21",
+    "expected": [
+      {
+        "date": "2026-09-21",
+        "daysUntil": 0,
+        "year": 1,
+        "file": "people/Vera.md",
+        "key": "doğum günü"
+      },
+      {
+        "date": "2026-09-21",
+        "daysUntil": 0,
+        "year": 16,
+        "file": "people/Nila.md",
+        "key": "tanışma"
+      },
+      {
+        "date": "2026-09-22",
+        "daysUntil": 1,
+        "year": 11,
+        "file": "books/Fable.md",
+        "key": "bitirme"
+      },
+      {
+        "date": "2026-09-22",
+        "daysUntil": 1,
+        "year": 46,
+        "file": "people/Duru.md",
+        "key": "doğum günü"
+      },
+      {
+        "date": "2026-09-22",
+        "daysUntil": 1,
+        "year": 34,
+        "file": "people/Cenk.md",
+        "key": "yıldönümü"
+      },
+      {
+        "date": "2026-09-27",
+        "daysUntil": 6,
+        "year": 26,
+        "file": "people/Ada.md",
+        "key": "yıldönümü"
+      },
+      {
+        "date": "2026-09-28",
+        "daysUntil": 7,
+        "year": 38,
+        "file": "people/Bora.md",
+        "key": "doğum günü"
+      }
+    ]
+  },
+  {
+    "id": "year-boundary",
+    "description": "Pencere yıl sonunu aşar ve gelecek yılın tarihlerini listeler.",
+    "vault": "anniversaries",
+    "today": "2026-12-28",
+    "expected": [
+      {
+        "date": "2027-01-02",
+        "daysUntil": 5,
+        "year": 37,
+        "file": "people/Eda.md",
+        "key": "doğum günü"
+      },
+      {
+        "date": "2027-01-04",
+        "daysUntil": 7,
+        "year": 37,
+        "file": "people/Fela.md",
+        "key": "doğum günü"
+      }
+    ]
+  },
+  {
+    "id": "leap-day",
+    "description": "29 Şubat tarihi artık yılda kendi gününde listelenir.",
+    "vault": "anniversaries",
+    "today": "2024-02-29",
+    "expected": [
+      {
+        "date": "2024-02-29",
+        "daysUntil": 0,
+        "year": 24,
+        "file": "people/Lina.md",
+        "key": "doğum günü"
+      }
+    ]
+  },
+  {
+    "id": "leap-day-seventh-day",
+    "description": "29 Şubat pencerenin 7. gününde listelenir.",
+    "vault": "anniversaries",
+    "today": "2024-02-22",
+    "expected": [
+      {
+        "date": "2024-02-29",
+        "daysUntil": 7,
+        "year": 24,
+        "file": "people/Lina.md",
+        "key": "doğum günü"
+      }
+    ]
+  },
+  {
+    "id": "leap-day-eighth-day-excluded",
+    "description": "29 Şubat 8. gündeyken pencerenin dışında kalır.",
+    "vault": "anniversaries",
+    "today": "2024-02-21",
+    "expected": []
+  },
+  {
+    "id": "common-year-observes-february-28",
+    "description": "Artık olmayan yılda 29 Şubat tarihi 28 Şubat'ta beklenir.",
+    "vault": "anniversaries",
+    "today": "2026-02-28",
+    "expected": [
+      {
+        "date": "2026-02-28",
+        "daysUntil": 0,
+        "year": 26,
+        "file": "people/Lina.md",
+        "key": "doğum günü"
+      },
+      {
+        "date": "2026-02-28",
+        "daysUntil": 0,
+        "year": 2,
+        "file": "people/Mina.md",
+        "key": "doğum günü"
+      }
+    ]
+  },
+  {
+    "id": "common-year-seventh-day",
+    "description": "Artık olmayan yılda 28 Şubat'a taşınan tarih 7. günde listelenir.",
+    "vault": "anniversaries",
+    "today": "2026-02-21",
+    "expected": [
+      {
+        "date": "2026-02-28",
+        "daysUntil": 7,
+        "year": 26,
+        "file": "people/Lina.md",
+        "key": "doğum günü"
+      },
+      {
+        "date": "2026-02-28",
+        "daysUntil": 7,
+        "year": 2,
+        "file": "people/Mina.md",
+        "key": "doğum günü"
+      }
+    ]
+  },
+  {
+    "id": "common-year-eighth-day-excluded",
+    "description": "Artık olmayan yılda 28 Şubat'a taşınan tarih 8. günde dışarıda kalır.",
+    "vault": "anniversaries",
+    "today": "2026-02-20",
+    "expected": []
+  },
+  {
+    "id": "first-leap-anniversary-on-february-28",
+    "description": "29 Şubat tarihinin ilk yıl dönümü artık olmayan yılda 28 Şubat'tadır.",
+    "vault": "anniversaries",
+    "today": "2025-02-28",
+    "expected": [
+      {
+        "date": "2025-02-28",
+        "daysUntil": 0,
+        "year": 25,
+        "file": "people/Lina.md",
+        "key": "doğum günü"
+      },
+      {
+        "date": "2025-02-28",
+        "daysUntil": 0,
+        "year": 1,
+        "file": "people/Mina.md",
+        "key": "doğum günü"
+      }
+    ]
+  }
+]

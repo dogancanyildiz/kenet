@@ -14,8 +14,10 @@ struct HeatmapCell: View {
         Group {
             if kind.isDrawn {
                 ZStack(alignment: .bottom) {
-                    RoundedRectangle(cornerRadius: 2, style: .continuous)
-                        .fill(Color.ink.well)
+                    if kind.showsWell {
+                        RoundedRectangle(cornerRadius: 2, style: .continuous)
+                            .fill(Color.ink.well)
+                    }
                     if kind.fillHeightFraction > 0 {
                         RoundedRectangle(cornerRadius: 2, style: .continuous)
                             .fill(fillColor)
@@ -23,10 +25,19 @@ struct HeatmapCell: View {
                     }
                 }
                 .frame(width: size, height: size)
+                .overlay(alignment: .top) {
+                    if kind.showsGraceDot {
+                        let side = HeatmapCellKind.graceDotSide(size: size)
+                        Circle()
+                            .fill(Color.ink.accent)
+                            .frame(width: side, height: side)
+                            .offset(y: size * CGFloat(kind.graceDotCenterFraction) - side / 2)
+                    }
+                }
                 .overlay {
                     if showsOutline {
                         RoundedRectangle(cornerRadius: 2, style: .continuous)
-                            .stroke(outlineColor, lineWidth: outlineWidth)
+                            .stroke(outlineColor, style: outlineStyle)
                     }
                 }
             } else {
@@ -41,8 +52,8 @@ struct HeatmapCell: View {
 
     private var fillColor: Color {
         switch kind {
-        case .partial, .full, .today: Color.ink.accent
-        case .empty, .future: Color.clear
+        case .partial, .full, .today, .forgivenPartial, .graceSpentPartial: Color.ink.accent
+        case .empty, .future, .forgiven, .graceSpent: Color.clear
         }
     }
 
@@ -51,10 +62,14 @@ struct HeatmapCell: View {
     }
 
     private var outlineColor: Color {
-        (isToday || kind == .today) ? Color.ink.accent : Color.ink.control
+        (isToday || kind == .today || kind.usesForgivenFrame) ? Color.ink.accent : Color.ink.control
     }
 
-    private var outlineWidth: CGFloat {
-        (isToday || kind == .today) ? InkStroke.highPriority : InkStroke.control
+    /// Today keeps its solid ring. A forgiven day is dashed, so the two differ by shape as well.
+    private var outlineStyle: StrokeStyle {
+        if isToday || kind == .today { return StrokeStyle(lineWidth: InkStroke.highPriority) }
+        guard kind.usesForgivenFrame else { return StrokeStyle(lineWidth: InkStroke.control) }
+        return StrokeStyle(
+            lineWidth: InkStroke.highPriority, lineCap: .butt, dash: HeatmapCellKind.forgivenDash(size: size))
     }
 }

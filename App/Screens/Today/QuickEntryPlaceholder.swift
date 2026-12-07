@@ -1,33 +1,51 @@
-import EntityRecognition
 import SwiftUI
 import VaultFormat
-import VaultStore
 
 struct QuickEntryBar: View {
     @Environment(\.locale) private var locale
     @Environment(\.clockNow) private var clockNow
     @Environment(LocationService.self) private var location
     @Environment(IntentNavigation.self) private var navigation: IntentNavigation?
+    @Environment(\.diarySuggestionsAvailable) private var suggestionsAvailable
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    #if os(iOS)
+        @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    #endif
     private let acceptsPeopleMentions: Bool
     let store: IndexStore
     let isEnabled: Bool
     private let focusRequest: UUID?
+    /// Only a day page's own bar takes a calendar draft; a bar handed its model sits elsewhere.
+    private let acceptsCalendarDrafts: Bool
+    /// The bridge that keeps a day page's model while the shell is rebuilt; nil for a bar that
+    /// was handed its model or is hosted without a shell.
+    private let drafts: ShellNavigationState?
     @State private var model: QuickEntryModel
     @State private var showsTimePicker = false
     @State private var showsDatePicker = false
+    @State private var showsSuggestions = false
     @State private var selection: TextSelection?
     @FocusState private var isFocused: Bool
 
+    /// - Parameter drafts: a day page passes the shell's bridge, which keeps the model (and so
+    ///   the text being typed) for the day: the iPhone Duo rebuilds the page when it opens or closes.
     init(
         store: IndexStore, isEnabled: Bool, day: CalendarDate? = nil,
-        model: QuickEntryModel? = nil, focusRequest: UUID? = nil, acceptsPeopleMentions: Bool = false
+        model: QuickEntryModel? = nil, focusRequest: UUID? = nil, acceptsPeopleMentions: Bool = false,
+        drafts: ShellNavigationState? = nil
     ) {
         self.store = store
         self.isEnabled = isEnabled
         self.focusRequest = focusRequest
         self.acceptsPeopleMentions = acceptsPeopleMentions
-        let initial = model ?? QuickEntryModel(store: store, day: day)
-        if model == nil, let prefill = AppLaunchPolicy.uiTestQuickEntryText() { initial.text = prefill }
+        acceptsCalendarDrafts = model == nil
+        self.drafts = model == nil ? drafts : nil
+        let make = {
+            let fresh = QuickEntryModel(store: store, day: day)
+            if let prefill = AppLaunchPolicy.uiTestQuickEntryText() { fresh.text = prefill }
+            return fresh
+        }
+        let initial = model ?? self.drafts?.quickEntryDraft(for: day, store: store, make: make) ?? make()
         _model = State(initialValue: initial)
     }
 
@@ -42,6 +60,29 @@ struct QuickEntryBar: View {
         return nil
     }
 
+    /// The two-row iPhone capsule carries the date control and the recognized chips in its top
+    /// row; iPad, Mac and accessibility sizes keep them in a row above the capsule.
+    private var chipsInCapsule: Bool {
+        #if os(iOS)
+            QuickEntryCapsuleLayout.carriesChips(
+                dynamicTypeSize: dynamicTypeSize, isCompactWidth: horizontalSizeClass != .regular)
+        #else
+            false
+        #endif
+    }
+
+    private var taskControlsDisabled: Bool {
+        !isEnabled || model.isSubmitting || model.isCreating || store.isWriting
+    }
+
+    private func taskControls(_ part: QuickEntryTaskControls.Part) -> some View {
+        QuickEntryTaskControls(model: model, showsPicker: $showsDatePicker, part: part) {
+            selection = nil
+            isFocused = true
+        }
+        .disabled(taskControlsDisabled)
+    }
+
     private var capsuleMode: Binding<QuickEntryMode> {
         Binding(
             get: { model.mode == .task ? .task : .event },
@@ -50,6 +91,20 @@ struct QuickEntryBar: View {
                 isFocused = true
             }
         )
+    }
+
+    /// ⌘⇧T switches the mode (Mac, and iPad with a hardware keyboard). Off-screen and inert for
+    /// touch, so iPhone looks and behaves as before.
+    private var modeShortcutButton: some View {
+        Button("Kip değiştir") {
+            model.mode = model.mode == .task ? .event : .task
+            isFocused = true
+        }
+        .keyboardShortcut(KenetShortcut.switchMode.key, modifiers: KenetShortcut.switchMode.modifiers)
+        .opacity(0)
+        .frame(width: 0, height: 0)
+        .accessibilityHidden(true)
+        .disabled(!isEnabled || model.isSubmitting || model.isCreating || store.isWriting)
     }
 
     var body: some View {
@@ -90,10 +145,24 @@ struct QuickEntryBar: View {
                 }
                 .disabled(model.isCreating || model.isSubmitting)
             }
-            QuickEntryTaskControls(model: model, showsPicker: $showsDatePicker)
-                .disabled(!isEnabled || model.isSubmitting || model.isCreating || store.isWriting)
-            resolutionStrip
-                .disabled(model.isCreating || model.isSubmitting || !isEnabled)
+            if isEnabled,
+                let note = SuggestionCopy.note(
+                    day: model.suggestionDay, today: model.today(),
+                    remaining: model.suggestionQueue?.remaining.count ?? 0,
+                    skippedMedia: model.suggestionQueue?.skippedMedia ?? 0, locale: locale)
+            {
+                // "Sıradaki" only into an empty field: a typed draft is never replaced. ✕ drops the
+                // waiting lines; the day stays in sight while its line is in the field.
+                let queue = model.suggestionQueue
+                let canTake = queue?.remaining.isEmpty == false && model.text.allSatisfy(\.isWhitespace)
+                InfoBand(
+                    kind: .info, verbatim: note, actionTitle: canTake ? "Sıradaki" : nil,
+                    action: canTake ? { takeNextSuggestion() } : nil,
+                    onDismiss: queue == nil ? nil : { model.dropSuggestions() })
+            }
+            if !chipsInCapsule {
+                taskControls(.row)
+            }
             if !model.awaitingResolution {
                 ForEach(model.projectSuggestions(at: insertionOffset), id: \.self) { project in
                     Button {
@@ -109,56 +178,20 @@ struct QuickEntryBar: View {
                     .buttonStyle(.plain)
                     .disabled(!isEnabled || !model.canSubmit)
                 }
-                ForEach(model.suggestions(at: insertionOffset), id: \.file) { entity in
-                    Button {
-                        model.selectSuggestion(entity, at: insertionOffset)
-                        selection = nil
-                        isFocused = true
-                    } label: {
-                        entityLabel(entity)
-                            .tapTarget()
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(!isEnabled || !model.canSubmit)
-                }
             }
-            if !model.awaitingResolution, let range = model.suggestionRange(at: insertionOffset), range.count > 1 {
-                HStack {
-                    Button {
-                        beginCreation(.person)
-                    } label: {
-                        Text("Yeni kişi oluştur")
-                            .tapTarget()
+            MentionAssistStrip(
+                composer: model.composer, store: store, insertionOffset: insertionOffset,
+                isEnabled: isEnabled && model.canSubmit && !model.isCreating && !model.isSubmitting,
+                onDidChangeText: { caret in
+                    if let caret,
+                        let next = MentionComposer.textSelection(atByteOffset: caret, in: model.text)
+                    {
+                        selection = next
                     }
-                    .buttonStyle(InkTextButtonStyle())
-                    Button {
-                        beginCreation(.place)
-                    } label: {
-                        Text("Yeni konum oluştur")
-                            .tapTarget()
-                    }
-                    .buttonStyle(InkTextButtonStyle())
-                    Menu("Özel tip olarak ekle") {
-                        ForEach(
-                            EntityTypeChoices.choices(
-                                store.entityTypes, language: locale.language.languageCode?.identifier ?? "en"
-                            ).filter {
-                                $0.id != "person" && $0.id != "place"
-                            }
-                        ) { type in
-                            Button {
-                                beginCreation(type.kind)
-                            } label: {
-                                Text("\(type.name) olarak ekle")
-                            }
-                        }
-                    }.disabled(store.entityTypes.types.isEmpty)
-                }
-                .disabled(!isEnabled || !model.canSubmit)
-            }
-            if let error = model.errorText {
-                InfoBand(kind: .error, verbatim: error)
-            }
+                    isFocused = true
+                },
+                onResolved: submit
+            )
             QuickEntryCapsule(
                 mode: capsuleMode,
                 canSubmit: isEnabled && model.canSubmit,
@@ -168,23 +201,30 @@ struct QuickEntryBar: View {
                     isCreating: model.isCreating, isWriting: store.isWriting)
             ) {
                 HStack(alignment: .center, spacing: 4) {
-                    if model.mode == .event {
-                        timeButton
+                    textField
+                    if suggestionsAvailable ?? DiarySuggestionsAvailability.current(), model.mode == .event,
+                        model.text.isEmpty
+                    {
+                        SuggestionsButton(isEnabled: isEnabled && !store.isWriting) { showsSuggestions = true }
                             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     }
-                    textField
+                }
+            } accessory: {
+                // The time chip sits on the capsule's top row beside the mode words (drawing); in
+                // task mode the two-row capsule puts the task date in its place.
+                if model.mode == .event {
+                    timeButton
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                } else if chipsInCapsule {
+                    taskControls(.date)
+                }
+            } chips: {
+                if chipsInCapsule {
+                    taskControls(.chips)
                 }
             }
             #if os(macOS)
-                Button("Kip değiştir") {
-                    model.mode = model.mode == .task ? .event : .task
-                    isFocused = true
-                }
-                .keyboardShortcut("t", modifiers: [.command, .shift])
-                .opacity(0)
-                .frame(width: 0, height: 0)
-                .accessibilityHidden(true)
-                .disabled(!isEnabled || model.isSubmitting || model.isCreating || store.isWriting)
+                modeShortcutButton
             #endif
         }
         .padding(.horizontal, InkSpacing.margin)
@@ -192,15 +232,23 @@ struct QuickEntryBar: View {
         .padding(.bottom, 4)
         .frame(maxWidth: .infinity)
         .inkPageColumn()
-        // Opaque paper shelf under the capsule (safeAreaInset content draws over the list).
+        #if os(iOS)
+            // iPad hardware keyboard: in the background, so it adds no row to the stack's spacing.
+            .background { modeShortcutButton }
+        #endif
+        // The shelf under the capsule (safeAreaInset content draws over the list): on iOS the
+        // drawing's scrim, so the page fades under the rows above the capsule instead of ending on
+        // a hard edge. It reaches down through the keyboard's region, opaque there.
         .background {
-            Color.ink.paper
-                .ignoresSafeArea(edges: .bottom)
+            QuickEntryShelf()
+                .ignoresSafeArea(edges: [.horizontal, .bottom])
         }
         .compositingGroup()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("bar.quickEntry")
         .onAppear { model.locationService = location }
+        .suggestionsPicker(isPresented: $showsSuggestions) { pick in applySuggestion(pick) }
+        .task(id: store.lastUpdated) { await model.loadProjects() }
         .onChange(of: navigation?.mentionRequest?.id, initial: true) { _, id in
             if id != nil { applyMention() }
         }
@@ -220,10 +268,21 @@ struct QuickEntryBar: View {
         .onChange(of: showsDatePicker) { _, presented in
             if !presented { isFocused = true }
         }
-        .onChange(of: model.isSubmitting || model.isCreating || store.isWriting) { applyMention() }
+        .onChange(of: CalendarDraftInbox.shared.request?.id) { applyCalendarDraft() }
+        .onChange(of: model.isSubmitting || model.isCreating || store.isWriting) {
+            applyMention()
+            applyCalendarDraft()
+        }
         .onChange(of: isEnabled) { _, enabled in
             if enabled { applyMention() }
             if enabled && focusRequest != nil { isFocused = true }
+        }
+        // A past day's page went with nothing typed: the bridge lets its model go. Today's
+        // stays for the shell's lifetime (its dismissed location suggestion stays dismissed).
+        .onDisappear {
+            if model.day != nil, model.text.isEmpty, !model.isSubmitting, !model.isCreating {
+                drafts?.releaseQuickEntryDraft(model)
+            }
         }
     }
 
@@ -232,6 +291,28 @@ struct QuickEntryBar: View {
             let entity = navigation?.takeMention(vault: store.vaultURL)
         else { return }
         model.prefillMention(entity)
+        selection = nil
+        isFocused = true
+    }
+
+    private func applyCalendarDraft() {
+        guard acceptsCalendarDrafts, isEnabled, !model.isSubmitting, !model.isCreating, !store.isWriting,
+            let event = CalendarDraftInbox.shared.take(on: model.day ?? model.today())
+        else { return }
+        model.applyCalendarDraft(event)
+        selection = nil
+        isFocused = true
+    }
+
+    private func applySuggestion(_ pick: SuggestionPick) {
+        guard isEnabled else { return }
+        model.applySuggestion(pick, locale: locale)
+        selection = nil
+        isFocused = true
+    }
+
+    private func takeNextSuggestion() {
+        model.takeNextSuggestion()
         selection = nil
         isFocused = true
     }
@@ -283,20 +364,31 @@ struct QuickEntryBar: View {
                 model.includesTime.toggle()
             }
         } label: {
-            Group {
-                if model.includesTime {
-                    Text(
-                        model.isHistorical ? model.selectedTime : now,
-                        format: .dateTime.hour().minute()
-                    )
-                    .font(.ink.time)
-                    .foregroundStyle(Color.ink.secondaryText)
-                    .monospacedDigit()
-                } else {
-                    Image(systemName: "clock.badge.xmark")
-                        .foregroundStyle(Color.ink.secondaryText)
+            // The drawing's time chip: a clock and the time in a soft pill ("⏱ 09:41"); without a
+            // time the pill keeps its place and reads "Saat".
+            HStack(spacing: 4) {
+                Image(systemName: "clock")
+                    .font(.ink.meta)
+                    .accessibilityHidden(true)
+                Group {
+                    if model.includesTime {
+                        Text(
+                            model.isHistorical ? model.selectedTime : model.calendarDraft?.time ?? now,
+                            format: .dateTime.hour().minute()
+                        )
+                        .monospacedDigit()
+                    } else {
+                        Text("Saat")
+                    }
                 }
+                .font(.ink.meta.weight(.semibold))
             }
+            .foregroundStyle(model.includesTime ? Color.ink.text : Color.ink.secondaryText)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(Color.ink.well))
             .tapTarget()
         }
         .buttonStyle(.plain)
@@ -321,121 +413,6 @@ struct QuickEntryBar: View {
         }
     }
 
-    private func entityLabel(_ entity: KnownEntity) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: entity.name)
-                .font(.ink.meta)
-                .foregroundStyle(entityColor(entity))
-            if let qualifier = entity.qualifier {
-                Text(verbatim: qualifier)
-                    .font(.ink.meta)
-                    .foregroundStyle(Color.ink.secondaryText)
-            }
-        }
-    }
-
-    /// TextField cannot draw underlines; suggestion chips use InkLinkStyle color tokens.
-    private func entityColor(_ entity: KnownEntity) -> Color {
-        switch entity.kind {
-        case .person: Color.ink.person
-        case .place: Color.ink.place
-        default: Color.ink.text
-        }
-    }
-
-    @ViewBuilder private var resolutionStrip: some View {
-        @Bindable var model = model
-        if let mention = model.pendingAmbiguity {
-            Text("\(mention.spelling): hangisi?")
-                .font(.ink.meta)
-                .foregroundStyle(Color.ink.text)
-            ScrollView(.horizontal) {
-                HStack {
-                    ForEach(mention.candidates, id: \.file) { entity in
-                        Button {
-                            model.choose(entity, for: mention)
-                            submit()
-                        } label: {
-                            entityLabel(entity)
-                                .tapTarget()
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    Button("Bağlamadan devam et") {
-                        model.skip(mention)
-                        submit()
-                    }
-                    .buttonStyle(InkTextButtonStyle())
-                }
-            }
-        } else if let mention = model.pendingUnknown {
-            Text(verbatim: mention.spelling)
-                .font(.ink.meta)
-                .foregroundStyle(Color.ink.text)
-            if model.needsQualifier {
-                TextField("Ayırt edici (ör. iş)", text: $model.qualifier)
-                    .textFieldStyle(.plain)
-                    .font(.ink.content)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 6)
-                    .background(Color.ink.surface)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: InkSize.chipCorner, style: .continuous)
-                            .strokeBorder(Color.ink.control, lineWidth: InkStroke.control)
-                    }
-                Button("Oluştur") {
-                    if let kind = model.creationKind { create(kind) }
-                }
-                .buttonStyle(InkTextButtonStyle())
-                .disabled(model.qualifier.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            } else {
-                HStack {
-                    Button("Kişi olarak ekle") { create(.person) }
-                        .buttonStyle(InkTextButtonStyle())
-                    Button("Konum olarak ekle") { create(.place) }
-                        .buttonStyle(InkTextButtonStyle())
-                    Menu("Özel tip olarak ekle") {
-                        ForEach(
-                            EntityTypeChoices.choices(
-                                store.entityTypes, language: locale.language.languageCode?.identifier ?? "en"
-                            ).filter {
-                                $0.id != "person" && $0.id != "place"
-                            }
-                        ) { type in
-                            Button {
-                                create(type.kind)
-                            } label: {
-                                Text("\(type.name) olarak ekle")
-                            }
-                        }
-                    }.disabled(store.entityTypes.types.isEmpty)
-                }
-            }
-            Button("Vazgeç") {
-                model.dismissUnknown(mention)
-                submit()
-            }
-            .buttonStyle(InkTextButtonStyle())
-        }
-    }
-
-    private func beginCreation(_ kind: VaultEntityKind) {
-        let offset = insertionOffset
-        Task { @MainActor in
-            await model.beginCreation(kind, at: offset)
-            isFocused = true
-            if !model.needsQualifier && model.errorText == nil { submit() }
-        }
-    }
-
-    private func create(_ kind: VaultEntityKind) {
-        Task { @MainActor in
-            await model.create(kind)
-            isFocused = true
-            if !model.needsQualifier && model.errorText == nil { submit() }
-        }
-    }
-
     private func submit() {
         guard isEnabled && model.canSubmit else { return }
         isFocused = true
@@ -444,5 +421,32 @@ struct QuickEntryBar: View {
             selection = nil
             isFocused = true
         }
+    }
+}
+
+/// The quick-entry bar's backdrop. iOS: the drawing's scrim, a fade from clear to paper over the
+/// bar's top 44 pt (on iPad and at accessibility sizes the row of recognized names or the task's date), then paper down to the screen
+/// edge, under the software keyboard too. Reduce Transparency and the Mac keep opaque paper.
+private struct QuickEntryShelf: View {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @ScaledMetric(relativeTo: .body) private var fadeHeight: CGFloat = 44
+
+    var body: some View {
+        #if os(iOS)
+            if reduceTransparency {
+                Color.ink.paper
+            } else {
+                VStack(spacing: 0) {
+                    LinearGradient(
+                        colors: [Color.ink.paper.opacity(0), Color.ink.paper],
+                        startPoint: .top, endPoint: .bottom
+                    )
+                    .frame(height: fadeHeight)
+                    Color.ink.paper
+                }
+            }
+        #else
+            Color.ink.paper
+        #endif
     }
 }

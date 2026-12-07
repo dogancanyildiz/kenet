@@ -15,10 +15,11 @@ extension EntityTypeDefinition {
     }
 
     public func validate() throws {
-        let reserved = ["person", "place", "goal", "journal", "day", "note"]
+        let reserved = ["person", "place", "goal", VaultLayout.dayType, LegacyVaultNames.dayType, "day", "note"]
         let names = [name.tr, name.en, plural.tr, plural.en, icon]
         guard Self.isValidID(id), !reserved.contains(id), Self.isRelativePath(folder),
-            !["templates", "conflicts", "journal"].contains(String(folder.split(separator: "/")[0]).lowercased()),
+            !["templates", "conflicts", VaultLayout.dayFolder, LegacyVaultNames.dayFolder].contains(
+                String(folder.split(separator: "/")[0]).lowercased()),
             names.allSatisfy({
                 !$0.allSatisfy(\.isWhitespace)
                     && $0.unicodeScalars.allSatisfy {
@@ -29,7 +30,7 @@ extension EntityTypeDefinition {
         else { throw EntityTypeError.invalidDefinition }
         var keys: Set<[UInt8]> = []
         for field in fields {
-            guard !["type", "name", "qualifier", "aliases"].contains(field.key),
+            guard !["type", "name", "qualifier", "aliases", "related"].contains(field.key),
                 keys.insert(Array(field.key.utf8)).inserted,
                 (try? RawDocument(bytes: []).settingFrontmatterValue(.text(""), forKey: field.key)) != nil
             else { throw EntityTypeError.invalidDefinition }

@@ -45,10 +45,13 @@ struct EntityTypeEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var deleteConfirmation = DestructiveConfirmation<UUID>()
     @State private var discardPrompt = false
+    /// Set by the gallery, which closes itself once the type is saved; otherwise the sheet closes.
+    private let onSaved: ((EntityTypeDefinition) -> Void)?
 
-    init(model: EntityTypeEditorModel) {
+    init(model: EntityTypeEditorModel, onSaved: ((EntityTypeDefinition) -> Void)? = nil) {
         _model = State(initialValue: model)
         _opened = State(initialValue: EntityTypeDraftSnapshot(model))
+        self.onSaved = onSaved
     }
 
     private var title: LocalizedStringKey {
@@ -67,16 +70,28 @@ struct EntityTypeEditorView: View {
             Section {
                 SectionHeader("Tip tanımı")
                     .inkListRow()
-                labeledField("Tip kimliği", example: "book", text: $model.id)
-                    .disabled(model.original != nil)
-                labeledField("Klasör", example: "books", text: $model.folder)
-                labeledField("Ad — Türkçe", example: "Kitap", text: $model.nameTR)
-                labeledField("Ad — İngilizce", example: "Book", text: $model.nameEN)
-                labeledField("Çoğul ad — Türkçe", example: "Kitaplar", text: $model.pluralTR)
-                labeledField("Çoğul ad — İngilizce", example: "Books", text: $model.pluralEN)
-                labeledField("SF Symbol adı", example: "book", text: $model.icon)
-                labeledField(
-                    "Şablon yolu (isteğe bağlı)", example: "templates/book.md", text: $model.template)
+                InkCard {
+                    VStack(alignment: .leading, spacing: InkSpacing.row) {
+                        labeledField("Tip kimliği", example: "book", text: $model.id)
+                            .disabled(model.original != nil)
+                        labeledField("Klasör", example: "books", text: $model.folder)
+                        labeledField("Ad — Türkçe", example: "Kitap", text: $model.nameTR)
+                        labeledField("Ad — İngilizce", example: "Book", text: $model.nameEN)
+                        labeledField("Çoğul ad — Türkçe", example: "Kitaplar", text: $model.pluralTR)
+                        labeledField("Çoğul ad — İngilizce", example: "Books", text: $model.pluralEN)
+                        labeledField("SF Symbol adı", example: "book", text: $model.icon)
+                        labeledField(
+                            "Şablon yolu (isteğe bağlı)", example: "templates/book.md",
+                            text: $model.template)
+                    }
+                }
+                .inkListRow()
+                if model.templateIsNotWritten {
+                    Text("Uygulama şablonu yalnız templates/ klasörüne yazar. Bu yolda şablon oluşmaz.")
+                        .font(.ink.meta)
+                        .foregroundStyle(Color.ink.warning)
+                        .inkListRow()
+                }
                 Text("Kimlik değişmez. Klasör değişikliği mevcut varlıkları taşımaz.")
                     .font(.ink.meta)
                     .foregroundStyle(Color.ink.secondaryText)
@@ -85,27 +100,37 @@ struct EntityTypeEditorView: View {
             Section {
                 SectionHeader("Alanlar")
                     .inkListRow()
-                ForEach($model.fields) { $field in
-                    VStack(alignment: .leading, spacing: 4) {
-                        fieldLabel("Alan adı")
-                        formField("Alan adı", example: "yazar", text: $field.key)
-                        ViewThatFits(in: .horizontal) {
-                            HStack {
-                                fieldKindMenu($field.kind)
-                                Spacer(minLength: 0)
-                                removeFieldButton(field.id)
+                InkCard(padded: false) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach($model.fields) { $field in
+                            VStack(alignment: .leading, spacing: 4) {
+                                fieldLabel("Alan adı")
+                                formField("Alan adı", example: "yazar", text: $field.key)
+                                ViewThatFits(in: .horizontal) {
+                                    HStack {
+                                        fieldKindMenu($field.kind)
+                                        Spacer(minLength: 0)
+                                        removeFieldButton(field.id)
+                                    }
+                                    VStack(alignment: .leading, spacing: 0) {
+                                        fieldKindMenu($field.kind)
+                                        removeFieldButton(field.id)
+                                    }
+                                }
                             }
-                            VStack(alignment: .leading, spacing: 0) {
-                                fieldKindMenu($field.kind)
-                                removeFieldButton(field.id)
-                            }
+                            .padding(InkSpacing.cardPadding)
+                            InkCardDivider()
                         }
+                        Button("Alan ekle") { model.fields.append(EntityTypeFieldDraft()) }
+                            .buttonStyle(.borderless)
+                            .frame(
+                                maxWidth: .infinity, minHeight: InkButtonChrome.minimumHeight,
+                                alignment: .leading
+                            )
+                            .padding(.horizontal, InkSpacing.cardPadding)
                     }
-                    .inkListRow()
                 }
-                Button("Alan ekle") { model.fields.append(EntityTypeFieldDraft()) }
-                    .buttonStyle(.borderless)
-                    .inkListRow()
+                .inkListRow()
             }
             if let error = model.errorText {
                 Text(verbatim: error)
@@ -120,13 +145,18 @@ struct EntityTypeEditorView: View {
         }
         .disabled(model.isSaving)
         .listStyle(.plain)
-        .inkPageColumn()
+        .inkPageScrollColumn()
         .inkSheet(
             title, confirm: Self.confirmation(isNew: model.original == nil),
             isConfirmEnabled: model.canSave, isBusy: model.isSaving, isCancelEnabled: !model.isSaving,
             cancelIdentifier: "button.entityType.cancel", confirmIdentifier: "button.entityType.save",
             onCancel: { if isDirty { discardPrompt = true } else { dismiss() } },
-            onConfirm: { Task { if await model.save() { dismiss() } } }
+            onConfirm: {
+                Task {
+                    guard await model.save() else { return }
+                    if let onSaved { onSaved(model.definition) } else { dismiss() }
+                }
+            }
         )
         .interactiveDismissDisabled(model.isSaving || isDirty)
         .destructiveConfirmationDialog(
@@ -148,7 +178,6 @@ struct EntityTypeEditorView: View {
             fieldLabel(label)
             formField(label, example: example, text: text)
         }
-        .inkListRow()
     }
 
     /// The visible label; VoiceOver reads it as the field's own label instead.
@@ -180,6 +209,6 @@ struct EntityTypeEditorView: View {
 
     private func removeFieldButton(_ id: UUID) -> some View {
         Button("Alanı kaldır", role: .destructive) { deleteConfirmation.request(id) }
-            .buttonStyle(InkDestructiveButtonStyle())
+            .buttonStyle(EntityEditorLinkStyle(isDestructive: true))
     }
 }

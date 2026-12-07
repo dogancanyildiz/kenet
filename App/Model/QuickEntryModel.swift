@@ -7,20 +7,13 @@ import VaultStore
 
 @MainActor @Observable
 final class QuickEntryModel {
-    struct CreationRequest {
-        let position: MentionPosition
-        let spelling: String
-    }
-
-    struct Pin {
-        var range: Range<Int>
-        let entity: KnownEntity
-    }
+    typealias CreationRequest = MentionComposer.CreationRequest
+    typealias Pin = MentionComposer.Pin
 
     enum Mode { case event, task }
     var mode = Mode.event {
         didSet {
-            awaitingResolution = false
+            composer.awaitingResolution = false
             taskRecurrence = nil
             taskPriority = nil
             overridesDate = false
@@ -28,14 +21,22 @@ final class QuickEntryModel {
             manualDateIsAssumed = false
         }
     }
-    var languages: [DateParsing.Language] =
-        (Bundle.main.preferredLocalizations.first ?? Locale.preferredLanguages.first)?.hasPrefix("tr") == true
-        ? [.turkish, .english] : [.english, .turkish]
+    var languages: [DateParsing.Language] = DateParsingLanguages.preferred(for: DateParsingLanguages.appLocale)
+    /// Decides which day a week expression (`haftaya`, `next week`) means.
+    var calendar = Calendar.autoupdatingCurrent
     var taskRecurrence: TaskRecurrence?
     var taskPriority: TaskPriority?
     var overridesDate = false
     var manualDueDate: CalendarDate?
     var manualDateIsAssumed = false
+    /// Task expressions the user turned back into plain words, as UTF-8 ranges of `text`.
+    var suppressedExpressions: [Range<Int>] = []
+    /// Names the user turned back into plain words; the composer reads them, this model moves
+    /// them with the text exactly as it moves `suppressedExpressions`.
+    var suppressedNames: [Range<Int>] {
+        get { composer.suppressed }
+        set { composer.suppressed = newValue }
+    }
     let today: () -> CalendarDate
     let now: () -> Date
 
@@ -44,20 +45,61 @@ final class QuickEntryModel {
     let store: IndexStore
     let day: CalendarDate?
     var selectedTime: Date
-    var text = "" {
-        didSet { reconcile(oldText: oldValue) }
-    }
+    let composer: MentionComposer
     var includesTime = true
-    var qualifier = ""
-    var needsQualifier = false
-    var creationKind: VaultEntityKind?
-    private(set) var errorText: String?
     private(set) var isSubmitting = false
-    private(set) var isCreating = false
-    var awaitingResolution = false
-    var requestedCreation: CreationRequest?
-    var pins: [Pin] = []
-    var skipped: Set<MentionPosition> = []
+    /// Set while the field holds a draft made from a calendar event.
+    var calendarDraft: CalendarDraft?
+    /// Set while lines from a diary suggestion wait for the field (``applySuggestion(_:)``).
+    var suggestionQueue: SuggestionQueue?
+    @ObservationIgnored var analysisCache: (key: AnalysisKey, analysis: QuickEntryAnalysis)?
+    /// Project names the `#project/` suggestions offer (``loadProjects()``); a reload keeps the
+    /// previous names until it answers.
+    var knownProjects: [String] = []
+
+    var text: String {
+        get { composer.text }
+        set {
+            let old = composer.text
+            composer.text = newValue
+            // The composer reports only unequal strings, and two spellings of one accented letter
+            // compare equal; the suppressed byte ranges still have to follow the new bytes.
+            if old == newValue, !old.utf8.elementsEqual(newValue.utf8) { reconcileRecognitions(oldText: old) }
+        }
+    }
+    var qualifier: String {
+        get { composer.qualifier }
+        set { composer.qualifier = newValue }
+    }
+    var needsQualifier: Bool {
+        get { composer.needsQualifier }
+        set { composer.needsQualifier = newValue }
+    }
+    var creationKind: VaultEntityKind? {
+        get { composer.creationKind }
+        set { composer.creationKind = newValue }
+    }
+    var errorText: String? {
+        get { composer.errorText }
+        set { composer.errorText = newValue }
+    }
+    var isCreating: Bool { composer.isCreating }
+    var awaitingResolution: Bool {
+        get { composer.awaitingResolution }
+        set { composer.awaitingResolution = newValue }
+    }
+    var requestedCreation: CreationRequest? {
+        get { composer.requestedCreation }
+        set { composer.requestedCreation = newValue }
+    }
+    var pins: [Pin] {
+        get { composer.pins }
+        set { composer.pins = newValue }
+    }
+    var skipped: Set<MentionPosition> {
+        get { composer.skipped }
+        set { composer.skipped = newValue }
+    }
 
     init(
         store: IndexStore, day: CalendarDate? = nil,
@@ -68,13 +110,18 @@ final class QuickEntryModel {
         self.now = now
         self.store = store
         self.day = day
+        self.composer = MentionComposer(store: store)
         self.selectedTime = now()
         includesTime = day == nil || day == today()
+        // Suggestions and "Vazgeç" edit the text through the composer, not through `text`.
+        composer.onTextChange = { [weak self] old in self?.reconcileRecognitions(oldText: old) }
     }
 
     var isHistorical: Bool { day.map { $0 != today() } ?? false }
     var entryTime: LineClock? {
         guard mode == .event, includesTime else { return nil }
+        // Another day's moment keeps its own time on any page.
+        if !isHistorical || suggestionDay != nil, let time = calendarDraft?.time { return LocalDay.clock(at: time) }
         return isHistorical ? LocalDay.clock(at: selectedTime) : LocalDay.clock(at: now())
     }
 
@@ -82,73 +129,64 @@ final class QuickEntryModel {
         store.canAddEvent && !isSubmitting && !isCreating && !submissionText.allSatisfy(\.isWhitespace)
     }
 
-    var mentions: [Mention] {
-        EntityRecognizer.recognize(
-            text, entities: store.knownEntities, usage: store.entityUsage,
-            context: RecognitionContext(entities: pins.map(\.entity)))
+    var mentions: [Mention] { composer.mentions }
+
+    /// A name recognized in plain typing that the user can undo, with the UTF-8 range of `text` it covers.
+    struct NameRecognition: Identifiable, Equatable {
+        let byteRange: Range<Int>
+        let spelling: String
+        /// Sending asks which entity is meant.
+        let isAmbiguous: Bool
+        let kind: KnownEntity.Kind?
+        var id: Int { byteRange.lowerBound }
     }
 
-    var choices: [MentionPosition: String] {
-        var result: [MentionPosition: String] = [:]
-        for mention in mentions {
-            if let pin = pins.first(where: { $0.range == globalRange(mention.position) }),
-                mention.candidates.contains(where: { $0.file == pin.entity.file })
-            {
-                result[mention.position] = pin.entity.file
-            }
-        }
-        return result
-    }
-
-    var pendingAmbiguity: Mention? {
-        guard awaitingResolution, requestedCreation == nil else { return nil }
-        return mentions.first { $0.isAmbiguous && choices[$0.position] == nil && !skipped.contains($0.position) }
-    }
-
-    var pendingUnknown: CreationRequest? {
-        guard awaitingResolution, pendingAmbiguity == nil else { return nil }
-        if let requestedCreation { return requestedCreation }
-        return EntityRecognizer.unknownMentions(text, entities: store.knownEntities).first.map {
-            CreationRequest(position: $0.position, spelling: $0.spelling)
+    /// Names that will be linked or asked about. An `@` mention and a pinned choice (a suggestion,
+    /// a calendar attendee, a nearby place) were the user's own request and get no chip.
+    var recognizedNames: [NameRecognition] {
+        let pinned = Set(pins.map(\.range))
+        // A task's expression takes its words out on sending, a name among them too ("Cuma" the
+        // person in "Cuma'ya"): that name has no chip until the expression's chip is undone.
+        let consumed = taskAnalysis?.tokens.map(\.byteRange) ?? []
+        return mentions.compactMap { mention in
+            guard !mention.isExplicit, mention.isCertain || mention.isAmbiguous else { return nil }
+            let range = composer.globalRange(mention.position)
+            guard !pinned.contains(range), !consumed.contains(where: { $0.overlaps(range) }) else { return nil }
+            return NameRecognition(
+                byteRange: range, spelling: mention.spelling, isAmbiguous: mention.isAmbiguous,
+                kind: mention.isCertain ? mention.candidates[0].kind : nil)
         }
     }
 
-    func choose(_ entity: KnownEntity, for mention: Mention) {
-        pins.append(Pin(range: globalRange(mention.position), entity: entity))
+    /// Keeps this occurrence of the name as plain words: it is neither linked nor asked about.
+    func undoRecognition(_ name: NameRecognition) {
+        suppressedNames.append(name.byteRange)
     }
 
-    func skip(_ mention: Mention) { skipped.insert(mention.position) }
+    var choices: [MentionPosition: String] { composer.choices }
+    var pendingAmbiguity: Mention? { composer.pendingAmbiguity }
+    var pendingUnknown: CreationRequest? { composer.pendingUnknown }
 
-    func dismissUnknown(_ mention: CreationRequest) {
-        let range = globalRange(mention.position)
-        replace((range.lowerBound - 1)..<range.lowerBound, with: "")
+    func choose(_ entity: KnownEntity, for mention: Mention) { composer.choose(entity, for: mention) }
+    func skip(_ mention: Mention) { composer.skip(mention) }
+    func dismissUnknown(_ mention: CreationRequest) { composer.dismissUnknown(mention) }
+    func create(_ kind: VaultEntityKind) async { await composer.create(kind) }
+    func suggestionRange(at byteOffset: Int? = nil) -> Range<Int>? {
+        composer.suggestionRange(at: byteOffset)
     }
-
-    func create(_ kind: VaultEntityKind) async {
-        guard !isCreating, let mention = pendingUnknown else { return }
-        let draft = text
-        let root = store.vaultURL
-        isCreating = true
-        errorText = nil
-        creationKind = kind
-        defer { isCreating = false }
-        do {
-            let entity = try await store.createEntity(
-                kind: kind, name: mention.spelling, qualifier: needsQualifier ? qualifier : nil)
-            needsQualifier = false
-            qualifier = ""
-            creationKind = nil
-            requestedCreation = nil
-            if text == draft && store.vaultURL == root {
-                pins.append(Pin(range: globalRange(mention.position), entity: entity))
-            }
-        } catch VaultStoreError.nameTaken {
-            guard text == draft && store.vaultURL == root else { return }
-            needsQualifier = true
-        } catch {
-            guard text == draft && store.vaultURL == root else { return }
-            errorText = String(localized: "Varlık oluşturulamadı. Kasayı kontrol edip yeniden dene.")
-        }
+    func suggestions(at byteOffset: Int? = nil) -> [KnownEntity] {
+        composer.suggestions(at: byteOffset)
+    }
+    func beginCreation(_ kind: VaultEntityKind, at byteOffset: Int? = nil) async {
+        await composer.beginCreation(kind, at: byteOffset)
+    }
+    @discardableResult
+    func selectSuggestion(_ entity: KnownEntity, at byteOffset: Int? = nil) -> Int? {
+        composer.selectSuggestion(entity, at: byteOffset)
+    }
+    func globalRange(_ position: MentionPosition) -> Range<Int> { composer.globalRange(position) }
+    func replace(_ range: Range<Int>, with replacement: String) {
+        composer.replace(range, with: replacement)
     }
 
     @discardableResult
@@ -156,10 +194,10 @@ final class QuickEntryModel {
         guard canSubmit else { return false }
         locationService?.requestLocationIfNeeded()
         if mode == .task { prepareTaskText() }
-        awaitingResolution = true
-        guard pendingAmbiguity == nil, pendingUnknown == nil else { return false }
+        guard composer.beginResolution() else { return false }
         isSubmitting = true
         errorText = nil
+        let draftCalendar = calendarDraftSnapshot
         let draft = text
         let draftPins = pins
         let draftSkipped = skipped
@@ -168,14 +206,14 @@ final class QuickEntryModel {
         let draftOverridesDate = overridesDate
         let draftManualDueDate = manualDueDate
         let draftManualDateIsAssumed = manualDateIsAssumed
+        let draftSuppressed = suppressions
         let draftDismissedLocation = dismissedLocation
         let submitMode = mode
         let submitDue = dueDate
         let submitPriority = taskPriority
         let submitRecurrence = taskRecurrence
         do {
-            let linked = try EntityRecognizer.linking(text, mentions: mentions, choices: choices)
-            let payload = removingUnboundPrefixes(from: linked)
+            let payload = try composer.linkedText()
             // Clear immediately so a second Enter can queue while this write runs.
             dismissedLocation = false
             text = ""
@@ -184,6 +222,7 @@ final class QuickEntryModel {
             overridesDate = false
             manualDueDate = nil
             manualDateIsAssumed = false
+            suppressions = Suppressions()
             pins = []
             skipped = []
             awaitingResolution = false
@@ -194,17 +233,22 @@ final class QuickEntryModel {
                     on: today(), text: payload, due: submitDue, priority: submitPriority,
                     recurrence: submitRecurrence)
             } else {
-                saved = await store.addEvent(on: day ?? LocalDay.today(), text: payload, time: time)
+                // Another day's moment goes to its own day's file (``suggestionDay``).
+                let target = draftCalendar.draft?.suggestion?.day ?? day ?? LocalDay.today()
+                saved = await store.addEvent(on: target, text: payload, time: time)
             }
             if !saved {
                 restoreFailedDraft(
                     draft, pins: draftPins, skipped: draftSkipped, recurrence: draftRecurrence,
                     priority: draftPriority, overridesDate: draftOverridesDate,
                     manualDueDate: draftManualDueDate, manualDateIsAssumed: draftManualDateIsAssumed,
-                    dismissedLocation: draftDismissedLocation)
-                errorText =
+                    suppressed: draftSuppressed, dismissedLocation: draftDismissedLocation)
+                composer.errorText =
                     store.entryErrorText
                     ?? String(localized: "Olay kaydedilemedi. Kasayı kontrol edip yeniden dene.")
+                restoreCalendarDraft(draftCalendar)
+            } else {
+                advanceSuggestions(afterSending: submitMode == .event ? draftCalendar.draft?.suggestion : nil)
             }
             return saved
         } catch {
@@ -213,8 +257,8 @@ final class QuickEntryModel {
                 draft, pins: draftPins, skipped: draftSkipped, recurrence: draftRecurrence,
                 priority: draftPriority, overridesDate: draftOverridesDate,
                 manualDueDate: draftManualDueDate, manualDateIsAssumed: draftManualDateIsAssumed,
-                dismissedLocation: draftDismissedLocation)
-            errorText = String(localized: "Anmalar bağlanamadı. Metni kontrol edip yeniden dene.")
+                suppressed: draftSuppressed, dismissedLocation: draftDismissedLocation)
+            composer.errorText = String(localized: "Anmalar bağlanamadı. Metni kontrol edip yeniden dene.")
             return false
         }
     }
@@ -222,10 +266,12 @@ final class QuickEntryModel {
     private func restoreFailedDraft(
         _ draft: String, pins draftPins: [Pin], skipped draftSkipped: Set<MentionPosition>,
         recurrence: TaskRecurrence?, priority: TaskPriority?, overridesDate: Bool,
-        manualDueDate: CalendarDate?, manualDateIsAssumed: Bool, dismissedLocation: Bool
+        manualDueDate: CalendarDate?, manualDateIsAssumed: Bool, suppressed: Suppressions,
+        dismissedLocation: Bool
     ) {
         if text.isEmpty {
             text = draft
+            suppressions = suppressed
             pins = draftPins
             skipped = draftSkipped
             taskRecurrence = recurrence
@@ -241,6 +287,8 @@ final class QuickEntryModel {
         pins = []
         skipped = []
         text = draft + "\n" + typed
+        // The failed entry is the prefix, so its ranges still point at the same bytes.
+        suppressions = suppressed
         taskRecurrence = recurrence
         taskPriority = priority
         self.overridesDate = overridesDate
@@ -249,63 +297,17 @@ final class QuickEntryModel {
         self.dismissedLocation = dismissedLocation
     }
 
-    private func removingUnboundPrefixes(from linked: String) -> String {
-        let document = RawDocument(bytes: linked.utf8)
-        var bytes = Array(linked.utf8)
-        let remaining = EntityRecognizer.recognize(linked, entities: store.knownEntities)
-        for mention in remaining.reversed() where mention.isExplicit {
-            let offset = document.lines.prefix(mention.line).reduce(document.hasByteOrderMark ? 3 : 0) {
-                $0 + $1.bytes.count
-            }
-            bytes.remove(at: offset + mention.byteRange.lowerBound - 1)
+    private func reconcileRecognitions(oldText: String) {
+        if text.isEmpty { clearCalendarDraft() }
+        let suppressed = suppressedExpressions
+        suppressions = suppressions.following(from: oldText, to: text)
+        guard mode == .task else { return }
+        // Both sides go through the analysis: a plain date parse of the old text takes the weekday of
+        // `her salı` for a date and every keystroke would look like a changed date.
+        if analysis(of: oldText, suppressing: suppressed).date?.date != dateExpression?.date {
+            overridesDate = false
+            manualDueDate = nil
+            manualDateIsAssumed = false
         }
-        return String(decoding: bytes, as: UTF8.self)
-    }
-
-    func globalRange(_ position: MentionPosition) -> Range<Int> {
-        let document = RawDocument(bytes: text.utf8)
-        let offset = document.lines.prefix(position.line).reduce(document.hasByteOrderMark ? 3 : 0) {
-            $0 + $1.bytes.count
-        }
-        return (offset + position.byteRange.lowerBound)..<(offset + position.byteRange.upperBound)
-    }
-
-    func replace(_ range: Range<Int>, with replacement: String) {
-        var bytes = Array(text.utf8)
-        bytes.replaceSubrange(range, with: replacement.utf8)
-        text = String(decoding: bytes, as: UTF8.self)
-    }
-
-    private func reconcile(oldText: String) {
-        guard oldText != text else { return }
-        if mode == .task {
-            let previous = DateExpressionParser.parse(oldText, today: today(), language: languages)?.date
-            if previous != dateExpression?.date {
-                overridesDate = false
-                manualDueDate = nil
-                manualDateIsAssumed = false
-            }
-        }
-        let old = Array(oldText.utf8)
-        let new = Array(text.utf8)
-        let prefix = zip(old, new).prefix(while: { $0 == $1 }).count
-        let suffix = zip(old.dropFirst(prefix).reversed(), new.dropFirst(prefix).reversed())
-            .prefix(while: { $0 == $1 }).count
-        let oldEnd = old.count - suffix
-        let delta = new.count - old.count
-        pins = pins.compactMap { pin in
-            if pin.range.upperBound <= prefix { return pin }
-            if pin.range.lowerBound >= oldEnd {
-                return Pin(range: (pin.range.lowerBound + delta)..<(pin.range.upperBound + delta), entity: pin.entity)
-            }
-            return nil
-        }
-        skipped = []
-        awaitingResolution = false
-        needsQualifier = false
-        creationKind = nil
-        requestedCreation = nil
-        qualifier = ""
-        errorText = nil
     }
 }

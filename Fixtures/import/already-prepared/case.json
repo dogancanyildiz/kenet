@@ -1,4 +1,5 @@
 {
+  "description": "Hazır kasada hiçbir bayt değişmez.",
   "options": {
     "folders": true,
     "settings": true,
@@ -12,8 +13,8 @@
     "needsSettings": false,
     "canPrepare": true,
     "markdownCount": 5,
-    "journalDays": [
-      "journal/2026-09-20.md"
+    "diaryDays": [
+      "diary/2026-09-20.md"
     ],
     "externalDays": [],
     "typed": {
@@ -33,7 +34,7 @@
   "expectedDirectories": [
     ".app",
     "goals",
-    "journal",
+    "diary",
     "notes",
     "people",
     "places",

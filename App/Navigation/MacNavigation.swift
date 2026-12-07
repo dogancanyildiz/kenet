@@ -1,341 +1,457 @@
-#if os(macOS)
-    import SwiftUI
-    import VaultFormat
+import SwiftUI
+import VaultFormat
+import VaultIndex
+import VaultStore
 
-    /// Lists stay alongside their selection in the desktop's three columns.
-    struct MacNavigation: View {
-        let store: IndexStore
-        @Environment(IntentNavigation.self) private var intentNavigation
-        @Environment(NotificationService.self) private var notifications
-        @State private var kanbanTasks: TasksModel
-        @State private var detailPath = NavigationPath()
-        @State private var section: DesktopSection? = .today
-        @State private var selectedGoal: String?
-        @State private var selectedProject: String?
-        @State private var selectedTask: String?
-        @State private var selectedDay: String?
-        @State private var selectedEntity: String?
-        @State private var selectedSummary: EntitySummary?
-        @State private var entityRouteID = UUID()
-        @State private var entityOrder = EntityOrdering.name
-        @State private var entitySearch = ""
-        @State private var selectedEntityKind = "person"
+/// Lists stay alongside their selection in the desktop's three columns. The Mac window, and
+/// on iOS the iPhone Duo inner screen (`AdaptiveNavigation`): there the shell shows two
+/// columns at a time (``ShellStyle/columnVisibility(layout:width:)``).
+struct MacNavigation: View {
+    let store: IndexStore
+    @Environment(IntentNavigation.self) private var intentNavigation
+    @Environment(NotificationService.self) private var notifications
+    #if os(macOS)
+        @Environment(\.openSearchQuery) private var openSearchQuery
+    #endif
+    @State private var kanbanTasks: TasksModel
+    @State private var navigation: ShellNavigationState
+    @State private var sidebarRestoresFocus = false
+    @State private var taskSelection = TaskSelectionAnswer()
+    /// The sidebar's project rows (`IndexStore.computeProjects()`); a reload keeps them until it answers.
+    @State private var sidebarProjects: [String] = []
+    #if os(macOS)
+        /// The menu bar's "Bugüne git". Made once (``ShellAction``).
+        @State private var goToToday: ShellAction
+        /// Sidebar searchable text + ⌘F focus action (stable ``ShellAction``).
+        @State private var sidebarSearch = SidebarSearchState()
+    #endif
+    #if os(iOS)
+        @State private var columnVisibility = NavigationSplitViewVisibility.automatic
+        @State private var shellWidth: CGFloat = 0
+        /// Set by the first measurement and kept: the split view is built once and stays.
+        @State private var measured = false
+    #endif
 
-        init(store: IndexStore) {
-            self.store = store
-            _kanbanTasks = State(initialValue: TasksModel(store: store))
-        }
+    init(store: IndexStore, navigation: ShellNavigationState = ShellNavigationState()) {
+        self.store = store
+        _kanbanTasks = State(initialValue: TasksModel(store: store))
+        _navigation = State(initialValue: navigation)
+        #if os(macOS)
+            _goToToday = State(initialValue: ShellAction { [navigation] in navigation.goToToday(shell: .split) })
+        #endif
+    }
 
-        var body: some View {
-            Group {
-                if section == .summaries || section == .graph || section == .map {
-                    NavigationSplitView {
-                        sidebar
-                    } detail: {
-                        NavigationStack {
-                            if section == .graph {
-                                GraphView(store: store)
-                            } else if section == .map {
-                                PlacesMapView(store: store)
-                            } else {
-                                SummariesView(store: store)
-                            }
-                        }
-                        // Full-width paper; graph / map / summaries are not reading columns.
-                        .inkPage()
-                    }
-                } else if section == .tasks && (tasksShell.layout == .kanban || tasksShell.layout == .timeline) {
-                    NavigationSplitView {
-                        sidebar
-                    } detail: {
-                        Group {
-                            if tasksShell.layout == .timeline {
-                                TaskTimelineView(tasks: kanbanTasks, showsFilters: true, openDay: openTaskDay)
-                            } else {
-                                KanbanView(tasks: kanbanTasks, showsFilters: true, openDay: openTaskDay)
-                            }
-                        }
-                        .toolbar { SearchButton() }
-                        .inkPage()
-                    }
+    var body: some View {
+        Group {
+            #if os(iOS)
+                // No split view before the first measurement: one built earlier opens with the
+                // system's own visibility, and its first layout writes that back over the
+                // shell's request (an upright 13" iPad lost its sidebar on some cold starts).
+                // Built after it, the split view opens with the columns the width asks for.
+                if measured {
+                    layouts
                 } else {
-                    standardLayout
+                    Color.ink.paper.ignoresSafeArea()
                 }
-            }
-            .frame(
-                minWidth: InkSpacing.macWindowMinWidth,
-                minHeight: InkSpacing.macWindowMinHeight
-            )
-            .onChange(of: intentNavigation.todayRequest, initial: true) { _, request in
-                guard request != nil else { return }
-                detailPath = NavigationPath()
-                selectedDay = nil
-                selectedTask = nil
-                tasksEvent(.navigationReset)
-                selectedGoal = nil
-                section = .today
-            }
-            .onChange(of: notifications.navigationRequest?.id, initial: true) { _, id in
-                guard id != nil, let request = notifications.navigationRequest else { return }
-                detailPath = NavigationPath()
-                tasksEvent(.navigationReset)
-                selectedTask = nil
-                selectedDay = nil
-                section = request.destination == .tasks ? .tasks : .today
-            }
-            .onChange(of: store.vaultURL) { _, _ in
-                selectedTask = nil
-                tasksEvent(.vaultChanged)
-                kanbanTasks.clearFilters()
-                selectedGoal = nil
-            }
-            .onChange(of: section) { _, value in
-                if value == .people || value == .places { selectedEntityKind = value == .places ? "place" : "person" }
-                if value != .tasks { tasksEvent(.sectionLeft) }
-            }
-            .onChange(of: selectedDay) { _, value in
-                if value != nil { section = .days }
-            }
-            .focusedSceneValue(
-                \.goToToday,
-                {
-                    section = .today
-                    selectedDay = nil
-                })
+            #else
+                layouts
+            #endif
         }
-
-        private var sidebar: some View {
-            List(selection: $section) {
-                ForEach(DesktopSection.allCases) { item in
-                    Label(item.title, systemImage: item.symbol).tag(item)
-                        .simultaneousGesture(
-                            TapGesture().onEnded {
-                                if item == .tasks { tasksEvent(.sidebarTasks) }
-                            })
-                    if item == .tasks {
-                        Button {
-                            section = .tasks
-                            selectedTask = nil
-                            tasksEvent(.sidebarBoard(.kanban))
-                        } label: {
-                            Label("Kanban", systemImage: "rectangle.split.3x1")
-                        }
-                        .buttonStyle(.plain).padding(.leading)
-                        Button {
-                            section = .tasks
-                            selectedTask = nil
-                            tasksEvent(.sidebarBoard(.timeline))
-                        } label: {
-                            Label("Zaman çizelgesi", systemImage: "chart.bar.xaxis")
-                        }.buttonStyle(.plain).padding(.leading)
-                        ForEach(store.content.projects, id: \.self) { project in
-                            Button {
-                                section = .tasks
-                                selectedTask = nil
-                                tasksEvent(.sidebarProject(project))
-                            } label: {
-                                Label {
-                                    Text(verbatim: project)
-                                } icon: {
-                                    Image(systemName: "folder")
-                                }
-                            }.buttonStyle(.plain).padding(.leading)
-                        }
-                    }
-                }
+        #if os(macOS)
+            // The page name is the serif manşet inside the page; the toolbar repeats nothing.
+            // The window keeps a title (Window menu, Mission Control): the selected sidebar row.
+            .navigationTitle(windowTitle)
+            .toolbar(removing: .title)
+            .macMainWindowMinimumSize()
+        #else
+            // Columns side by side: the default style lays the detail over the others.
+            .navigationSplitViewStyle(.balanced)
+            .onGeometryChange(for: CGFloat.self) {
+                $0.size.width
+            } action: { width in
+                let previous = shellWidth
+                shellWidth = width
+                resetColumns(from: previous)
+                if width > 0 { measured = true }
             }
-            .navigationTitle("Journal")
+            .onChange(of: shellLayout) { previous, _ in resetColumns(from: shellWidth, layout: previous) }
+            .environment(\.shellTier, ShellTier.resolve(measuredWidth: shellWidth))
+        #endif
+        .environment(\.shellKind, .split)
+        // The pages take their drafts from the bridge.
+        .environment(navigation)
+        // `initial: true` so a request from before the shell was built is still routed; the
+        // bridge tells a shell rebuilt after the request (the Duo closed and opened again) to
+        // leave it alone.
+        .onChange(of: intentNavigation.todayRequest, initial: true) { _, request in
+            guard navigation.claimTodayRequest(request) else { return }
+            navigation.detailPath = NavigationPath()
+            navigation.selectedDay = nil
+            navigation.selectedTask = nil
+            tasksEvent(.navigationReset)
+            navigation.selectedGoal = nil
+            navigation.section = .today
         }
+        .onChange(of: notifications.navigationRequest?.id, initial: true) { _, id in
+            guard navigation.claimNavigationRequest(id), let request = notifications.navigationRequest else { return }
+            navigation.detailPath = NavigationPath()
+            tasksEvent(.navigationReset)
+            navigation.selectedTask = nil
+            navigation.selectedDay = nil
+            switch NotificationRoute(request.destination) {
+            case .tasks:
+                navigation.section = .tasks
+            case .unseenPeople:
+                navigation.section = .people
+                navigation.selectedEntityKind = "person"
+                navigation.entitySearch = ""
+                navigation.selectedEntity = nil
+                navigation.selectedSummary = nil
+                navigation.unseenReveal = request.id
+            case .today:
+                navigation.section = .today
+            }
+        }
+        .onChange(of: store.vaultURL) { _, _ in
+            navigation.selectedTask = nil
+            tasksEvent(.vaultChanged)
+            kanbanTasks.clearFilters()
+            navigation.selectedGoal = nil
+        }
+        .onChange(of: navigation.section) { _, value in
+            if value == .people || value == .places {
+                navigation.selectedEntityKind = value == .places ? "place" : "person"
+            }
+            if value != .tasks { tasksEvent(.sectionLeft) }
+        }
+        .task(id: store.lastUpdated) {
+            if let projects = try? await store.computeProjects() { sidebarProjects = projects }
+        }
+        .onChange(of: sidebarProjects) { _, projects in
+            var selection = shellSelection
+            selection.projectsChanged(projects)
+            apply(selection)
+        }
+        .onChange(of: navigation.selectedDay) { _, value in
+            if value != nil { navigation.section = .days }
+        }
+        .task(id: TaskSelectionRequest(id: navigation.selectedTask, updated: store.lastUpdated)) {
+            let request = TaskSelectionRequest(id: navigation.selectedTask, updated: store.lastUpdated)
+            if let answer = await TaskSelectionAnswer.load(request, store: store) { taskSelection = answer }
+        }
+        #if os(macOS)
+            // Searchable stays on the sidebar child (below), not here: applying it on the shell
+            // root republished menu-bar focused values on every rebuild.
+            .focusedSceneValue(\.goToToday, goToToday)
+            .focusedSceneValue(\.focusSidebarSearch, sidebarSearch.focus)
+        #endif
+    }
 
-        private var standardLayout: some View {
-            NavigationSplitView {
+    /// The split view of the current layout: each layout is a split view of its own.
+    @ViewBuilder private var layouts: some View {
+        switch shellLayout {
+        case .page:
+            splitView {
                 sidebar
-            } content: {
-                Group {
-                    switch section ?? .today {
-                    case .today, .days:
-                        VStack(spacing: 0) {
-                            Button("Özetler", systemImage: "chart.bar") { section = .summaries }.padding()
-                            DaysCalendarView(store: store) { selectedDay = "journal/\($0).md" }
-                            List(store.content.days, selection: $selectedDay) { day in
-                                DayRow(day: day).tag(day.id)
-                            }
-                        }.navigationTitle("Günlük")
-                    case .tasks:
-                        if let project = selectedProject {
-                            NavigationStack { ProjectView(store: store, name: project).id(project) }
-                        } else {
-                            TasksView(
-                                store: store, selection: $selectedTask,
-                                notificationRequest: notifications.navigationRequest?.destination == .tasks
-                                    ? notifications.navigationRequest?.id : nil,
-                                tasks: kanbanTasks)
-                        }
-                    case .summaries, .graph, .map: EmptyView()
-                    case .goals:
-                        GoalsView(store: store, selection: $selectedGoal)
-                    case .people, .places:
-                        VStack(spacing: 0) {
-                            if store.entityTypes.issue != nil {
-                                Text(
-                                    "Varlık tipleri okunamıyor. Yalnız yerleşik tipler kullanılıyor. Kasadaki .app/types.json dosyasını kontrol et."
-                                )
-                                .font(.ink.meta)
-                                .foregroundStyle(Color.ink.warning)
-                                .padding()
-                            }
-                            EntityTypePicker(store: store, selection: $selectedEntityKind).padding()
-                            EntityListControls(order: $entityOrder, search: $entitySearch)
-                            let entities = EntityListQuery.entities(
-                                in: store.content, usage: store.entityUsage, kind: entityKind,
-                                search: entitySearch, order: entityOrder)
-                            List(selection: entitySelection) {
-                                if entityKind == "person" {
-                                    UnseenPeopleSection(store: store, people: entities) { entity in
-                                        entitySelection.wrappedValue = entity.id
-                                    }
-                                }
-                                ForEach(entities) { entity in EntityRow(entity: entity).tag(entity.id) }
-                            }
-                        }
-                        .navigationTitle((section ?? .people).title)
-                    case .notes:
-                        List { EmptyView() }
-                            .overlay {
-                                Text("Notlar sonraki sürümde")
-                                    .font(.ink.meta)
-                                    .foregroundStyle(Color.ink.secondaryText)
-                            }
-                            .navigationTitle("Notlar")
-                    }
-                }
-                .inkPage()
             } detail: {
-                NavigationStack(path: $detailPath) {
-                    switch section ?? .today {
-                    case .today:
-                        TodayView(store: store)
-                    case .days:
-                        if let path = selectedDay,
-                            let day = CalendarDate(String(path.dropFirst("journal/".count).dropLast(3)))
-                        {
-                            DayView(store: store, date: day).id(day)
-                        } else {
-                            ContentUnavailableView("Bir gün seç", systemImage: "book.closed")
-                                .toolbar { SearchButton() }
-                        }
-                    case .tasks:
-                        if let row = store.content.tasks.first(where: { $0.id == selectedTask }) {
-                            TaskDetailView(store: store, row: row) { path in
-                                selectedDay = path
-                                section = .days
-                            }
-                        } else {
-                            ContentUnavailableView("Bir görev seç", systemImage: "checklist")
-                                .toolbar { SearchButton() }
-                        }
-                    case .summaries, .graph, .map: EmptyView()
-                    case .goals:
-                        if let goal = store.content.goals.first(where: { $0.id == selectedGoal }) {
-                            GoalDetailView(store: store, goal: goal).id(goal.id + (store.vaultURL?.path ?? ""))
-                        } else {
-                            ContentUnavailableView("Bir hedef seç", systemImage: "target").toolbar { SearchButton() }
-                        }
-                    case .people, .places:
-                        if let entity = selectedSummary, entity.kind == entityKind {
-                            EntityView(store: store, entity: entity) { path in
-                                selectedEntity = path
-                                selectedSummary = store.content.entities.first { $0.id == path } ?? selectedSummary
-                            }.id(entityRouteID)
-                        } else {
-                            ContentUnavailableView("Bir varlık seç", systemImage: "person.2")
-                                .toolbar { SearchButton() }
-                        }
-                    case .notes:
-                        ContentUnavailableView("Notlar sonraki sürümde", systemImage: "note.text")
-                            .toolbar { SearchButton() }
+                NavigationStack {
+                    if navigation.section == .graph {
+                        GraphView(store: store)
+                    } else if navigation.section == .map {
+                        PlacesMapView(store: store)
+                    } else {
+                        SummariesView(store: store)
                     }
                 }
-                .id(section)
-                // Shell paints paper full-width; each page view applies `.inkPageColumn()` itself.
+                // Full-width paper; graph / map / summaries are not reading columns.
                 .inkPage()
             }
+        case .board:
+            splitView {
+                sidebar
+            } detail: {
+                Group {
+                    if tasksShell.layout == .timeline {
+                        TaskTimelineView(tasks: kanbanTasks, showsFilters: true, openDay: openTaskDay)
+                    } else {
+                        KanbanView(tasks: kanbanTasks, showsFilters: true, openDay: openTaskDay)
+                    }
+                }
+                .inkPage()
+            }
+        case .columns:
+            standardLayout
+        }
+    }
+
+    private var sidebar: some View {
+        MacSidebarList(
+            entries: MacSidebar.entries(projects: sidebarProjects),
+            selection: Binding(
+                get: { shellSelection.sidebarEntry },
+                set: { entry in if let entry { selectSidebarEntry(entry) } }),
+            // A click on the selected "Görevler" row still returns the list to its first section.
+            onClick: { entry in if entry == .section(.tasks) { tasksEvent(.sidebarTasks) } },
+            restoresFocus: $sidebarRestoresFocus
+        )
+        #if os(macOS)
+            .searchable(
+                text: Bindable(sidebarSearch).query,
+                isPresented: Bindable(sidebarSearch).isFocused,
+                placement: .sidebar, prompt: "Ara"
+            )
+            .onSubmit(of: .search) { sidebarSearch.submit(openSearchQuery) }
+            .accessibilityIdentifier("sidebar.search")
+            // Re-apply after searchable so the split view still sees the column width range.
+            .macSidebarColumn()
+        #endif
+    }
+
+    /// Sidebar and one full-width detail (board, page). iOS hands the column visibility to the
+    /// shell; the Mac window keeps the system's own, as each layout always had.
+    private func splitView<Sidebar: View, Detail: View>(
+        @ViewBuilder sidebar: () -> Sidebar, @ViewBuilder detail: () -> Detail
+    ) -> some View {
+        #if os(macOS)
+            NavigationSplitView(sidebar: sidebar, detail: detail)
+        #else
+            NavigationSplitView(columnVisibility: $columnVisibility, sidebar: sidebar, detail: detail)
+        #endif
+    }
+
+    /// Sidebar, list column and detail.
+    private func splitView<Sidebar: View, Content: View, Detail: View>(
+        @ViewBuilder sidebar: () -> Sidebar, @ViewBuilder content: () -> Content,
+        @ViewBuilder detail: () -> Detail
+    ) -> some View {
+        #if os(macOS)
+            NavigationSplitView(sidebar: sidebar, content: content, detail: detail)
+        #else
+            NavigationSplitView(
+                columnVisibility: $columnVisibility, sidebar: sidebar, content: content, detail: detail)
+        #endif
+    }
+
+    private var standardLayout: some View {
+        splitView {
+            sidebar
+        } content: {
+            Group {
+                switch navigation.section ?? .today {
+                case .today, .days:
+                    MacDaysColumn(store: store, selection: $navigation.selectedDay) {
+                        navigation.section = .summaries
+                    }
+                case .tasks:
+                    if let project = navigation.selectedProject {
+                        NavigationStack { ProjectView(store: store, name: project).id(project) }
+                    } else {
+                        TasksView(
+                            store: store, selection: $navigation.selectedTask,
+                            notificationRequest: notifications.navigationRequest?.destination == .tasks
+                                ? notifications.navigationRequest?.id : nil,
+                            tasks: kanbanTasks)
+                    }
+                case .summaries, .graph, .map: EmptyView()
+                case .goals:
+                    GoalsView(store: store, selection: $navigation.selectedGoal)
+                case .people, .places:
+                    MacEntitiesColumn(
+                        store: store, sectionTitle: (navigation.section ?? .people).title,
+                        kind: $navigation.selectedEntityKind, order: $navigation.entityOrder,
+                        search: $navigation.entitySearch, selection: entitySelection,
+                        unseenReveal: navigation.unseenReveal)
+                }
+            }
+            .inkPage()
+            .macListColumn()
+        } detail: {
+            NavigationStack(path: $navigation.detailPath) {
+                switch navigation.section ?? .today {
+                case .today:
+                    #if os(macOS)
+                        TodayDeskView(store: store)
+                    #else
+                        TodayView(store: store)
+                    #endif
+                case .days:
+                    if let path = navigation.selectedDay,
+                        let day = VaultLayout.day(ofDayPath: path)
+                    {
+                        DayView(
+                            store: store, date: day,
+                            onReplaceDay: { navigation.selectedDay = TodayDayPath.file(for: $0) },
+                            onReturnToToday: { navigation.goToToday(shell: .split) }
+                        ).id(day)
+                    } else {
+                        MacEmptyDetail("Bir gün seç")
+                    }
+                case .tasks:
+                    Group {
+                        if let row = taskSelection.row(
+                            for: navigation.selectedTask, listed: kanbanTasks.listedRow(id: navigation.selectedTask))
+                        {
+                            TaskDetailView(store: store, row: row) { path in
+                                navigation.selectedDay = path
+                                navigation.section = .days
+                            }
+                        } else {
+                            MacEmptyDetail("Bir görev seç")
+                        }
+                    }
+                    // The selected task's row is the index's answer for this publish, not the listed one.
+                    .pageReady(
+                        taskSelection.answers(
+                            TaskSelectionRequest(id: navigation.selectedTask, updated: store.lastUpdated)))
+                case .summaries, .graph, .map: EmptyView()
+                case .goals:
+                    GoalDetailColumn(store: store, goalID: navigation.selectedGoal)
+                case .people, .places:
+                    if let entity = navigation.selectedSummary, entity.kind == entityKind {
+                        EntityView(
+                            store: store, entity: entity,
+                            onRenamed: { path in
+                                navigation.selectedEntity = path
+                                navigation.selectedSummary =
+                                    store.content.entities.first { $0.id == path } ?? navigation.selectedSummary
+                            },
+                            // `dismiss()` does nothing in a split view column; the empty state takes over.
+                            onDeleted: { navigation.entityDeleted(path: $0) }
+                        ).id(navigation.entityRouteID)
+                    } else {
+                        MacEmptyDetail("Bir varlık seç")
+                    }
+                }
+            }
+            .id(navigation.section)
+            // Shell paints paper full-width; each page view applies `.inkPageColumn()` itself.
+            // An empty branch stretches over the column (`MacEmptyDetail`); otherwise this
+            // paper is only as large as the prompt and the stack's system white (dark: gray)
+            // shows around it.
+            .inkPage()
+        }
+    }
+
+    #if os(macOS)
+        private var windowTitle: Text {
+            shellSelection.sidebarEntry?.title ?? Text("Kenet")
+        }
+    #endif
+
+    private var shellLayout: MacShellLayout { shellSelection.layout }
+
+    private var shellSelection: MacShellSelection {
+        MacShellSelection(section: navigation.section, tasks: tasksShell)
+    }
+
+    private func apply(_ selection: MacShellSelection) {
+        if kanbanTasks.viewState != selection.tasks.view { kanbanTasks.viewState = selection.tasks.view }
+        if navigation.selectedProject != selection.tasks.project {
+            navigation.selectedProject = selection.tasks.project
+        }
+        if navigation.section != selection.section { navigation.section = selection.section }
+    }
+
+    /// Called for a choice made in the sidebar (click, arrow key, touch or VoiceOver).
+    private func selectSidebarEntry(_ entry: MacSidebarEntry) {
+        var selection = shellSelection
+        let restoresFocus = selection.select(entry)
+        if entry.isNested { navigation.selectedTask = nil }
+        apply(selection)
+        if restoresFocus { sidebarRestoresFocus = true }
+        #if os(iOS)
+            // Two columns at a time: the choice puts the sidebar away again.
+            resetColumns(from: shellWidth)
+        #endif
+    }
+
+    #if os(iOS)
+        /// `previousWidth`: the width before this change (the same width for a layout switch or a
+        /// sidebar choice), so three columns come back only when the tier is entered;
+        /// `previousLayout`: the layout before a layout switch, whose visibility is translated.
+        private func resetColumns(from previousWidth: CGFloat, layout previousLayout: MacShellLayout? = nil) {
+            guard
+                let visibility = ShellStyle.columnVisibility(
+                    layout: shellLayout, width: shellWidth, previousWidth: previousWidth,
+                    previousLayout: previousLayout, current: columnVisibility)
+            else { return }
+            if columnVisibility != visibility { columnVisibility = visibility }
+        }
+    #endif
+
+    /// Tasks layout (list column, full-width board, project) comes from the shared view
+    /// state alone; the sidebar and the tabs in the content area write the same value.
+    private var tasksShell: TasksShellState {
+        TasksShellState(view: kanbanTasks.viewState, project: navigation.selectedProject)
+    }
+
+    private func tasksEvent(_ event: TasksShellState.Event) {
+        var shell = tasksShell
+        shell.handle(event)
+        if kanbanTasks.viewState != shell.view { kanbanTasks.viewState = shell.view }
+        if navigation.selectedProject != shell.project { navigation.selectedProject = shell.project }
+    }
+
+    private func openTaskDay(_ path: String) {
+        navigation.selectedDay = path
+        navigation.section = .days
+    }
+
+    private var entitySelection: Binding<String?> {
+        Binding(
+            get: { navigation.selectedEntity },
+            set: { path in
+                navigation.selectedEntity = path
+                navigation.selectedSummary = store.content.entities.first { $0.id == path }
+                navigation.entityRouteID = UUID()
+            })
+    }
+
+    private var entityKind: String { navigation.selectedEntityKind }
+}
+
+#if os(macOS)
+    /// Sidebar searchable state: query text, focus flag, and a once-made ⌘F ``ShellAction``.
+    @MainActor @Observable
+    final class SidebarSearchState {
+        var query = ""
+        var isFocused = false
+        @ObservationIgnored private(set) var focus = ShellAction.nothing
+
+        init() {
+            focus = ShellAction { [weak self] in self?.isFocused = true }
         }
 
-        /// Tasks layout (list column, full-width board, project) comes from the shared view
-        /// state alone; the sidebar and the tabs in the content area write the same value.
-        private var tasksShell: TasksShellState {
-            TasksShellState(view: kanbanTasks.viewState, project: selectedProject)
+        /// Return in the field: a non-empty query opens the search sheet, then the field clears
+        /// and gives up focus.
+        func submit(_ openQuery: (String) -> Void) {
+            let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { return }
+            openQuery(trimmed)
+            query = ""
+            isFocused = false
         }
-
-        private func tasksEvent(_ event: TasksShellState.Event) {
-            var shell = tasksShell
-            shell.handle(event)
-            if kanbanTasks.viewState != shell.view { kanbanTasks.viewState = shell.view }
-            if selectedProject != shell.project { selectedProject = shell.project }
-        }
-
-        private func openTaskDay(_ path: String) {
-            selectedDay = path
-            section = .days
-        }
-
-        private var entitySelection: Binding<String?> {
-            Binding(
-                get: { selectedEntity },
-                set: { path in
-                    selectedEntity = path
-                    selectedSummary = store.content.entities.first { $0.id == path }
-                    entityRouteID = UUID()
-                })
-        }
-
-        private var entityKind: String { selectedEntityKind }
     }
 
     struct TodayNavigationKey: FocusedValueKey {
-        typealias Value = () -> Void
+        typealias Value = ShellAction
+    }
+
+    struct SidebarSearchFocusKey: FocusedValueKey {
+        typealias Value = ShellAction
     }
 
     extension FocusedValues {
-        var goToToday: (() -> Void)? {
+        /// The menu bar's "Bugüne git"; made once by the shell (``ShellAction``).
+        var goToToday: ShellAction? {
             get { self[TodayNavigationKey.self] }
             set { self[TodayNavigationKey.self] = newValue }
         }
-    }
 
-    private enum DesktopSection: String, CaseIterable, Identifiable {
-        case today, days, tasks, people, places, goals, summaries, graph, map, notes
-        var id: Self { self }
-
-        var title: LocalizedStringKey {
-            switch self {
-            case .today: "Bugün"
-            case .days: "Günlük"
-            case .tasks: "Görevler"
-            case .people: "Kişiler"
-            case .places: "Konumlar"
-            case .goals: "Hedefler"
-            case .summaries: "Özetler"
-            case .graph: "Graph"
-            case .map: "Harita"
-            case .notes: "Notlar"
-            }
-        }
-
-        var symbol: String {
-            switch self {
-            case .today: "sun.max"
-            case .days: "book.closed"
-            case .tasks: "checklist"
-            case .people: "person.2"
-            case .places: "mappin.and.ellipse"
-            case .goals: "target"
-            case .summaries: "chart.bar"
-            case .graph: "point.3.connected.trianglepath.dotted"
-            case .map: "map"
-            case .notes: "note.text"
-            }
+        /// Menu bar "Ara" / ⌘F: focuses the sidebar searchable field.
+        var focusSidebarSearch: ShellAction? {
+            get { self[SidebarSearchFocusKey.self] }
+            set { self[SidebarSearchFocusKey.self] = newValue }
         }
     }
 #endif

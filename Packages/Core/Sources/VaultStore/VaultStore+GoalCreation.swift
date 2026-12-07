@@ -17,19 +17,16 @@ extension VaultStore {
             guard try !self.filenameIsTaken(stem), try self.index.entities(named: name).isEmpty else {
                 throw VaultStoreError.nameTaken
             }
-            var keys = Set(try self.index.snapshot().entities.compactMap(\.goalKey))
-            keys.formUnion(try self.index.goalLogs().map(\.key))
+            var keys = try self.index.reservedGoalKeys()
             // External edits can precede the watcher. Reserve current disk keys and display names too.
+            let collision = NameCollision(name)
             for path in try self.markdownPaths() {
                 let document = RawDocument(bytes: try self.readFile(self.checkedURL(path)))
                 guard case .parsed(let fields) = document.frontmatter else { continue }
-                if case .mapping(let entries) = fields.field(named: "goals")?.value {
-                    keys.formUnion(entries.map(\.key))
-                }
                 guard case .scalar(let type) = fields.field(named: "type")?.value, type.text == "goal" else { continue }
                 if case .scalar(let key) = fields.field(named: "key")?.value { keys.insert(key.text) }
                 if case .scalar(let other) = fields.field(named: "name")?.value,
-                    storeComparisonKey(other.text) == storeComparisonKey(name)
+                    collision.matches(other.text)
                 {
                     throw VaultStoreError.nameTaken
                 }
@@ -46,7 +43,11 @@ extension VaultStore {
                 document = try document.settingFrontmatterValue(.text(self.displayName(unit)), forKey: "unit")
             }
             let path = "goals/" + stem + ".md"
-            try self.persist(document, path: path, exclusive: true)
+            let url = try self.checkedURL(path, writing: true)
+            try self.fileCoordination.coordinate(.modify(url)) { _ in
+                try self.rejectPendingDownload(at: url, path: path)
+                try self.persist(document, path: path, exclusive: true)
+            }
             return path
         }
     }
@@ -59,10 +60,10 @@ extension VaultStore {
             separatedBy: CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyz0123456789").inverted)
         let slug = pieces.filter { !$0.isEmpty }.joined(separator: "-")
         let base = slug.isEmpty ? "goal" : slug
-        let taken = Set(keys.map(storeComparisonKey))
+        let taken = keys.map(NameCollision.init)
         var candidate = base
         var suffix = 2
-        while taken.contains(candidate) {
+        while taken.contains(where: { $0.matches(candidate) }) {
             candidate = base + "-" + String(suffix)
             suffix += 1
         }

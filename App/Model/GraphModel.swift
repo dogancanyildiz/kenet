@@ -1,5 +1,6 @@
 import Foundation
 import VaultFormat
+import VaultIndex
 
 enum GraphPeriod: Int, CaseIterable, Sendable {
     case month = 30
@@ -7,26 +8,57 @@ enum GraphPeriod: Int, CaseIterable, Sendable {
     case year = 365
     case all = 0
 }
+/// What the graph shows: the whole vault, or one day's own graph (the day page's Graph icon).
+enum GraphScope: Hashable, Sendable {
+    case all
+    case day(CalendarDate)
+}
+/// Days are always drawn and are the graph's hubs; the whole graph opens on the current month.
 struct GraphFilter: Equatable, Sendable {
     var people = true
     var places = true
-    var days = false
-    var period = GraphPeriod.all
-    var minimumWeight = 1
+    var period = GraphPeriod.month
+    /// Custom entity types drawn as nodes, by type ID; none by default.
+    var customTypes: Set<String> = []
+    var scope = GraphScope.all
+
+    func showsCustomType(_ id: String) -> Bool { customTypes.contains(id) }
+
+    /// Whether the custom type is drawn; switching it never touches the other kinds.
+    mutating func setCustomType(_ id: String, _ isOn: Bool) {
+        if isOn { customTypes.insert(id) } else { customTypes.remove(id) }
+    }
 }
 struct GraphNode: Identifiable, Sendable {
-    enum Kind: Sendable { case person, place, day }
+    enum Kind: Hashable, Sendable {
+        case person, place, day
+        /// A custom entity type, by type ID.
+        case custom(String)
+
+        init(entityKind: String) {
+            switch entityKind {
+            case "person": self = .person
+            case "place": self = .place
+            default: self = .custom(entityKind)
+            }
+        }
+    }
     let id: String
     let name: String
     let kind: Kind
     let count: Int
     var date: CalendarDate? = nil
+    /// The singular name of a custom type node's type.
+    var typeName: String? = nil
     var radius: Double { 10 + min(14, sqrt(Double(max(0, count))) * 2) }
 }
 struct GraphEdge: Sendable, Equatable {
     let first: String
     let second: String
     let weight: Int
+    /// A day tied to an entity it mentions, or a relation written in an entity's page.
+    enum Kind: Sendable, Equatable { case day, relation }
+    var kind: Kind = .day
 }
 struct GraphModel: Sendable {
     let nodes: [GraphNode]
@@ -34,7 +66,18 @@ struct GraphModel: Sendable {
     func neighbors(of id: String) -> Set<String> {
         Set(edges.compactMap { $0.first == id ? $0.second : $0.second == id ? $0.first : nil })
     }
+    /// Same nodes (and sizes) and same links: the layout does not need to change.
+    func hasSameShape(as other: Self) -> Bool {
+        edges == other.edges && nodes.count == other.nodes.count
+            && zip(nodes, other.nodes).allSatisfy { $0.id == $1.id && $0.radius == $1.radius }
+    }
+    static func dayNodeID(_ date: CalendarDate) -> String { "day:" + date.description }
+
+    /// Days are the hubs: each day of the period is tied to every drawn entity it mentions.
+    /// Entities are tied to each other only by an explicit relation, whatever the period; sharing
+    /// a day or a block ties nothing. A day mentioning no drawn entity has no node.
     static func compute(input: GraphInput, filter: GraphFilter, today: CalendarDate) -> Self {
+        if case .day(let date) = filter.scope { return computeDay(date, input: input, today: today) }
         let days = input.days.filter {
             filter.period == .all || ($0.date <= today && today.ordinal - $0.date.ordinal < filter.period.rawValue)
         }
@@ -42,36 +85,79 @@ struct GraphModel: Sendable {
         if filter.period != .all {
             for day in days { for (id, count) in day.mentions { totals[id, default: 0] += count } }
         }
-        var nodes = input.entities.filter { $0.kind == "person" ? filter.people : filter.places }.map {
-            GraphNode(
-                id: $0.id, name: $0.name + ($0.qualifier.map { " (" + $0 + ")" } ?? ""),
-                kind: $0.kind == "person" ? .person : .place, count: totals[$0.id] ?? 0)
-        }
+        var nodes = input.entities.filter {
+            switch GraphNode.Kind(entityKind: $0.kind) {
+            case .person: filter.people
+            case .place: filter.places
+            case .day: false
+            case .custom(let type): filter.showsCustomType(type)
+            }
+        }.map { node(for: $0, count: totals[$0.id] ?? 0, typeNames: input.typeNames) }
         let ids = Set(nodes.map(\.id))
-        struct Pair: Hashable {
-            let first: String
-            let second: String
-        }
-        var weights: [Pair: Int] = [:]
+        let title = TodayPresentation.dayTitles(today: today)
+        var edges: [GraphEdge] = []
         for day in days {
-            let members = day.mentions.keys.filter { ids.contains($0) }.sorted()
-            for (index, first) in members.enumerated() {
-                for second in members.dropFirst(index + 1) {
-                    weights[Pair(first: first, second: second), default: 0] += 1
-                }
-            }
-            if filter.days {
-                let id = "day:" + day.date.description
-                nodes.append(
-                    GraphNode(
-                        id: id, name: day.date.description, kind: .day,
-                        count: day.mentions.values.reduce(0, +), date: day.date))
-                for member in members { weights[Pair(first: id, second: member)] = 1 }
-            }
+            let members = day.mentions.keys.filter { ids.contains($0) }
+            guard !members.isEmpty else { continue }
+            let id = dayNodeID(day.date)
+            nodes.append(
+                GraphNode(
+                    id: id, name: title(day.date), kind: .day,
+                    count: day.mentions.values.reduce(0, +), date: day.date))
+            edges += members.map { dayEdge(id, $0) }
         }
-        let edges = weights.filter { $0.value >= max(1, filter.minimumWeight) }.map {
-            GraphEdge(first: $0.key.first, second: $0.key.second, weight: $0.value)
-        }.sorted { ($0.first, $0.second) < ($1.first, $1.second) }
-        return Self(nodes: nodes.sorted { $0.id < $1.id }, edges: edges)
+        return Self(
+            nodes: nodes.sorted { $0.id < $1.id }, edges: addingRelations(input.relations, to: edges, including: ids))
+    }
+
+    /// One day's graph: the day node and every entity the day mentions, whatever its kind, each
+    /// tied to the day; the day's entities are tied to each other only by an explicit relation.
+    /// Period and kind switches do not apply. A day without a mention has no graph.
+    private static func computeDay(_ date: CalendarDate, input: GraphInput, today: CalendarDate) -> Self {
+        guard let day = input.days.first(where: { $0.date == date }) else { return Self(nodes: [], edges: []) }
+        var nodes = input.entities.compactMap { entity in
+            day.mentions[entity.id].map { node(for: entity, count: $0, typeNames: input.typeNames) }
+        }
+        guard !nodes.isEmpty else { return Self(nodes: [], edges: []) }
+        let ids = Set(nodes.map(\.id))
+        let id = dayNodeID(date)
+        nodes.append(
+            GraphNode(
+                id: id, name: TodayPresentation.dayTitles(today: today)(date), kind: .day,
+                count: ids.reduce(0) { $0 + (day.mentions[$1] ?? 0) }, date: date))
+        let edges = ids.map { dayEdge(id, $0) }
+        return Self(
+            nodes: nodes.sorted { $0.id < $1.id }, edges: addingRelations(input.relations, to: edges, including: ids))
+    }
+
+    /// The pair in lexical order, like every edge, so the edge list is the same however it was built.
+    private static func dayEdge(_ day: String, _ entity: String) -> GraphEdge {
+        GraphEdge(first: min(day, entity), second: max(day, entity), weight: 1, kind: .day)
+    }
+
+    private static func addingRelations(_ relations: [Relation], to edges: [GraphEdge], including ids: Set<String>)
+        -> [GraphEdge]
+    {
+        var result = edges
+        // A relation written twice (or in both pages) is still one edge; a day edge never joins
+        // two entities, so it never meets one.
+        var pairs = Set<[String]>()
+        for relation in relations where ids.contains(relation.source) && ids.contains(relation.target) {
+            let pair = [relation.source, relation.target].sorted()
+            guard pair[0] != pair[1], pairs.insert(pair).inserted else { continue }
+            result.append(GraphEdge(first: pair[0], second: pair[1], weight: 1, kind: .relation))
+        }
+        return result.sorted {
+            ($0.first, $0.second, $0.kind == .relation ? 1 : 0) < ($1.first, $1.second, $1.kind == .relation ? 1 : 0)
+        }
+    }
+
+    private static func node(for entity: EntitySummary, count: Int, typeNames: [String: String]) -> GraphNode {
+        let kind = GraphNode.Kind(entityKind: entity.kind)
+        var typeName: String?
+        if case .custom(let type) = kind { typeName = typeNames[type] }
+        return GraphNode(
+            id: entity.id, name: entity.name + (entity.qualifier.map { " (" + $0 + ")" } ?? ""),
+            kind: kind, count: count, typeName: typeName)
     }
 }

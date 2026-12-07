@@ -7,6 +7,8 @@ struct EntityTypesSettingsView: View {
     @Environment(\.locale) private var locale
     @State private var deleting: EntityTypeDefinition?
     @State private var editing: EditorTarget?
+    /// "Yeni varlık tipi" opens the gallery of ready-made types; editing opens the editor directly.
+    @State private var showsGallery = false
     @State private var errorText: String?
 
     var body: some View {
@@ -17,43 +19,70 @@ struct EntityTypesSettingsView: View {
             Section {
                 SectionHeader("Yerleşik tipler")
                     .inkListRow()
-                ForEach(EntityTypeChoices.choices(store.entityTypes).filter { $0.id == "person" || $0.id == "place" }) {
-                    type in
-                    Label(type.plural, systemImage: type.definition.icon)
-                        .inkListRow()
+                let builtIn = EntityTypeChoices.choices(store.entityTypes).filter {
+                    $0.id == "person" || $0.id == "place"
                 }
+                InkCard(padded: false) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(Array(builtIn.enumerated()), id: \.element.id) { index, type in
+                            if index > 0 { InkCardDivider() }
+                            Label(type.plural, systemImage: type.definition.icon)
+                                .frame(
+                                    maxWidth: .infinity, minHeight: InkButtonChrome.minimumHeight, alignment: .leading
+                                )
+                                .padding(.horizontal, InkSpacing.cardPadding)
+                        }
+                    }
+                }
+                .inkListRow()
             }
             Section {
                 SectionHeader("Özel varlık tipleri")
                     .inkListRow()
-                if store.entityTypes.types.isEmpty {
-                    Text("Henüz özel tip yok.")
-                        .inkListRow()
-                }
-                ForEach(store.entityTypes.types, id: \.id) { type in
-                    HStack {
-                        Button {
-                            editing = EditorTarget(original: type)
-                        } label: {
-                            Label(
-                                type.name.localized(language: locale.language.languageCode?.identifier ?? "en"),
-                                systemImage: type.icon
-                            )
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .tapTarget()
-                            .contentShape(Rectangle())
+                InkCard(padded: false) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if store.entityTypes.types.isEmpty {
+                            Text("Henüz özel tip yok.")
+                                .font(.ink.meta)
+                                .foregroundStyle(Color.ink.secondaryText)
+                                .frame(
+                                    maxWidth: .infinity, minHeight: InkButtonChrome.minimumHeight, alignment: .leading
+                                )
+                                .padding(.horizontal, InkSpacing.cardPadding)
                         }
-                        .accessibilityHint(Text("Varlık tipini düzenle"))
-                        Button("Tipi sil", role: .destructive) { deleting = type }
-                            .buttonStyle(InkDestructiveButtonStyle())
+                        ForEach(Array(store.entityTypes.types.enumerated()), id: \.element.id) {
+                            index, type in
+                            if index > 0 { InkCardDivider() }
+                            HStack {
+                                Button {
+                                    editing = EditorTarget(original: type)
+                                } label: {
+                                    Label(
+                                        type.name.localized(
+                                            language: locale.language.languageCode?.identifier ?? "en"),
+                                        systemImage: type.icon
+                                    )
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .tapTarget()
+                                    .contentShape(Rectangle())
+                                }
+                                .accessibilityHint(Text("Varlık tipini düzenle"))
+                                Button("Tipi sil", role: .destructive) { deleting = type }
+                                    .buttonStyle(InkDestructiveButtonStyle())
+                            }
+                            .buttonStyle(.borderless)
+                            .frame(minHeight: InkButtonChrome.minimumHeight)
+                            .padding(.horizontal, InkSpacing.cardPadding)
+                        }
+                        InkCardDivider()
+                        Button("Yeni varlık tipi") { showsGallery = true }
+                            .buttonStyle(.borderless)
+                            .disabled(!store.canAddEvent || store.entityTypes.issue != nil)
+                            .frame(maxWidth: .infinity, minHeight: InkButtonChrome.minimumHeight, alignment: .leading)
+                            .padding(.horizontal, InkSpacing.cardPadding)
                     }
-                    .buttonStyle(.borderless)
-                    .inkListRow()
                 }
-                Button("Yeni varlık tipi") { editing = EditorTarget(original: nil) }
-                    .buttonStyle(.borderless)
-                    .disabled(!store.canAddEvent || store.entityTypes.issue != nil)
-                    .inkListRow()
+                .inkListRow()
             }
             if store.entityTypes.issue != nil {
                 Text(
@@ -77,8 +106,10 @@ struct EntityTypesSettingsView: View {
         .onChange(of: store.vaultURL) { _, _ in
             deleting = nil
             editing = nil
+            showsGallery = false
             errorText = nil
         }
+        .entityTypeGallerySheet(isPresented: $showsGallery, store: store) { _ in }
         .sheet(item: $editing) { target in
             NavigationStack {
                 EntityTypeEditorView(model: EntityTypeEditorModel(store: store, original: target.original))
@@ -89,7 +120,7 @@ struct EntityTypesSettingsView: View {
         }
         .listStyle(.plain)
         .inkPageNavigationTitle("Varlık tipleri")
-        .inkPageColumn()
+        .inkPageScrollColumn()
         .inkPage()
         .confirmationDialog(
             "Tip tanımını sil?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })

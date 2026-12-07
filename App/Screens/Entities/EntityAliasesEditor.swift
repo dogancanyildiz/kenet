@@ -27,7 +27,7 @@ struct EntityAliasesEditor: View {
         VStack(alignment: .leading, spacing: InkSpacing.section) {
             ForEach($values) { $alias in
                 HStack(spacing: InkSpacing.section) {
-                    InkFilterField("Takma ad", text: $alias.text)
+                    InkFilterField("Takma ad", text: $alias.text, showsClearButton: false)
                     Button {
                         values.removeAll { $0.id == alias.id }
                     } label: {
@@ -40,7 +40,7 @@ struct EntityAliasesEditor: View {
             }
             HStack(spacing: InkSpacing.margin) {
                 Button("Takma ad ekle") { values.append(Alias(text: "")) }
-                    .buttonStyle(InkTextButtonStyle())
+                    .buttonStyle(EntityEditorLinkStyle())
                 Button("Kaydet") {
                     let aliases = values.map(\.text)
                     Task {
@@ -52,7 +52,7 @@ struct EntityAliasesEditor: View {
                         draft?.report(id: draftID, dirty: isDirty)
                     }
                 }
-                .buttonStyle(InkTextButtonStyle())
+                .buttonStyle(EntityEditorLinkStyle())
             }
             if saveFailed {
                 Text(

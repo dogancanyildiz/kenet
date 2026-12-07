@@ -24,7 +24,7 @@ enum IntentActionError: LocalizedError {
     case vaultUnavailable, emptyText, writeFailed, goalMissing, invalidAmount, appLocked
     var errorDescription: String? {
         switch self {
-        case .vaultUnavailable: String(localized: "Kasaya erişilemiyor. Journal'da kasanı açıp yeniden dene.")
+        case .vaultUnavailable: String(localized: "Kasaya erişilemiyor. Kenet'te kasanı açıp yeniden dene.")
         case .emptyText: String(localized: "Eklenecek metin boş olamaz.")
         case .writeFailed: String(localized: "Kayıt yazılamadı. Kasa erişimini ve metni kontrol et.")
         case .goalMissing: String(localized: "Hedef bulunamadı. Kısayolda hedefi yeniden seç.")
@@ -46,20 +46,23 @@ final class IntentActions {
     /// Locked means app lock is enabled and not yet authenticated (`isEnabled && isLocked`).
     var isLocked: () -> Bool
     private var isPerforming = false
-    var languages: [DateParsing.Language] = [.turkish, .english]
+    var languages: [DateParsing.Language]
+    var calendar = Calendar.autoupdatingCurrent
 
     init(
         store: IndexStore = IndexStore(), now: @escaping () -> Date = { Date() },
         permitsStart: @escaping () -> Bool = { AppLaunchPolicy.allowsAutomaticStart() },
-        isLocked: @escaping () -> Bool = { false }
+        isLocked: @escaping () -> Bool = { false },
+        locale: Locale = DateParsingLanguages.appLocale
     ) {
         self.store = store
         self.now = now
         self.permitsStart = permitsStart
         self.isLocked = isLocked
+        languages = DateParsingLanguages.preferred(for: locale)
     }
 
-    /// Cold intent launch before JournalApp attaches the live service: enabled ⇒ unauthenticated.
+    /// Cold intent launch before KenetApp attaches the live service: enabled ⇒ unauthenticated.
     static func coldStartIsLocked(defaults: UserDefaults = .standard) -> Bool {
         defaults.bool(forKey: AppLockService.enabledKey)
     }
@@ -81,7 +84,17 @@ final class IntentActions {
 
     private func prepare() async throws {
         guard permitsStart() else { throw IntentActionError.vaultUnavailable }
-        do { try await store.prepareForIntent() } catch { throw IntentActionError.vaultUnavailable }
+        try await reading { try await store.prepareForIntent() }
+    }
+
+    /// A cancelled intent ends as cancelled; any other failure to open or read the vault is
+    /// `vaultUnavailable`.
+    private func reading<Value>(_ read: () async throws -> Value) async throws -> Value {
+        switch await QueryOutcome.of(read) {
+        case .answer(let value): return value
+        case .cancelled: throw CancellationError()
+        case .stale, .failed: throw IntentActionError.vaultUnavailable
+        }
     }
     private func begin() async throws {
         for _ in 0..<400 {
@@ -100,7 +113,12 @@ final class IntentActions {
         try await begin()
         defer { isPerforming = false }
         guard let root = store.vaultURL else { throw IntentActionError.vaultUnavailable }
-        return store.content.goals.map { IntentGoal(definition: $0, root: root) }
+        return try await definitions().map { IntentGoal(definition: $0, root: root) }
+    }
+
+    /// Valid goal definitions in the goal list's order, read from the index.
+    private func definitions() async throws -> [GoalDefinition] {
+        try await reading { try await store.computeGoalDefinitions() }.map(\.definition)
     }
     func addEvent(text: String, time: LineClock? = nil) async throws -> IntentActionResult {
         guard !text.allSatisfy(\.isWhitespace) else { throw IntentActionError.emptyText }
@@ -129,7 +147,7 @@ final class IntentActions {
         let priority = PriorityExpressionParser.parse(recurrence?.remainder ?? text)
         let input = priority?.remainder ?? recurrence?.remainder ?? text
         let explicit = RawDocument(bytes: ("- [ ] " + text).utf8).bodyLines.tasks.first?.priority
-        let expression = DateExpressionParser.parse(input, today: day, language: languages)
+        let expression = WeekStart.date(input, today: day, language: languages, calendar: calendar)
         let resolved = await Self.resolveTaskDate(
             due: due, expression: expression, input: input, confirmAssumedDate: confirmAssumedDate)
         guard !resolved.text.allSatisfy(\.isWhitespace) else { throw IntentActionError.emptyText }
@@ -171,8 +189,8 @@ final class IntentActions {
         try requireUnlocked()
         try await begin()
         defer { isPerforming = false }
-        guard let root = store.vaultURL,
-            let goal = store.content.goals.first(where: { IntentGoal(definition: $0, root: root).id == id })
+        guard let root = store.vaultURL else { throw IntentActionError.goalMissing }
+        guard let goal = try await definitions().first(where: { IntentGoal(definition: $0, root: root).id == id })
         else { throw IntentActionError.goalMissing }
         let value: GoalValue
         if goal.kind != .number {

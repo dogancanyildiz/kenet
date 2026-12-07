@@ -12,15 +12,22 @@ public struct RebuildResult: Sendable, Equatable {
     public let updatedPaths: [String]
     public let deletedPaths: [String]
     public let skippedPaths: [SkippedPath]
+    /// Physical vault-relative original paths awaiting download, in UTF-8 byte order.
+    public let pendingDownloads: [String]
+    /// Physical paths of day copies (`diary/2026-10-02 2.md`), in `DayCopyName.copies` merge order.
+    /// Copies are not indexed: their content belongs to the day and reaches it only by merging.
+    public let dayCopies: [String]
 
     init(
         addedPaths: [String] = [], updatedPaths: [String] = [], deletedPaths: [String] = [],
-        skippedPaths: [SkippedPath]
+        skippedPaths: [SkippedPath], pendingDownloads: [String] = [], dayCopies: [String] = []
     ) {
         self.addedPaths = addedPaths
         self.updatedPaths = updatedPaths
         self.deletedPaths = deletedPaths
         self.skippedPaths = skippedPaths
+        self.pendingDownloads = pendingDownloads
+        self.dayCopies = dayCopies
     }
 }
 
@@ -30,9 +37,16 @@ public struct SkippedPath: Sendable, Equatable {
     public enum Reason: String, Sendable {
         case symbolicLink
         case duplicateNormalizedPath
+        /// Stamp or byte read threw; the file is left out and listed in Diagnostics.
+        case unreadable
     }
     public let path: String
     public let reason: Reason
+
+    public init(path: String, reason: Reason) {
+        self.path = path
+        self.reason = reason
+    }
 }
 
 struct ScannedFile: Sendable {
@@ -66,9 +80,12 @@ enum VaultScanner {
     ) {
         var files: [ScannedFile] = []
         var skipped: [SkippedPath] = []
+        var pending: Set<String> = []
+        var copies: [String] = []
         let resolved = normalizeScopes(scopes)
         if resolved.contains(.full) {
-            try visit(root, prefix: "", recursive: true, files: &files, skipped: &skipped)
+            try visit(
+                root, prefix: "", recursive: true, files: &files, skipped: &skipped, pending: &pending, copies: &copies)
         } else {
             for scope in resolved.sorted(by: scopeOrder) {
                 switch scope {
@@ -78,7 +95,7 @@ enum VaultScanner {
                     let directory = relative.isEmpty ? root : root.appendingPathComponent(relative)
                     try visit(
                         directory, prefix: relative.isEmpty ? "" : relative + "/", recursive: true, files: &files,
-                        skipped: &skipped)
+                        skipped: &skipped, pending: &pending, copies: &copies)
                 case .shallow(let relative):
                     let directory = relative.isEmpty ? root : root.appendingPathComponent(relative)
                     var isDirectory: ObjCBool = false
@@ -87,17 +104,24 @@ enum VaultScanner {
                     else { continue }
                     try visit(
                         directory, prefix: relative.isEmpty ? "" : relative + "/", recursive: false, files: &files,
-                        skipped: &skipped)
+                        skipped: &skipped, pending: &pending, copies: &copies)
                 }
             }
         }
         files = deduplicate(files, skipped: &skipped)
         skipped.sort { $0.path.utf8.lexicographicallyPrecedes($1.path.utf8) }
-        return (files, RebuildResult(addedPaths: files.map(\.path), skippedPaths: skipped))
+        return (
+            files,
+            RebuildResult(
+                addedPaths: files.map(\.path), skippedPaths: skipped,
+                pendingDownloads: pending.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) },
+                dayCopies: DayCopyName.copies(in: copies))
+        )
     }
 
     private static func visit(
-        _ directory: URL, prefix: String, recursive: Bool, files: inout [ScannedFile], skipped: inout [SkippedPath]
+        _ directory: URL, prefix: String, recursive: Bool, files: inout [ScannedFile], skipped: inout [SkippedPath],
+        pending: inout Set<String>, copies: inout [String]
     ) throws {
         visitProbe?.directories += 1
         for url in try FileManager.default.contentsOfDirectory(
@@ -128,8 +152,18 @@ enum VaultScanner {
                     continue
                 }
                 if recursive {
-                    try visit(url, prefix: path + "/", recursive: true, files: &files, skipped: &skipped)
+                    try visit(
+                        url, prefix: path + "/", recursive: true, files: &files, skipped: &skipped, pending: &pending,
+                        copies: &copies)
                 }
+            } else if let original = PlaceholderName.originalName(ofPlaceholder: name), original.hasSuffix(".md") {
+                let originalURL = url.deletingLastPathComponent().appendingPathComponent(original)
+                if !FileManager.default.fileExists(atPath: originalURL.path) { pending.insert(prefix + original) }
+            } else if DayCopyName.isDayCopy(path: path) {
+                copies.append(path)
+            } else if DayCopyName.isLegacyDayCopy(path: path) {
+                // Waits for the vault migration, which moves it to `diary/`; never indexed.
+                continue
             } else if name.hasSuffix(".md") {
                 files.append(
                     ScannedFile(url: url, path: path.precomposedStringWithCanonicalMapping, physicalPath: path))
@@ -152,10 +186,6 @@ enum VaultScanner {
         return files
     }
 
-}
-
-func comparisonKey(_ text: String) -> String {
-    text.precomposedStringWithCanonicalMapping.lowercased().precomposedStringWithCanonicalMapping
 }
 
 func codePointLess(_ lhs: String, _ rhs: String) -> Bool {

@@ -4,7 +4,8 @@ import VaultFormat
 
 enum IndexBuilder {
     static func insert(
-        file: String, data: Data, document: RawDocument, modified: Double, db: Database, owners: inout Set<String>,
+        file: String, data: Data, document: RawDocument, stamp: FileStamp, verified: Double, db: Database,
+        owners: inout Set<String>,
         customKinds: Set<String> = []
     ) throws {
         let frontmatter: Frontmatter?
@@ -15,7 +16,8 @@ enum IndexBuilder {
         }
         let stem = String(file.dropLast(3))
         let basename = (stem as NSString).lastPathComponent
-        let date = file == "journal/" + basename + ".md" ? CalendarDate(basename)?.description : nil
+        // Day identity is the path, under `diary/` or the legacy day folder (`LegacyVaultNames`).
+        let date = VaultLayout.day(ofDayPath: file)?.description
         let type = scalar("type") ?? "note"
         let kind =
             !document.isValidUTF8
@@ -23,8 +25,14 @@ enum IndexBuilder {
             : (date != nil
                 ? "day" : ((["person", "place", "goal"].contains(type) || customKinds.contains(type)) ? type : "note"))
         try db.execute(
-            sql: "INSERT INTO files VALUES (?,?,?,?,?,?,?)",
-            arguments: [file, kind, date, modified, data.count, ByteDigest.hex(data), document.isValidUTF8])
+            sql: """
+                INSERT INTO files (path,kind,date,modified,size,digest,readable,changed,inode,verified)
+                VALUES (?,?,?,?,?,?,?,?,?,?)
+                """,
+            arguments: [
+                file, kind, date, stamp.modified, data.count, ByteDigest.hex(data), document.isValidUTF8,
+                stamp.changed, stamp.inode, verified,
+            ])
         guard document.isValidUTF8 else { return }
         if ["person", "place", "goal"].contains(kind) || customKinds.contains(kind) {
             let sourceName = scalar("name")
@@ -33,16 +41,32 @@ enum IndexBuilder {
             try db.execute(
                 sql: "INSERT INTO entities VALUES (?,?,?,?,?,?,?,?,?,?)",
                 arguments: [
-                    file, kind, name, scalar("qualifier"), comparisonKey(name),
+                    file, kind, name, scalar("qualifier"), nameComparisonKey(name),
                     kind == "goal" ? scalar("key") : nil, kind == "goal" ? scalar("period") : nil,
                     kind == "goal" ? scalar("kind") : nil, kind == "goal" ? scalar("target") : nil,
                     kind == "goal" ? scalar("unit") : nil,
                 ])
+            if kind != "goal", let frontmatter {
+                for field in frontmatter.fields
+                where !["type", "name", "qualifier", "aliases"].contains(field.key) {
+                    guard case .scalar(let scalar) = field.value else { continue }
+                    let fieldKind: String
+                    switch scalar.kind {
+                    case .date: fieldKind = "date"
+                    case .number: fieldKind = "number"
+                    case .boolean: fieldKind = "boolean"
+                    default: continue
+                    }
+                    try db.execute(
+                        sql: "INSERT INTO entity_fields VALUES (?,?,?,?)",
+                        arguments: [file, field.key, fieldKind, scalar.raw])
+                }
+            }
             try search(file: file, block: nil, text: name, db: db)
             for (ordinal, alias) in (frontmatter?.field(named: "aliases")?.value.listItems ?? []).enumerated() {
                 try db.execute(
                     sql: "INSERT INTO aliases VALUES (?,?,?,?)",
-                    arguments: [file, ordinal, alias.text, comparisonKey(alias.text)])
+                    arguments: [file, ordinal, alias.text, nameComparisonKey(alias.text)])
                 try search(file: file, block: nil, text: alias.text, db: db)
             }
         }
@@ -199,7 +223,7 @@ enum IndexBuilder {
                 anchorKind = nil
                 anchor = nil
             }
-            let targetKey = comparisonKey(normalizedLinkTarget(link.target))
+            let targetKey = nameComparisonKey(normalizedLinkTarget(link.target))
             try db.execute(
                 sql: "INSERT INTO links VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 arguments: [

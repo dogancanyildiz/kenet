@@ -19,12 +19,45 @@ public struct GoalStatus: Sendable, Equatable {
     public let longestStreak: Int
     /// The current period has not yet reached its target; the streak starts at the previous period.
     public let isPendingToday: Bool
+    /// Daily goals: success percent of the last 30 elapsed days, 0...100. Nil for other periods and
+    /// when no day is measured yet.
+    public let score: Int?
     public let yearDone: Double
     public let yearProgress: GoalAmount?
-    public var completionDate: CalendarDate? = nil
+    /// Daily goals only. Rewards still available in the current chain, capped at three.
+    public let graceDaysAvailable: Int
+    /// Finalized spending dates across all chains through the measured day, in ascending order.
+    public let graceSpentDays: [CalendarDate]
+    public var completionDate: CalendarDate?
+
+    public init(
+        periodStart: CalendarDate, periodEnd: CalendarDate, progress: GoalAmount,
+        streak: Int, longestStreak: Int, isPendingToday: Bool, score: Int?,
+        yearDone: Double, yearProgress: GoalAmount?, completionDate: CalendarDate? = nil,
+        graceDaysAvailable: Int = 0, graceSpentDays: [CalendarDate] = []
+    ) {
+        self.periodStart = periodStart
+        self.periodEnd = periodEnd
+        self.progress = progress
+        self.streak = streak
+        self.longestStreak = longestStreak
+        self.isPendingToday = isPendingToday
+        self.score = score
+        self.yearDone = yearDone
+        self.yearProgress = yearProgress
+        self.completionDate = completionDate
+        self.graceDaysAvailable = graceDaysAvailable
+        self.graceSpentDays = graceSpentDays
+    }
 }
 
-public enum GoalDayMark: String, Sendable { case none, partial, full }
+/// `forgiven` is a forgiven day with no contribution; `forgivenPartial` one below the target but above zero.
+public enum GoalDayMark: String, Sendable {
+    case none, partial, full, forgiven, forgivenPartial
+
+    /// A forgiven miss of a daily goal, with or without a partial contribution.
+    public var isForgiven: Bool { self == .forgiven || self == .forgivenPartial }
+}
 
 extension GoalPeriod {
     func bounds(on day: CalendarDate) -> (start: CalendarDate, end: CalendarDate) {

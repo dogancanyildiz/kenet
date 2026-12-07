@@ -1,6 +1,7 @@
 [
   {
     "id": "week-14-20",
+    "description": "Pazartesi haftası: 19 olay ve 7 yazılan gün.",
     "vault": "sample",
     "period": "week",
     "containing": "2026-09-20",
@@ -112,6 +113,7 @@
           "streak": 2,
           "change": 150,
           "streakChange": 2,
+          "score": 71,
           "completionDate": null
         },
         {
@@ -122,6 +124,7 @@
           "streak": 1,
           "change": 3,
           "streakChange": 1,
+          "score": null,
           "completionDate": null
         },
         {
@@ -132,6 +135,7 @@
           "streak": 1,
           "change": 54,
           "streakChange": 1,
+          "score": 71,
           "completionDate": null
         }
       ],
@@ -140,6 +144,7 @@
   },
   {
     "id": "monday-21-27",
+    "description": "Pazartesi haftası: 21 olay ve 7 yazılan gün.",
     "vault": "sample",
     "period": "week",
     "containing": "2026-09-21",
@@ -251,6 +256,7 @@
           "streak": 8,
           "change": 20,
           "streakChange": 6,
+          "score": 78,
           "completionDate": null
         },
         {
@@ -261,6 +267,7 @@
           "streak": 2,
           "change": 0,
           "streakChange": 1,
+          "score": null,
           "completionDate": null
         },
         {
@@ -268,9 +275,10 @@
           "done": 50,
           "target": 56,
           "contribution": 50,
-          "streak": 2,
+          "streak": 6,
           "change": -4,
-          "streakChange": 1,
+          "streakChange": 5,
+          "score": 71,
           "completionDate": null
         }
       ],
@@ -279,6 +287,7 @@
   },
   {
     "id": "september",
+    "description": "Eylül: 40 olay ve 14 gün; Spor hedefi 15, çünkü ay 5 pazartesi haftasına değer.",
     "vault": "sample",
     "period": "month",
     "containing": "2026-09-30",
@@ -390,6 +399,7 @@
           "streak": 0,
           "change": 320,
           "streakChange": 0,
+          "score": 64,
           "completionDate": null
         },
         {
@@ -400,6 +410,7 @@
           "streak": 2,
           "change": 6,
           "streakChange": 2,
+          "score": null,
           "completionDate": null
         },
         {
@@ -410,6 +421,7 @@
           "streak": 0,
           "change": 104,
           "streakChange": 0,
+          "score": 58,
           "completionDate": null
         }
       ],
@@ -418,6 +430,7 @@
   },
   {
     "id": "october-transition-empty",
+    "description": "Boş Ekim: 0 olay; dönem sonuna 11 geciken ve 1 tarihsiz açık görev taşınır.",
     "vault": "sample",
     "period": "month",
     "containing": "2026-10-01",
@@ -473,6 +486,7 @@
           "streak": 0,
           "change": -320,
           "streakChange": 0,
+          "score": 0,
           "completionDate": null
         },
         {
@@ -483,6 +497,7 @@
           "streak": 0,
           "change": -6,
           "streakChange": -2,
+          "score": null,
           "completionDate": null
         },
         {
@@ -493,10 +508,61 @@
           "streak": 0,
           "change": -104,
           "streakChange": 0,
+          "score": 0,
           "completionDate": null
         }
       ],
       "isEmpty": true
+    }
+  },
+  {
+    "id": "october-running-source-less",
+    "description": "Süren Ekim'de kaynak günü olmayan 2 proje görevi bugün açıktır; tarihsiz sayısı 3 olur.",
+    "vault": "sample",
+    "period": "month",
+    "containing": "2026-10-11",
+    "today": "2026-10-11",
+    "expected": {
+      "start": "2026-10-01",
+      "end": "2026-10-31",
+      "previousStart": "2026-09-01",
+      "previousEnd": "2026-09-30",
+      "counts": {
+        "completedTasks": 0,
+        "createdTasks": 0,
+        "events": 0,
+        "firstPeople": 0,
+        "firstPlaces": 0,
+        "overdueTasks": 11,
+        "peopleMentions": 0,
+        "placeMentions": 0,
+        "undatedTasks": 3,
+        "writtenDays": 0
+      },
+      "previous": {
+        "completedTasks": 0,
+        "createdTasks": 0,
+        "events": 0,
+        "firstPeople": 0,
+        "firstPlaces": 0,
+        "overdueTasks": 0,
+        "peopleMentions": 0,
+        "placeMentions": 0,
+        "undatedTasks": 2,
+        "writtenDays": 0
+      },
+      "change": {
+        "completedTasks": 0,
+        "createdTasks": 0,
+        "events": 0,
+        "firstPeople": 0,
+        "firstPlaces": 0,
+        "overdueTasks": 11,
+        "peopleMentions": 0,
+        "placeMentions": 0,
+        "undatedTasks": 1,
+        "writtenDays": 0
+      }
     }
   }
 ]

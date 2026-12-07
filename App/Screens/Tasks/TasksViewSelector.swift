@@ -8,6 +8,14 @@ struct TasksViewTabs: View {
     /// The view that draws these tabs. A board hosted full-width by the Mac shell shows its
     /// own tab as selected and only reports the new choice through ``TasksModel/viewState``.
     let current: TasksViewState.Mode
+    /// Width the three words take on one row with the full labels (measured, hidden).
+    @State private var fullWidth: CGFloat = 0
+    @State private var availableWidth: CGFloat = .infinity
+    @Environment(\.locale) private var locale
+
+    /// A narrow column (the iPad's list column) would stack the words; "Zaman çizelgesi"
+    /// becomes "Çizelge" there so the tabs stay on one row.
+    private var usesShortTitles: Bool { fullWidth > availableWidth + 0.5 }
 
     var body: some View {
         InkTabs(
@@ -15,10 +23,28 @@ struct TasksViewTabs: View {
             items: [
                 InkTabItem("Liste", value: TasksViewState.Mode.list, identifier: "tasks.tab.list"),
                 InkTabItem("Kanban", value: TasksViewState.Mode.kanban, identifier: "tasks.tab.kanban"),
-                InkTabItem(
-                    "Zaman çizelgesi", value: TasksViewState.Mode.timeline,
-                    identifier: "tasks.tab.timeline"),
-            ], identifier: "tasks.tabs")
+                usesShortTitles
+                    ? InkTabItem(
+                        "Çizelge", value: TasksViewState.Mode.timeline, identifier: "tasks.tab.timeline")
+                    : InkTabItem(
+                        "Zaman çizelgesi", value: TasksViewState.Mode.timeline,
+                        identifier: "tasks.tab.timeline"),
+            ], identifier: "tasks.tabs",
+            accessibilityLabelPrefix: PresentationLocalization.string(localized: "Görünüm", locale: locale)
+        )
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { availableWidth = $0 }
+        .background(alignment: .leading) {
+            // The full row as InkTabs draws it: selected word semibold, page spacing.
+            HStack(spacing: InkTabsChrome.pageSpacing) {
+                Text("Liste").inkTabWord(isSelected: true, size: .page)
+                Text("Kanban").inkTabWord(isSelected: true, size: .page)
+                Text("Zaman çizelgesi").inkTabWord(isSelected: true, size: .page)
+            }
+            .fixedSize()
+            .hidden()
+            .accessibilityHidden(true)
+            .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { fullWidth = $0 }
+        }
     }
 }
 
@@ -51,23 +77,34 @@ enum TasksViewSelector {
 /// board. `actions` are view icons placed left of filter; search stays rightmost. `menu` is
 /// the second layer of the selector and whatever shares its row.
 struct TasksPageTop<Actions: View, MenuRow: View>: View {
+    /// The manşet and its künye, as one accessibility element.
+    static var headlineIdentifier: String { "tasks.headline" }
+
     let tasks: TasksModel
     let current: TasksViewState.Mode
+    /// Künye of the view; `nil` gives the open and carried-over counts (Liste, Kanban).
+    var byline: Text? = nil
+    /// The manşet: "Görevler" with the view tabs under it. A board the split shell hosts from
+    /// its own sidebar entry (Şafak drawing: Mac and iPad "Zaman çizelgesi") names itself and
+    /// draws no tabs; the sidebar is the view selector there.
+    var title: LocalizedStringKey = "Görevler"
+    var showsTabs = true
+    /// A small control before the manşet icons (the timeline's period pill).
+    var titleAccessory: AnyView? = nil
     @ViewBuilder var actions: Actions
     @ViewBuilder var menu: MenuRow
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            InkPageHeader("Görevler") {
-                actions
-                TaskFiltersMenu(model: tasks)
-                SearchButton()
+            // The künye highlights its numbers (Şafak rule 7): a styled byline of the manşet.
+            header
+                // Same insets as ``InkPageTitleRow``.
+                .padding(.top, 8)
+                .padding(.bottom, 4)
+            if showsTabs {
+                TasksViewTabs(tasks: tasks, current: current)
+                    .padding(.vertical, Self.gap)
             }
-            // Same insets as ``InkPageTitleRow``.
-            .padding(.top, 8)
-            .padding(.bottom, 4)
-            TasksViewTabs(tasks: tasks, current: current)
-                .padding(.vertical, Self.gap)
             menu
                 .padding(.vertical, Self.gap)
             if tasks.hasFilters {
@@ -77,7 +114,38 @@ struct TasksPageTop<Actions: View, MenuRow: View>: View {
         }
         .padding(.horizontal, InkSpacing.margin)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.ink.paper)
+        #if os(iOS)
+            // Keeps its own height: a board below asks for all the room and would squeeze the tabs
+            // at accessibility sizes. Not on the Mac, whose pinned masthead sizes this block itself.
+            .fixedSize(horizontal: false, vertical: true)
+        #endif
+        // No paper of its own: the page's paper and, on the tab shell's root, its glow show.
+        // The boards show the list's counts too; the list view loads them itself.
+        .task(id: current == .kanban ? tasks.listRequest : nil) {
+            if current == .kanban { await tasks.loadList() }
+        }
+    }
+
+    @ViewBuilder private var header: some View {
+        let header = InkPageHeader(title) {
+            actions
+            TaskFiltersMenu(model: tasks)
+            SearchButton()
+        }
+        .byline(byline ?? countsByline)
+        .headlineIdentifier(Self.headlineIdentifier)
+        if let titleAccessory {
+            header.titleAccessory(titleAccessory)
+        } else {
+            header
+        }
+    }
+
+    private var countsByline: Text? {
+        guard current != .timeline, tasks.list != nil else { return nil }
+        let open = tasks.agenda.flatMap(\.rows).count + tasks.undated.count
+        let overdue = tasks.agenda.first(where: { $0.id == "overdue" })?.rows.count ?? 0
+        return TasksByline.counts(open: open, overdue: overdue)
     }
 
     /// Space above and below each row of the page top (same as a list row's inset).
@@ -85,8 +153,24 @@ struct TasksPageTop<Actions: View, MenuRow: View>: View {
 }
 
 extension TasksPageTop where Actions == EmptyView {
-    init(tasks: TasksModel, current: TasksViewState.Mode, @ViewBuilder menu: () -> MenuRow) {
-        self.init(tasks: tasks, current: current, actions: { EmptyView() }, menu: menu)
+    init(
+        tasks: TasksModel, current: TasksViewState.Mode, byline: Text? = nil, @ViewBuilder menu: () -> MenuRow
+    ) {
+        self.init(tasks: tasks, current: current, byline: byline, actions: { EmptyView() }, menu: menu)
+    }
+}
+
+/// Künye pieces of the Tasks page: numbers in text color and semibold, the carried-over
+/// count in the warning color ("**6** açık · 2 devreden").
+enum TasksByline {
+    static func number(_ value: Int) -> Text {
+        InkByline.number(value)
+    }
+
+    static func counts(open: Int, overdue: Int) -> Text {
+        guard overdue > 0 else { return Text("\(number(open)) açık") }
+        let carried = Text("\(overdue) devreden").fontWeight(.semibold).foregroundStyle(.ink.warning)
+        return Text("\(number(open)) açık · \(carried)")
     }
 }
 
@@ -95,7 +179,7 @@ extension View {
     func tasksPageTopRow() -> some View {
         listRowInsets(EdgeInsets())
             .listRowSeparator(.hidden)
-            .listRowBackground(Color.ink.paper)
+            .inkListRowBackground()
     }
 }
 
@@ -124,7 +208,9 @@ extension TimelineModel {
     /// A timeline that starts from the scale last chosen in the shared view state.
     static func board(for tasks: TasksModel) -> TimelineModel {
         let model = TimelineModel(tasks: tasks)
-        model.scale = tasks.viewState.timelineScale
+        let scale = tasks.viewState.timelineScale
+        model.scale = scale == .month ? .quarter : scale
+        if scale == .month { tasks.viewState.timelineScale = .quarter }
         return model
     }
 

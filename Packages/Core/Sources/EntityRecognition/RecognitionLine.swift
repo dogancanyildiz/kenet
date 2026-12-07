@@ -1,3 +1,5 @@
+import VaultFormat
+
 /// A grapheme-based view that retains physical UTF-8 positions.
 struct RecognitionLine {
     let characters: [Character]
@@ -80,14 +82,23 @@ struct RecognitionLine {
     func word(_ index: Int) -> Bool {
         characters.indices.contains(index) && (characters[index].isLetter || characters[index].isNumber)
     }
+
+    /// A decimal digit of any script; fractions, superscripts, Roman numerals and keycaps are not.
+    static func digit(_ character: Character) -> Bool {
+        let scalars = character.unicodeScalars
+        return scalars.count == 1 && scalars.first?.properties.generalCategory == .decimalNumber
+    }
 }
 
-/// Whitespace is flexible while Unicode canonical equality preserves the comparison rule.
+/// Whitespace is flexible while Unicode canonical equality preserves the comparison rule; each
+/// character compares by the vault's name fold (``nameComparisonFold(_:)``).
 struct NamePattern {
     let entity: KnownEntity
     let isAlias: Bool
     let tokens: [String]
     let initialLetter: Character?
+    /// Whether the spelling is nothing but decimal digits, such as `12` or `2026`.
+    let isDigitOnly: Bool
 
     init?(entity: KnownEntity, spelling: String, isAlias: Bool) {
         guard !spelling.isEmpty, !spelling.contains("\n"), !spelling.contains("\r"), !spelling.contains("\u{2028}"),
@@ -97,7 +108,7 @@ struct NamePattern {
             if RecognitionLine.separator(character) {
                 if tokens.last != " " { tokens.append(" ") }
             } else {
-                tokens.append(String(character).lowercased())
+                tokens.append(nameComparisonFold(String(character)))
             }
         }
         guard tokens.first != " ", tokens.last != " " else { return nil }
@@ -105,6 +116,7 @@ struct NamePattern {
         self.isAlias = isAlias
         self.tokens = tokens
         initialLetter = spelling.first(where: { $0.isLetter })
+        isDigitOnly = EntityRecognizer.needsExplicitMention(spelling)
     }
 
     func caseMismatch(in line: RecognitionLine, range: Range<Int>) -> Bool {
@@ -123,7 +135,7 @@ struct NamePattern {
                 } while cursor < line.characters.count && RecognitionLine.separator(line.characters[cursor])
             } else {
                 // String equality performs canonical Unicode comparison without Foundation.
-                guard String(line.characters[cursor]).lowercased() == token else { return nil }
+                guard nameComparisonFold(String(line.characters[cursor])) == token else { return nil }
                 cursor += 1
             }
         }

@@ -1,5 +1,6 @@
 #!/bin/sh
-# Belge biçim denetimi: karar tablosu, README belge tablosu, String Catalog tamlığı.
+# Belge biçim denetimi: karar tablosu, README belge tablosu, roadmap ve karar sayıları, String Catalog tamlığı,
+# kaynak–katalog uyumu, uzun cümle tavanı ve sır kalıpları.
 # Aşama 8 kapısı; CI "Biçim ve kurallar" işinde koşar.
 set -eu
 
@@ -157,7 +158,6 @@ PY
 
 # --- String Catalog tamlığı --------------------------------------------------
 # Her anahtarın tr ve en çevirisi olmalı. stale uyarılır (hata değil).
-# Koddaki sabit anahtarların katalogda olmaması uyarıdır (hata değil).
 check_string_catalog() {
     python3 - "$root" <<'PY'
 import json
@@ -170,6 +170,22 @@ catalog_path = root / "App/Resources/Localizable.xcstrings"
 data = json.loads(catalog_path.read_text(encoding="utf-8"))
 strings = data.get("strings") or {}
 required = ("tr", "en")
+
+# Kataloglar Xcode'un yazdığı biçimde durmalı (iki boşluk girinti, " : " ayırıcı). Başka biçimde
+# yazılırsa Xcode ilk derlemede bütün dosyayı yeniden yazar ve çalışma klasörü kirlenir.
+misformatted = []
+for path in sorted((root / "App/Resources").glob("*.xcstrings")):
+    raw = path.read_text(encoding="utf-8")
+    canonical = json.dumps(json.loads(raw), indent=2, ensure_ascii=False, separators=(",", " : "))
+    if raw.rstrip("\n") != canonical:
+        misformatted.append(path.name)
+if misformatted:
+    print("String Catalog Xcode biçiminde değil: " + ", ".join(misformatted), file=sys.stderr)
+    print(
+        'Düzeltme: json.dumps(veri, indent=2, ensure_ascii=False, separators=(",", " : ")) ile yaz.',
+        file=sys.stderr,
+    )
+    sys.exit(1)
 
 
 def localization_has_value(loc: dict) -> bool:
@@ -186,21 +202,6 @@ def localization_has_value(loc: dict) -> bool:
         if isinstance(val, str) and val != "":
             return True
     return False
-
-
-def unescape_swift(s: str) -> str:
-    out: list[str] = []
-    i = 0
-    while i < len(s):
-        if s[i] == "\\" and i + 1 < len(s):
-            n = s[i + 1]
-            mapping = {"n": "\n", "t": "\t", "r": "\r", '"': '"', "\\": "\\"}
-            out.append(mapping.get(n, n))
-            i += 2
-            continue
-        out.append(s[i])
-        i += 1
-    return "".join(out)
 
 
 errors: list[str] = []
@@ -229,32 +230,145 @@ if stale:
     print(f"Uyarı: {len(stale)} stale anahtar (hata değil):")
     for k in stale:
         print(f"  {k}")
-
-pat = re.compile(
-    r"""(?:String\(\s*localized:\s*|Text\()(?P<q>"(?P<s>(?:\\.|[^"\\])*)")"""
-)
-code_keys: set[str] = set()
-for path in sorted((root / "App").rglob("*.swift")):
-    text = path.read_text(encoding="utf-8")
-    for m in pat.finditer(text):
-        s = m.group("s")
-        if "\\(" in s or s == "":
-            continue
-        code_keys.add(unescape_swift(s))
-
-missing = sorted(k for k in code_keys if k not in strings)
-if missing:
-    print(f"Uyarı: kodda var, katalogda yok ({len(missing)} anahtar, hata değil):")
-    for k in missing[:50]:
-        print(f"  {k}")
-    if len(missing) > 50:
-        print(f"  … ve {len(missing) - 50} tane daha")
 PY
+}
+
+# --- Sayı eşitliği (roadmap.md, decisions.md) --------------------------------
+# Roadmap: `- [x]` ve `- [ ]` sayısı pasta grafiğiyle ve "N kutunun durumu" başlığıyla eşit olmalı.
+# Karar günlüğü: tablo satır sayısı takvim başlığıyla, takvim günlerinin toplamıyla ve
+# "Toplam N satırdır" cümlesiyle eşit olmalı.
+check_counts() {
+    python3 - "$root" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+errors: list[str] = []
+
+road = (root / "docs/roadmap.md").read_text(encoding="utf-8")
+done = len(re.findall(r"^- \[x\]", road, re.M))
+todo = len(re.findall(r"^- \[ \]", road, re.M))
+pie_done = re.search(r'^\s*"Bitti" : (\d+)\s*$', road, re.M)
+pie_todo = re.search(r'^\s*"Açık" : (\d+)\s*$', road, re.M)
+title = re.search(r"\*\*(\d+) kutunun durumu:\*\*", road)
+if not (pie_done and pie_todo and title):
+    errors.append("docs/roadmap.md: pasta grafiği ya da '<N> kutunun durumu' başlığı bulunamadı")
+else:
+    if int(pie_done.group(1)) != done:
+        errors.append(f"docs/roadmap.md: pasta 'Bitti' {pie_done.group(1)}, kutu sayısı {done}")
+    if int(pie_todo.group(1)) != todo:
+        errors.append(f"docs/roadmap.md: pasta 'Açık' {pie_todo.group(1)}, kutu sayısı {todo}")
+    if int(title.group(1)) != done + todo:
+        errors.append(f"docs/roadmap.md: başlık {title.group(1)} kutu, gerçek toplam {done + todo}")
+
+dec = (root / "docs/decisions.md").read_text(encoding="utf-8")
+rows = len(re.findall(r"^\| \d{4}-\d{2}-\d{2} \|", dec, re.M))
+
+if errors:
+    print("Sayı eşitliği hatalı:", file=sys.stderr)
+    for e in errors:
+        print(e, file=sys.stderr)
+    sys.exit(1)
+print(f"Sayı eşitliği uygun (roadmap {done + todo} kutu: {done} bitti, {todo} açık; {rows} karar).")
+PY
+}
+
+# --- Uzun cümle tavanı (docs/*.md, AGENTS.md, README.md) -----------------------
+# AGENTS.md "Cümle ve biçim kuralları": cümle en çok 20 sözcüktür. Tablo satırları, kod blokları ve
+# Mermaid blokları sayılmaz. Mevcut aşım sayısı tavandır; tavan yalnız düşer. Sayı tavanın altına
+# inerse LONG_SENTENCE_MAX değerini yeni sayıya indir. Aşımları görmek için LIST_LONG_SENTENCES=1.
+LONG_SENTENCE_MAX=10
+check_long_sentences() {
+    LONG_SENTENCE_MAX="$LONG_SENTENCE_MAX" LIST_LONG_SENTENCES="${LIST_LONG_SENTENCES:-0}" \
+        python3 - "$root" <<'PY'
+import os
+import re
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+limit = int(os.environ["LONG_SENTENCE_MAX"])
+show = os.environ.get("LIST_LONG_SENTENCES") == "1"
+files = sorted((root / "docs").glob("*.md")) + [root / "AGENTS.md", root / "README.md"]
+LEAD = r"^(\s*([-*+]|\d+\.)\s+|#+\s+|>\s*)"
+
+
+def paragraphs(lines):
+    """Düz metin paragrafları: (satır no, metin). Tablo, kod ve Mermaid blokları atlanır."""
+    fence = False
+    para, start = [], 0
+    for no, line in enumerate(lines, 1):
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            fence = not fence
+        if fence or stripped.startswith("```") or stripped.startswith("|") or stripped == "":
+            if para:
+                yield start, " ".join(para)
+                para = []
+            continue
+        if re.match(LEAD, line) and para:
+            yield start, " ".join(para)
+            para = []
+        if not para:
+            start = no
+        para.append(stripped)
+    if para:
+        yield start, " ".join(para)
+
+
+def sentences(text):
+    text = re.sub(r"<!--.*?-->", " ", text)
+    text = re.sub(r"`[^`]*`", "KOD", text)
+    text = re.sub(r"\]\([^)]*\)", "]", text)
+    text = re.sub(LEAD, "", text)
+    return [s for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
+
+
+found = []
+for path in files:
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for no, para in paragraphs(lines):
+        for sentence in sentences(para):
+            words = len(re.findall(r"[^\s*_]+", sentence))
+            if words > 20:
+                found.append((path.relative_to(root), no, words, sentence))
+
+count = len(found)
+if show or count > limit:
+    for rel, no, words, sentence in found:
+        print(f"  {rel}:{no}: {words} sözcük: {sentence[:100]}")
+if count > limit:
+    print(f"Uzun cümle sayısı tavanı aştı: {count} > {limit} (20 sözcükten uzun cümle).", file=sys.stderr)
+    sys.exit(1)
+note = " Tavanı indir." if count < limit else ""
+print(f"Uzun cümle sayısı uygun ({count}/{limit}).{note}")
+PY
+}
+
+# --- Sır kalıpları (docs/, AGENTS.md, README.md) ---------------------------------
+# Repo herkese açıktır. Kalıp eşleşen satır düşer. Sözcük olarak geçen terim için satır sonuna
+# `<!-- sır değil -->` yaz (tablo satırında son `|` işaretinden önce; kod bloğunda `# sır değil`).
+check_secrets() {
+    hits=$(grep -n -i -E 'token|password|secret|apikey|api_key|-----BEGIN' \
+        "$root"/docs/*.md "$root/AGENTS.md" "$root/README.md" |
+        grep -v -E 'sır değil( *-->)? *\|? *$' || true)
+    if [ -n "$hits" ]; then
+        echo "Sır kalıbı eşleşti (muafiyet: satır sonunda <!-- sır değil -->):" >&2
+        printf '%s\n' "$hits" | sed "s#^$root/#  #" >&2
+        return 1
+    fi
+    echo "Sır kalıbı yok."
 }
 
 check_decisions || fail=1
 check_readme_table || fail=1
+check_counts || fail=1
 check_string_catalog || fail=1
+check_long_sentences || fail=1
+check_secrets || fail=1
+# Koddaki sabit arayüz metinleri katalogda olmalı (ayrıntı: check-catalog-keys.py).
+python3 -I "$root/.github/scripts/check-catalog-keys.py" "$root" || fail=1
 
 if [ "$fail" -ne 0 ]; then
     echo "Belge biçim denetimi başarısız."

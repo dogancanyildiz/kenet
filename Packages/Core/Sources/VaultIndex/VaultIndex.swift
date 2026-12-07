@@ -31,25 +31,36 @@ public struct VaultIndex: Sendable {
 
     // Shared full-build path; callers decide inside the same transaction whether it is needed.
     func rebuild(vaultRoot: URL, customKinds: Set<String>, db: Database) throws -> RebuildResult {
-        for table in ["search", "links", "goal_logs", "aliases", "entities", "blocks", "files"] {
+        for table in ["search", "links", "goal_logs", "entity_fields", "aliases", "entities", "blocks", "files"] {
             try db.execute(sql: "DELETE FROM " + table)
         }
         let scan = try VaultScanner.scan(vaultRoot)
         let files = scan.files
+        let verified = FileStamp.clock()
         var owners: Set<String> = []
         var names: [String: String] = [:]
         var paths: [String: String] = [:]
+        var unreadable: [SkippedPath] = []
         for file in files {
+            // Observe before reading: an edit in between leaves a stale stamp, which forces a later read.
+            let stamp: FileStamp
+            let data: Data
+            do {
+                stamp = try FileStamp.reader(file.url)
+                data = try readFile(file.url)
+            } catch {
+                if !isMissingFileError(error) {
+                    unreadable.append(SkippedPath(path: file.path, reason: .unreadable))
+                }
+                continue
+            }
             let stem = String(file.path.dropLast(3))
             let basename = (stem as NSString).lastPathComponent
-            if names[comparisonKey(basename)] == nil { names[comparisonKey(basename)] = file.path }
-            if paths[comparisonKey(stem)] == nil { paths[comparisonKey(stem)] = file.path }
-            let data = try readFile(file.url)
+            if names[nameComparisonKey(basename)] == nil { names[nameComparisonKey(basename)] = file.path }
+            if paths[nameComparisonKey(stem)] == nil { paths[nameComparisonKey(stem)] = file.path }
             let document = RawDocument(bytes: data)
-            let metadata = try file.url.resourceValues(forKeys: [.contentModificationDateKey])
             try IndexBuilder.insert(
-                file: file.path, data: data, document: document,
-                modified: metadata.contentModificationDate?.timeIntervalSince1970 ?? 0,
+                file: file.path, data: data, document: document, stamp: stamp, verified: verified,
                 db: db, owners: &owners, customKinds: customKinds)
             if document.isValidUTF8 {
                 try IndexBuilder.insertLinks(document: document, file: file.path, db: db)
@@ -71,7 +82,14 @@ public struct VaultIndex: Sendable {
         try db.execute(
             sql: "INSERT INTO entity_type_state VALUES (?)",
             arguments: [customKinds.sorted().joined(separator: "\n")])
-        return scan.result
+        var skipped = scan.result.skippedPaths + unreadable
+        skipped.sort { $0.path.utf8.lexicographicallyPrecedes($1.path.utf8) }
+        return RebuildResult(
+            addedPaths: scan.result.addedPaths.filter { path in
+                !unreadable.contains { $0.path == path }
+            },
+            skippedPaths: skipped, pendingDownloads: scan.result.pendingDownloads,
+            dayCopies: scan.result.dayCopies)
     }
 
     func validate(vaultRoot: URL) throws {
@@ -92,7 +110,10 @@ public struct VaultIndex: Sendable {
         try database.read {
             try IndexedBlock.fetchAll(
                 $0,
-                sql: "SELECT b.* FROM blocks b JOIN files f ON f.path=b.file WHERE f.date=? ORDER BY b.file,b.ordinal",
+                sql: """
+                    SELECT b.* FROM blocks b JOIN files f ON f.path=b.file
+                    WHERE f.date=? AND \(Self.countsForItsDate("f")) ORDER BY b.file,b.ordinal
+                    """,
                 arguments: [date.description])
         }
     }
@@ -105,7 +126,7 @@ public struct VaultIndex: Sendable {
                 sql: """
                     SELECT * FROM entities WHERE comparisonKey=? OR file IN
                     (SELECT file FROM aliases WHERE comparisonKey=?) ORDER BY file
-                    """, arguments: [comparisonKey(name), comparisonKey(name)])
+                    """, arguments: [nameComparisonKey(name), nameComparisonKey(name)])
         }
     }
 
@@ -159,7 +180,9 @@ public struct VaultIndex: Sendable {
                 aliases: try IndexedAlias.fetchAll(db, sql: "SELECT * FROM aliases ORDER BY file,ordinal"),
                 blocks: try IndexedBlock.fetchAll(db, sql: "SELECT * FROM blocks ORDER BY file,ordinal"),
                 links: try IndexedLink.fetchAll(db, sql: "SELECT * FROM links ORDER BY file,ordinal"),
-                goalLogs: try IndexedGoalLog.fetchAll(db, sql: "SELECT * FROM goal_logs ORDER BY file,key"))
+                goalLogs: try IndexedGoalLog.fetchAll(db, sql: "SELECT * FROM goal_logs ORDER BY file,key"),
+                entityFields: try IndexedEntityField.fetchAll(
+                    db, sql: "SELECT * FROM entity_fields ORDER BY file,key"))
         }
     }
 }

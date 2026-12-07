@@ -11,11 +11,15 @@ enum InkHeaderActionRole: Equatable, Sendable {
 /// Pure color and count rules for manşet-row icons (unit-tested; the views below call these).
 enum InkHeaderActionChrome {
     /// A manşet row holds at most this many icons. The components do not block a fourth;
-    /// anything beyond becomes a row at the top of the page (e.g. the Summaries row in Journal).
+    /// anything beyond becomes a row at the top of the page (e.g. the Summaries row in Diary).
     static let maximumCount = 3
 
     /// Gap between neighboring icons, and between the manşet and the first icon.
     static let spacing: CGFloat = 4
+
+    /// Smallest pointer target for one manşet icon on Mac (pt). iPhone uses
+    /// ``TapTarget/minimumLength`` through ``tapTarget()``, which stays a no-op on Mac.
+    static let macMinimumSide: CGFloat = 28
 
     /// `isActive` marks a sort/filter that differs from its default: the icon turns accent.
     static func token(
@@ -101,11 +105,13 @@ struct InkHeaderMenu<Content: View>: View {
         } label: {
             Label(label, systemImage: systemImage)
                 .labelStyle(.iconOnly)
+                .inkHeaderIconMetrics()
                 .foregroundStyle(
                     InkButtonChrome.color(
                         for: InkHeaderActionChrome.token(
                             role: role, isActive: isActive, isEnabled: isEnabled))
                 )
+                .inkHeaderIconChip()
                 .tapTarget()
         }
         .menuStyle(.button)

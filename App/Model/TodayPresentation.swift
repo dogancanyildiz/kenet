@@ -1,23 +1,26 @@
 import Foundation
 import GoalTracking
 import VaultFormat
+import VaultIndex
 
 /// A snapshot for Today and historical day pages. Group order is owned by TaskGroups.
 ///
 /// Pass `@Environment(\.locale)` from the view; do not hand-build a `Locale` for presentation.
 struct TodayPresentation: Sendable {
-    enum Section: Sendable { case goals, tasks, events, calendar, journal }
+    enum Section: Sendable { case goals, tasks, events, calendar, diary }
 
     /// Single ordered list for the tasks section (disclosures sit between groups).
     enum Row: Identifiable, Sendable {
         case task(TaskRow)
         case carriedOverDisclosure(String)
+        case moreTasksDisclosure(String)
         case completedDisclosure(String)
 
         var id: String {
             switch self {
             case .task(let row): row.id
             case .carriedOverDisclosure(let text): "carried:\(text)"
+            case .moreTasksDisclosure(let text): "more:\(text)"
             case .completedDisclosure(let text): "completed:\(text)"
             }
         }
@@ -27,12 +30,21 @@ struct TodayPresentation: Sendable {
     /// Abbreviated-month headline for one-line fitting ("30 Eyl Çarşamba" / "Wed, Sep 30").
     let shortHeadline: String
     let byline: String?
+    /// Şafak künye parts for ``InkSummaryLine`` (greeting omitted when `greeting` is nil).
+    let summaryParts: [InkSummaryLine.Part]
     let remainingTaskCount: Int
+    /// The open tasks the close-day flow lists: `remainingTaskCount` without those written on the
+    /// day and due later (their due day is already chosen).
+    let closeDayTaskCount: Int
+    /// The open daily goals alone: the close-day flow's goal step lists only these.
     let remainingGoalCount: Int
+    /// The open counted goals (daily and weekly): the byline and the summary sentence say these.
+    let remainingCountedGoalCount: Int
     let completedGoalCount: Int
     let goalCount: Int
-    /// Daily goals only (`period == .day`). Counter, byline, and this ID list share one set;
-    /// the view should draw the same IDs so a fraction like `1/3` matches visible goal rows.
+    /// Daily and weekly goals (`period != .year`), as the Goals page's "Bugün 1/3 tamam" counts.
+    /// Counter, byline, day ring and this ID list share one set; the view draws the same IDs
+    /// first so a fraction like `1/3` matches the visible goal cards.
     let countedGoalIDs: [String]
     let eventCount: Int
     private let carriedOver: [TaskRow]
@@ -43,20 +55,37 @@ struct TodayPresentation: Sendable {
     let locale: Locale
     var isCarriedOverExpanded: Bool
     var isCompletedExpanded: Bool
+    /// Today folds open tasks when the above-the-fold budget says so (jury condition 4).
+    var isTasksExpanded: Bool
+    /// When true (compact phone Today), open tasks may fold behind "N görev daha".
+    let foldsOpenTasks: Bool
+    /// Measured viewport height for the fold budget; ignored when `foldsOpenTasks` is false.
+    let foldViewportHeight: CGFloat
+    /// Device-calendar rows between tasks and events (fold budget).
+    let calendarEventCount: Int
 
     /// Supply closed source rows separately: Today's TaskGroups intentionally excludes them.
     /// completedTaskIDs also accepts DayTasksModel's temporarily retained pre-write rows.
-    /// `goalStatusesDay` must be the day the statuses were computed for; on mismatch, goals are omitted.
+    /// `goalStatusesDay` must be the day the statuses were computed for; on mismatch, or with none
+    /// yet (nil), goals are omitted.
     init(
         day: DaySummary, groups: TaskGroups, goals: [GoalDefinition], goalStatuses: [String: GoalStatus],
-        goalStatusesDay: CalendarDate, today: CalendarDate, locale: Locale, calendar: Calendar,
+        goalStatusesDay: CalendarDate?, today: CalendarDate, locale: Locale, calendar: Calendar,
         completedTasks: [TaskRow] = [], completedTaskIDs: Set<String> = [],
-        isCarriedOverExpanded: Bool = false, isCompletedExpanded: Bool = false
+        isCarriedOverExpanded: Bool = false, isCompletedExpanded: Bool = false,
+        isTasksExpanded: Bool = false, foldsOpenTasks: Bool = false,
+        foldViewportHeight: CGFloat = TodayAboveFoldBudget.mastheadHeight + 500,
+        calendarEventCount: Int = 0,
+        greeting: TodayGreeting? = nil
     ) {
         let resolved = PresentationLocalization.resolvedLocale(locale)
         self.locale = resolved
         self.isCarriedOverExpanded = isCarriedOverExpanded
         self.isCompletedExpanded = isCompletedExpanded
+        self.isTasksExpanded = isTasksExpanded
+        self.foldsOpenTasks = foldsOpenTasks
+        self.foldViewportHeight = foldViewportHeight
+        self.calendarEventCount = calendarEventCount
         headline = Self.dateText(day.date, today: today, locale: resolved, calendar: calendar, headline: true)
         shortHeadline = Self.shortHeadline(day.date, today: today, locale: resolved, calendar: calendar)
         let all = groups.overdue + groups.dated + groups.created
@@ -89,21 +118,28 @@ struct TodayPresentation: Sendable {
         cancelled = cancelledRows
         completed = completedRows
         remainingTaskCount = carriedOver.count + datedTasks.count + createdTasks.count
+        closeDayTaskCount = carriedOver.count + datedTasks.count + createdTasks.filter { $0.due == nil }.count
         if goalStatusesDay == day.date {
-            let daily = goals.filter { $0.period == .day }
-            countedGoalIDs = daily.map(\.id)
-            goalCount = daily.count
-            completedGoalCount = daily.filter { goalStatuses[$0.key]?.progress.isComplete == true }.count
-            remainingGoalCount = goalCount - completedGoalCount
+            let counted = goals.filter { $0.period != .year }
+            let isComplete = { (goal: GoalDefinition) in goalStatuses[goal.key]?.progress.isComplete == true }
+            countedGoalIDs = counted.map(\.id)
+            goalCount = counted.count
+            completedGoalCount = counted.filter(isComplete).count
+            remainingCountedGoalCount = goalCount - completedGoalCount
+            remainingGoalCount = goals.filter { $0.period == .day && !isComplete($0) }.count
         } else {
             countedGoalIDs = []
             goalCount = 0
             completedGoalCount = 0
             remainingGoalCount = 0
+            remainingCountedGoalCount = 0
         }
         eventCount = day.events.count
         byline = TodayCopy.byline(
-            events: eventCount, tasks: remainingTaskCount, goals: remainingGoalCount, locale: resolved)
+            events: eventCount, tasks: remainingTaskCount, goals: remainingCountedGoalCount, locale: resolved)
+        summaryParts = TodaySummaryCopy.parts(
+            greeting: greeting, events: eventCount, tasks: remainingTaskCount,
+            goals: remainingCountedGoalCount, locale: resolved)
     }
 
     var carriedOverTasks: [TaskRow] { isCarriedOverExpanded ? carriedOver : Array(carriedOver.prefix(3)) }
@@ -112,14 +148,65 @@ struct TodayPresentation: Sendable {
         guard hiddenCarriedOverCount > 0 else { return nil }
         return TodayCopy.carriedOver(hiddenCarriedOverCount, locale: locale)
     }
+
+    /// Open tasks in display order before any fold.
+    var openTasks: [TaskRow] { carriedOver + datedTasks + createdTasks }
+
+    /// Whether the above-the-fold budget asks Today to fold open tasks.
+    var shouldFoldOpenTasks: Bool {
+        TodayAboveFoldBudget.shouldFoldTasks(
+            goalCount: goalCount, openTaskCount: remainingTaskCount, eventCount: eventCount,
+            calendarEventCount: calendarEventCount, viewportHeight: foldViewportHeight,
+            foldsAllowed: foldsOpenTasks)
+    }
+
+    var visibleOpenTasks: [TaskRow] {
+        guard shouldFoldOpenTasks, !isTasksExpanded else { return openTasks }
+        return Array(openTasks.prefix(TodayAboveFoldBudget.maxVisibleTaskRows))
+    }
+
+    var hiddenOpenTaskCount: Int {
+        guard shouldFoldOpenTasks, !isTasksExpanded else { return 0 }
+        return max(0, openTasks.count - TodayAboveFoldBudget.maxVisibleTaskRows)
+    }
+
+    /// Whether every folded task is carried over: the fold then reads like the iPad and Mac
+    /// carried-over line ("8 devreden daha", warning tint) instead of "8 görev daha".
+    var hiddenOpenTasksAreCarriedOver: Bool {
+        hiddenOpenTaskCount > 0 && hiddenOpenTaskCount <= max(0, carriedOver.count - visibleOpenTasks.count)
+    }
+
+    var openTasksDisclosure: String? {
+        guard hiddenOpenTaskCount > 0 else { return nil }
+        if hiddenOpenTasksAreCarriedOver { return TodayCopy.carriedOver(hiddenOpenTaskCount, locale: locale) }
+        return TodayCopy.moreTasks(hiddenOpenTaskCount, locale: locale)
+    }
+
     /// Visible task rows in display order; disclosure rows are exposed separately.
     /// Past-day closed rows (cancelled, completed any day) follow open rows; folding applies only to `x`.
     var taskRows: [TaskRow] {
-        carriedOverTasks + datedTasks + createdTasks + cancelled + completedTaskRows
+        if shouldFoldOpenTasks {
+            return visibleOpenTasks + cancelled + completedTaskRows
+        }
+        return carriedOverTasks + datedTasks + createdTasks + cancelled + completedTaskRows
     }
 
     /// Carried-over tasks → disclosure → today's / undated → cancelled / completed (or fold).
+    /// On Today with an above-the-fold fold, open tasks collapse to three + "N görev daha".
     var rows: [Row] {
+        if shouldFoldOpenTasks {
+            var result: [Row] = visibleOpenTasks.map(Row.task)
+            if let disclosure = openTasksDisclosure {
+                result.append(.moreTasksDisclosure(disclosure))
+            }
+            result.append(contentsOf: cancelled.map(Row.task))
+            if let disclosure = completedDisclosure {
+                result.append(.completedDisclosure(disclosure))
+            } else {
+                result.append(contentsOf: completedTaskRows.map(Row.task))
+            }
+            return result
+        }
         var result: [Row] = carriedOverTasks.map(Row.task)
         if let disclosure = carriedOverDisclosure {
             result.append(.carriedOverDisclosure(disclosure))
@@ -134,19 +221,10 @@ struct TodayPresentation: Sendable {
         return result
     }
 
-    /// Builds goal statuses without trapping on duplicate keys (copied Obsidian goal files).
-    static func goalStatuses(
-        goals: [GoalDefinition], logs: [String: [GoalLog]], day: CalendarDate
-    ) -> [String: GoalStatus] {
-        Dictionary(
-            goals.map { goal in
-                (
-                    goal.key,
-                    GoalProgress.compute(
-                        definition: goal, logs: logs[goal.key] ?? [], today: day)
-                )
-            },
-            uniquingKeysWith: { first, _ in first })
+    /// Goal statuses by key from the goal-status query, without trapping on duplicate keys (copied
+    /// Obsidian goal files): the first definition in name order wins, as in the goal list.
+    static func goalStatuses(_ rows: [GoalStatusRow]) -> [String: GoalStatus] {
+        Dictionary(rows.map { ($0.definition.key, $0.status) }, uniquingKeysWith: { first, _ in first })
     }
     /// Every task identity represented by this snapshot, including folded completed rows.
     var representedTaskIDs: Set<String> {
@@ -154,6 +232,8 @@ struct TodayPresentation: Sendable {
             (carriedOver + datedTasks + createdTasks + cancelled + completed).map(\.id))
     }
     var completedTaskCount: Int { completed.count }
+    /// Every row completed on this day (including ones being completed now), before any fold.
+    var completedTasksOfDay: [TaskRow] { completed }
     var completedTaskRows: [TaskRow] { isCompletedExpanded || completed.count <= 1 ? completed : [] }
     var completedDisclosure: String? {
         guard !isCompletedExpanded, completed.count > 1 else { return nil }
@@ -165,8 +245,18 @@ struct TodayPresentation: Sendable {
         case .goals: "\(completedGoalCount)/\(goalCount)"
         case .tasks: remainingTaskCount.formatted(.number.locale(locale))
         case .events: eventCount.formatted(.number.locale(locale))
-        case .calendar, .journal: nil
+        case .calendar, .diary: nil
         }
+    }
+
+    /// The carried-over task's label: "14 Eyl'den devretti" / "carried over from Sep 14".
+    static func carriedOverPhrase(
+        _ date: CalendarDate, today: CalendarDate, locale: Locale, calendar: Calendar
+    ) -> String {
+        let resolved = PresentationLocalization.resolvedLocale(locale)
+        let from = carriedOverDate(date, today: today, locale: resolved, calendar: calendar)
+        return String(
+            localized: "\(from) devretti", bundle: PresentationLocalization.bundle(resolved), locale: resolved)
     }
 
     static func carriedOverDate(
@@ -193,6 +283,28 @@ struct TodayPresentation: Sendable {
     private static func turkishMonthName(_ month: Int) -> String {
         guard (1...12).contains(month) else { return "" }
         return turkishMonthNames[month]
+    }
+
+    /// The day page's headline format for many dates at once (Graph day nodes): one formatter per
+    /// year rule instead of one per date. The year shows for another year than `today`'s.
+    static func dayTitles(
+        today: CalendarDate, locale: Locale = .current, calendar: Calendar = .current
+    ) -> (CalendarDate) -> String {
+        let resolved = PresentationLocalization.resolvedLocale(locale)
+        func formatter(_ template: String) -> DateFormatter {
+            let formatter = DateFormatter()
+            formatter.locale = resolved
+            formatter.calendar = calendar
+            formatter.timeZone = calendar.timeZone
+            formatter.setLocalizedDateFormatFromTemplate(template)
+            return formatter
+        }
+        let thisYear = formatter("dMMMMEEEE")
+        let otherYear = formatter("dMMMMEEEEy")
+        return { date in
+            (date.year == today.year ? thisYear : otherYear).string(
+                from: LocalDay.instant(for: date, timeZone: calendar.timeZone))
+        }
     }
 
     private static func dateText(
@@ -366,6 +478,15 @@ enum PresentationLocalization {
         return Locale(identifier: chosen)
     }
 
+    /// A catalog string in the given locale's language. `String(localized:locale:)` alone takes
+    /// the language from the process (`Bundle.main`'s preferred localization) and the locale only
+    /// for formatting: a Mac snapshot rendered in Turkish on an English test runner read English.
+    /// Pass the view's `@Environment(\.locale)`.
+    static func string(localized key: String.LocalizationValue, locale: Locale) -> String {
+        let resolved = resolvedLocale(locale)
+        return String(localized: key, bundle: bundle(resolved), locale: resolved)
+    }
+
     static func bundle(_ locale: Locale) -> Bundle {
         let resolved = resolvedLocale(locale)
         let language = resolved.language.languageCode?.identifier ?? resolved.identifier
@@ -376,7 +497,7 @@ enum PresentationLocalization {
     }
 }
 
-private enum TodayCopy {
+enum TodayCopy {
     static func byline(events: Int, tasks: Int, goals: Int, locale: Locale) -> String? {
         let bundle = PresentationLocalization.bundle(locale)
         let eventText = String(localized: "\(events) olay", bundle: bundle, locale: locale)
@@ -399,6 +520,10 @@ private enum TodayCopy {
 
     static func carriedOver(_ count: Int, locale: Locale) -> String {
         String(localized: "\(count) devreden daha", bundle: PresentationLocalization.bundle(locale), locale: locale)
+    }
+
+    static func moreTasks(_ count: Int, locale: Locale) -> String {
+        String(localized: "\(count) görev daha", bundle: PresentationLocalization.bundle(locale), locale: locale)
     }
 
     static func completed(_ count: Int, locale: Locale) -> String {

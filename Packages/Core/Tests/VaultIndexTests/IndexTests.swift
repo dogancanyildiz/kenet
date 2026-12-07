@@ -56,8 +56,8 @@ import VaultFormat
                 "notes/Proje Fikirleri.md",
                 "[[Deniz Arıkan]] [[z/Deniz Arıkan.md]] [[işık]] [[ışık]] [[Çınaraltı Kafe]] [[#Başlık]]\n"
             ),
-            ("journal/2026-01-01.md", "## Events\n- 9:05 Su ^event\n"),
-            ("journal/2026-01-01 2.md", "---\ntype: journal\n---\nKitap\n"),
+            ("diary/2026-01-01.md", "## Events\n- 9:05 Su ^event\n"),
+            ("diary/2026-01-01 2.md", "---\ntype: diary\n---\nKitap\n"),
             ("notes/Okuma Listesi.md", "---\ntype: person\ntype: place\n---\nSu\n"),
             (".hidden/Su.md", "Su"), ("templates/Kitap.md", "Kitap"),
             ("conflicts/Spor.md", "Spor"), ("notes/.hidden/Su.md", "Su"),
@@ -65,28 +65,32 @@ import VaultFormat
         for source in sources.reversed() { try write(root, source.0, source.1) }
         try Data([0xff]).write(to: root.appendingPathComponent("notes/Su.md"))
         let index = try VaultIndex()
-        try index.rebuild(vaultRoot: root)
+        let result = try index.rebuild(vaultRoot: root)
         let snapshot = try index.snapshot()
-        #expect(snapshot.files.count == 9)
+        #expect(snapshot.files.count == 8)
         #expect(snapshot.files.first { $0.path == "notes/Su.md" }?.readable == false)
         #expect(snapshot.blocks.filter { $0.file == "notes/Su.md" }.isEmpty)
         #expect(snapshot.files.first { $0.path == "notes/Okuma Listesi.md" }?.kind == "note")
         #expect(snapshot.blocks.contains { $0.file == "notes/Okuma Listesi.md" && $0.text == "Su" })
-        #expect(snapshot.files.first { $0.path == "journal/2026-01-01 2.md" }?.kind == "note")
-        #expect(snapshot.files.first { $0.path == "journal/2026-01-01.md" }?.kind == "day")
+        // A day copy belongs to its day and reaches the index only by being merged into it.
+        #expect(!snapshot.files.contains { $0.path == "diary/2026-01-01 2.md" })
+        #expect(result.dayCopies == ["diary/2026-01-01 2.md"])
+        #expect(snapshot.files.first { $0.path == "diary/2026-01-01.md" }?.kind == "day")
         #expect(
             snapshot.blocks.filter { $0.identifier == "same" && $0.ownsIdentifier }.map(\.file) == ["a/Deniz Arıkan.md"]
         )
         #expect(snapshot.blocks.first { $0.identifier == "same" && $0.ownsIdentifier }?.firstLine == 5)
         #expect(snapshot.links.first { $0.target == "Deniz Arıkan" }?.resolvedFile == "a/Deniz Arıkan.md")
         #expect(snapshot.links.first { $0.target == "z/Deniz Arıkan" }?.resolvedFile == "z/Deniz Arıkan.md")
-        #expect(snapshot.links.first { $0.target == "işık" }?.resolvedFile == "people/Işık.md")
-        #expect(snapshot.links.first { $0.target == "ışık" }?.resolvedFile == nil)
+        // `I` folds to `ı`, so `Işık` is `ışık` and never `işık`.
+        #expect(snapshot.links.first { $0.target == "ışık" }?.resolvedFile == "people/Işık.md")
+        #expect(snapshot.links.first { $0.target == "işık" }?.resolvedFile == nil)
         #expect(snapshot.links.first { $0.target == "Çınaraltı Kafe" }?.resolvedFile == "places/Çınaraltı Kafe.md")
         #expect(snapshot.files.contains { Array($0.path.utf8) == Array("places/Çınaraltı Kafe.md".utf8) })
         #expect(snapshot.links.first { $0.target.isEmpty }?.resolvedFile == "notes/Proje Fikirleri.md")
-        #expect(try index.entities(named: "işık").count == 1)
-        #expect(try index.entities(named: "ışık").isEmpty)
+        #expect(try index.entities(named: "ışık").count == 1)
+        #expect(try index.entities(named: "IŞIK").count == 1)
+        #expect(try index.entities(named: "işık").isEmpty)
         try withVault { other in
             for source in sources { try write(other, source.0, source.1) }
             try Data([0xff]).write(to: other.appendingPathComponent("notes/Su.md"))

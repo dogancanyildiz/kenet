@@ -1,0 +1,80 @@
+name: iOS derlemesi (test için)
+description: >-
+  Xcode seçimi, paket önbelleği, XcodeGen, proje üretimi, tek simülatör seçimi ve build-for-testing.
+  iOS test işlerinin ortak başlangıcı; çağıran iş önce depoyu çeker (actions/checkout), sonra
+  derlemeden sonra simülatörü açar (simctl bootstatus -b). Her iş tek cihaz ailesini koşar:
+  `family: iphone` ya da `family: ipad`.
+
+inputs:
+  family:
+    description: Seçilecek simülatörün cihaz ailesi ("iphone" / "ipad")
+    required: true
+
+outputs:
+  name:
+    description: Seçilen simülatörün adı
+    value: ${{ steps.sim.outputs.name }}
+  udid:
+    description: Seçilen simülatörün kimliği; sonraki adımlar aygıtı bununla hedefler
+    value: ${{ steps.sim.outputs.udid }}
+
+runs:
+  using: composite
+  steps:
+    - name: Xcode
+      uses: ./.github/actions/xcode
+    - name: Paket önbelleği
+      uses: actions/cache@v6
+      with:
+        # Yalnız paket indirmeleri; derleme ürünleri önbelleklenmez (bayat test paketi riski).
+        # iOS ve macOS işleri aynı anahtarı paylaşır: içerik aynıdır. project.yml anahtara girer:
+        # uygulama paketlerinin (SnapshotTesting) sürümü orada yazılıdır, kilit dosyası repoya girmez.
+        path: ~/Library/Developer/Xcode/DerivedData/**/SourcePackages
+        key: spm-xcode-${{ hashFiles('Packages/Core/Package.resolved', 'project.yml') }}
+        restore-keys: spm-xcode-
+    - name: XcodeGen
+      shell: bash
+      run: brew install xcodegen
+    - name: Projeyi üret
+      shell: bash
+      run: xcodegen generate
+    # Ad ve UDID birlikte seçilir: sonraki adımlar aynı aygıtı kimliğiyle kullanır (aynı adı
+    # taşıyan ikinci bir çalışma zamanı kurulursa hedef belirsizleşmez). Seçim kayıt betiğiyle
+    # ortaktır (.github/scripts/pick-simulator.sh): en eski kurulu iOS runtime'ı. Kapı referansları
+    # kaydedildikleri runtime'da çizmeli; imaj iki runtime taşıyınca (macos-26: iOS 26.2 ve 26.5)
+    # kapı en yenisini, kayıt en eskisini seçiyordu ve SF Pro metin alanları AX3'te eşleşmiyordu.
+    # iPad: referanslar 13 inçlik ekranda çizilir; listede aygıt yoksa betik düşer, başka bir
+    # iPad'e sessizce geçmek görüntüleri değiştirir.
+    - name: Simülatör seç
+      id: sim
+      shell: bash
+      env:
+        FAMILY: ${{ inputs.family }}
+      run: |
+        case "$FAMILY" in
+          iphone) PICK=iPhone ;;
+          ipad) PICK=iPad ;;
+          *) echo "Bilinmeyen cihaz ailesi: '$FAMILY' (iphone ya da ipad)" >&2; exit 1 ;;
+        esac
+        CHOSEN=$(sh .github/scripts/pick-simulator.sh "$PICK")
+        UDID=${CHOSEN%% *}
+        REST=${CHOSEN#* }
+        NAME=${REST% iOS *}
+        echo "name=$NAME" >> "$GITHUB_OUTPUT"
+        echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+        echo "Seçilen simülatör: $REST ($UDID)"
+    # Derleme sırasında simülatör açılmaz: 3 çekirdekli runner'da açılış derlemeyle yarışıyordu
+    # (paralel iki açılışla derleme 19 dk, biriyle 10 dk, açılışsız 4 dk) ve açılış sırasında
+    # CoreSimulator aygıt listesi boş kalabiliyordu. Genel simülatör hedefi aynı ürünü (xctestrun)
+    # verir; test adımları aygıtı kimlikle seçer. Runner ve simülatörler Apple silicon olduğu için
+    # yalnız arm64 derlenir; x86_64 derlemesi süreyi uzatır.
+    - name: iOS derlemesi (test için)
+      shell: bash
+      run: |
+        xcodebuild build-for-testing \
+          -project Kenet.xcodeproj \
+          -scheme Kenet_iOS \
+          -destination "generic/platform=iOS Simulator" \
+          ARCHS=arm64 \
+          CODE_SIGNING_ALLOWED=NO \
+          -quiet

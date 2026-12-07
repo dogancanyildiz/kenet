@@ -11,7 +11,13 @@ struct PlacePin: Identifiable, Sendable {
     let count: Int
     let intensity: Double
     var id: String { entity.file }
-    var radius: Double { 10 + min(14, sqrt(Double(max(0, count))) * 3) }
+    var radius: Double {
+        switch intensity {
+        case ..<0.34: 12
+        case ..<0.67: 17
+        default: count == 0 ? 12 : 22
+        }
+    }
 }
 enum PlacesMapModel {
     static func pins(places: [MapPlace], usage: [EntityUsage]) -> [PlacePin] {
@@ -24,5 +30,14 @@ enum PlacesMapModel {
                 entity: $0.entity, coordinate: $0.coordinate, count: count,
                 intensity: Double(count) / Double(maximum))
         }.sorted { $0.id < $1.id }
+    }
+
+    /// Places the map cannot show yet, by name: the empty map offers them for editing.
+    static func withoutCoordinates(entities: [KnownEntity], places: [MapPlace]) -> [KnownEntity] {
+        let shown = Set(places.filter { $0.coordinate.isValid }.map(\.entity.file))
+        return entities.filter { $0.kind == .place && !shown.contains($0.file) }.sorted {
+            let order = $0.name.localizedStandardCompare($1.name)
+            return order == .orderedSame ? $0.file < $1.file : order == .orderedAscending
+        }
     }
 }

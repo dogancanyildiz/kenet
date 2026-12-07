@@ -1,8 +1,8 @@
 import GRDB
 
 /// The disposable index schema. Any incompatible version is erased, never migrated.
-enum IndexSchema {
-    static let version = 6
+public enum IndexSchema {
+    public static let version = 10
     static func prepare(_ database: DatabaseQueue) throws {
         let actual = try database.read { try Int.fetchOne($0, sql: "PRAGMA user_version") ?? 0 }
         guard actual != version else { return }
@@ -16,13 +16,18 @@ enum IndexSchema {
                 CREATE TABLE entity_type_state (signature TEXT NOT NULL);
                 CREATE TABLE files (
                     path TEXT PRIMARY KEY, kind TEXT NOT NULL, date TEXT, modified REAL NOT NULL,
-                    size INTEGER NOT NULL, digest TEXT NOT NULL, readable BOOLEAN NOT NULL);
+                    size INTEGER NOT NULL, digest TEXT NOT NULL, readable BOOLEAN NOT NULL,
+                    changed REAL NOT NULL, inode INTEGER NOT NULL, verified REAL NOT NULL);
                 CREATE INDEX file_dates ON files(date);
                 CREATE TABLE entities (
                     file TEXT PRIMARY KEY REFERENCES files(path), kind TEXT NOT NULL, name TEXT NOT NULL,
                     qualifier TEXT, comparisonKey TEXT NOT NULL, goalKey TEXT, period TEXT,
                     goalKind TEXT, target TEXT, unit TEXT);
                 CREATE INDEX entity_names ON entities(comparisonKey);
+                CREATE TABLE entity_fields (
+                    file TEXT NOT NULL REFERENCES entities(file),
+                    key TEXT NOT NULL, kind TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY(file, key));
+                CREATE INDEX entity_field_kinds ON entity_fields(kind);
                 CREATE TABLE aliases (
                     file TEXT NOT NULL REFERENCES entities(file), ordinal INTEGER NOT NULL,
                     name TEXT NOT NULL, comparisonKey TEXT NOT NULL, PRIMARY KEY(file, ordinal));

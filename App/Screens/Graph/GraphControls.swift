@@ -1,110 +1,102 @@
 import SwiftUI
 
 struct GraphControls: View {
-    let maximumWeight: Int
     @Binding var filter: GraphFilter
     @Binding var zoom: Double
     @Binding var pan: CGSize
+
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            periodMenu
-            weightRow
-                .font(.ink.meta)
-                .foregroundStyle(Color.ink.secondaryText)
-            zoomBar
+        Group {
+            if filter.scope == .all {
+                // Şafak drawing: the period tabs on the left, the zoom icons on the right of one row.
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 10) {
+                        periodTabs
+                        zoomBar(namesCenter: true)
+                    }
+                } else {
+                    HStack(alignment: .center, spacing: 8) {
+                        periodTabs.fixedSize()
+                        Spacer(minLength: 0)
+                        zoomBar(namesCenter: false)
+                    }
+                }
+            } else {
+                // A day's own graph is the whole day: no period; "Ortala" carries its word.
+                HStack(spacing: 4) {
+                    zoomBar(namesCenter: true)
+                    Spacer(minLength: 0)
+                }
+            }
         }
         .padding(.horizontal, InkSpacing.margin)
-        .padding(.vertical, InkSpacing.margin)
+        .padding(.vertical, 8)
     }
 
-    /// Four choices: labeled menu, left-aligned under the manşet.
-    private var periodMenu: some View {
-        InkLabeledMenu(
-            "Dönem", selection: $filter.period,
-            options: [
-                InkMenuOption("Son 30 gün", value: GraphPeriod.month),
-                InkMenuOption("Son 90 gün", value: GraphPeriod.quarter),
-                InkMenuOption("Son 365 gün", value: GraphPeriod.year),
-                InkMenuOption("Tümü", value: GraphPeriod.all),
-            ], identifier: "menu.graph.period")
+    private var periodTabs: some View {
+        InkTabs(
+            selection: $filter.period,
+            items: [
+                InkTabItem("Bu ay", value: .month, identifier: "tab.graph.month"),
+                InkTabItem("3 ay", value: .quarter, identifier: "tab.graph.quarter"),
+                InkTabItem("Yıl", value: .year, identifier: "tab.graph.year"),
+            ], identifier: "tabs.graph.period")
     }
 
-    private var weightLabel: some View {
-        Text("En az \(filter.minimumWeight) ortak gün")
-            .font(.ink.meta)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private var weightStepper: some View {
-        Stepper(
-            value: $filter.minimumWeight,
-            in: 1...max(maximumWeight, filter.minimumWeight)
-        ) {
-            EmptyView()
-        }
-        .labelsHidden()
-        .accessibilityLabel(
-            Text("En az \(filter.minimumWeight) ortak gün"))
-    }
-
-    @ViewBuilder private var weightRow: some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 8) {
-                weightLabel
-                weightStepper
-            }
-        } else {
-            HStack(alignment: .center, spacing: 8) {
-                weightLabel
-                Spacer(minLength: 8)
-                weightStepper
-            }
-        }
-    }
-
-    private var zoomBar: some View {
+    /// Zoom out, zoom in and center in text ink (controls, not links).
+    private func zoomBar(namesCenter: Bool) -> some View {
         HStack(spacing: 4) {
             Button {
                 zoom = max(0.2, zoom / 1.25)
             } label: {
                 Label("Uzaklaştır", systemImage: "minus.magnifyingglass")
-                    .foregroundStyle(Color.ink.accent)
+                    .labelStyle(.iconOnly)
+                    .foregroundStyle(Color.ink.text)
                     .tapTarget()
             }
             Button {
                 zoom = min(5, zoom * 1.25)
             } label: {
                 Label("Yakınlaştır", systemImage: "plus.magnifyingglass")
-                    .foregroundStyle(Color.ink.accent)
+                    .labelStyle(.iconOnly)
+                    .foregroundStyle(Color.ink.text)
                     .tapTarget()
             }
             Button {
                 zoom = 1
                 pan = .zero
             } label: {
-                Label("Ortala", systemImage: "scope")
-                    .foregroundStyle(Color.ink.accent)
-                    .tapTarget()
+                Group {
+                    if namesCenter {
+                        Label("Ortala", systemImage: "scope")
+                            .labelStyle(.titleAndIcon)
+                            .font(.subheadline.weight(.semibold))
+                    } else {
+                        Label("Ortala", systemImage: "scope").labelStyle(.iconOnly)
+                    }
+                }
+                .foregroundStyle(Color.ink.text)
+                .tapTarget()
             }
-            Spacer(minLength: 0)
         }
-        .labelStyle(.iconOnly)
         .buttonStyle(.borderless)
     }
 }
 
-/// Node-kind filter on the manşet row: a menu of three switches (people, places, days).
-/// The icon turns accent while the choice differs from the default filter.
+/// Node-kind filter on the manşet row: a menu of switches (people, places, then one per custom
+/// type of the vault); days are always drawn. The icon turns accent while the choice differs from the default filter.
 struct GraphFilterMenu: View {
     @Binding var filter: GraphFilter
+    /// The vault's custom types, in catalog order.
+    var types: [EntityTypeChoice] = []
 
-    /// Pure rule (unit-tested): only the node kinds count, not period or weight.
+    /// Pure rule (unit-tested): only the entity kinds count, not the period.
     static func isActive(_ filter: GraphFilter) -> Bool {
         let standard = GraphFilter()
         return filter.people != standard.people || filter.places != standard.places
-            || filter.days != standard.days
+            || filter.customTypes != standard.customTypes
     }
 
     var body: some View {
@@ -115,7 +107,19 @@ struct GraphFilterMenu: View {
             Group {
                 Toggle("Kişiler", isOn: $filter.people)
                 Toggle("Konumlar", isOn: $filter.places)
-                Toggle("Günler", isOn: $filter.days)
+                if !types.isEmpty {
+                    Section {
+                        ForEach(types) { type in
+                            Toggle(
+                                isOn: Binding(
+                                    get: { filter.showsCustomType(type.id) },
+                                    set: { filter.setCustomType(type.id, $0) })
+                            ) {
+                                Text(verbatim: type.plural)
+                            }
+                        }
+                    }
+                }
             }
             // Several kinds are usually switched in one go: keep the menu open (iOS only API).
             #if os(iOS)

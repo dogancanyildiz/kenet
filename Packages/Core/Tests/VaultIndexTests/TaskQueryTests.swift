@@ -6,10 +6,12 @@ import VaultFormat
 @testable import VaultIndex
 
 struct TaskQueryTests {
+    private static let noTasks = TaskGroupEntries(overdue: [], today: [], upcoming: [], undated: [])
+
     @Test func overdueTodayUpcomingAndUndatedQueriesRespectStatusAndDay() throws {
         try withVault { root in
             try write(
-                root, "journal/2026-10-01.md",
+                root, "diary/2026-10-01.md",
                 """
                 ## Tasks
                 - [ ] late 📅 2026-10-01 ^late
@@ -28,16 +30,7 @@ struct TaskQueryTests {
             #expect(try index.overdueTasks(asOf: day).map(\.identifier) == ["late"])
             #expect(try index.tasks(dueOn: day).map(\.identifier) == ["today"])
             #expect(try index.tasks(dueOn: CalendarDate("2026-10-01")!).count == 3)
-            let groups = try index.upcomingTasks(from: day)
-            #expect(groups.map(\.date.description) == ["2026-10-03", "2026-10-05"])
-            #expect(groups.map { $0.tasks.map(\.identifier) } == [["today"], ["later", "other"]])
-            #expect(try index.undatedOpenTasks().map(\.identifier) == ["undated", "invalid", "note"])
-            #expect(
-                try index.tasksCreated(on: CalendarDate("2026-10-01")!).map(\.identifier) == [
-                    "undated", "invalid", "finished",
-                ])
-            #expect(try index.tasksCreated(on: day).isEmpty)
-            #expect(try index.search("2026-13-40").contains { $0.file.hasPrefix("journal/") })
+            #expect(try index.search("2026-13-40").contains { $0.file.hasPrefix("diary/") })
         }
     }
 
@@ -78,9 +71,12 @@ struct TaskQueryTests {
                 """)
             let index = try VaultIndex()
             try index.rebuild(vaultRoot: root)
-            #expect(try index.openTasks(linkedTo: "people/Deniz.md").map(\.identifier) == ["open", "child"])
-            #expect(try index.openTasks(linkedTo: "people/Missing.md").isEmpty)
-            #expect(try index.projects() == ["closed", "ilk", "nested"])
+            let today = CalendarDate("2026-09-27")!
+            #expect(
+                try index.taskGroups(today: today, scope: TaskScope(linkedTo: "people/Deniz.md")).undated
+                    .map(\.block.identifier) == ["open", "child"])
+            #expect(try index.taskGroups(today: today, scope: TaskScope(linkedTo: "people/Missing.md")) == Self.noTasks)
+            #expect(try index.taskProjects() == ["closed", "ilk", "nested"])
         }
     }
 
@@ -91,7 +87,7 @@ struct TaskQueryTests {
                 "- [ ] A #project/Café\n- [x] B #project/café\n- [ ] C #project/CAFÉ\n- [ ] D #project/Café/mobile")
             let index = try VaultIndex()
             try index.rebuild(vaultRoot: root)
-            #expect(try index.projects() == ["CAFÉ", "Café/mobile"])
+            #expect(try index.taskProjects() == ["CAFÉ", "Café/mobile"])
         }
     }
 
@@ -104,8 +100,10 @@ struct TaskQueryTests {
             try index.overdueTasks(asOf: CalendarDate("2026-09-27")!).allSatisfy {
                 !["done", "cancelled"].contains($0.status)
             })
-        #expect(try !index.openTasks(linkedTo: "people/Deniz Arıkan.md").isEmpty)
-        #expect(try !index.projects().isEmpty)
+        let linked = try index.taskGroups(
+            today: CalendarDate("2026-09-27")!, scope: TaskScope(linkedTo: "people/Deniz Arıkan.md"))
+        #expect(linked != Self.noTasks)
+        #expect(try !index.taskProjects().isEmpty)
     }
 
     @Test func schemaThreeIsErasedAndTaskIndexesExist() throws {
@@ -115,7 +113,7 @@ struct TaskQueryTests {
             try old.write { try $0.execute(sql: "CREATE TABLE old_data (value TEXT); PRAGMA user_version=3") }
             let index = try VaultIndex(databaseURL: url)
             #expect(try index.files().isEmpty)
-            #expect(try index.database.read { try Int.fetchOne($0, sql: "PRAGMA user_version") } == 6)
+            #expect(try index.database.read { try Int.fetchOne($0, sql: "PRAGMA user_version") } == IndexSchema.version)
             #expect(try index.database.read { try $0.tableExists("old_data") } == false)
             #expect(
                 try index.database.read {
@@ -151,7 +149,7 @@ struct TaskQueryTests {
 
     @Test func taskFieldChangesRefreshToTheSameSnapshotAsRebuild() throws {
         try withVault { root in
-            let path = "journal/2026-10-01.md"
+            let path = "diary/2026-10-01.md"
             try write(root, path, "- [ ] x 📅 2026-10-05 #project/old ^task")
             let index = try VaultIndex()
             try index.rebuild(vaultRoot: root)

@@ -6,12 +6,15 @@ enum InkSheetConfirmation: Equatable, Sendable {
     case save
     /// "Oluştur": the sheet opens a new record.
     case create
+    /// "Taşı": the sheet moves an existing item to another location.
+    case move
 
     /// String Catalog key.
     var catalogKey: String {
         switch self {
         case .save: "Kaydet"
         case .create: "Oluştur"
+        case .move: "Taşı"
         }
     }
 }
@@ -21,7 +24,7 @@ enum InkSheetChrome {
     enum Button: Equatable, Sendable {
         /// Left, editing sheet: "Vazgeç".
         case cancel
-        /// Right, editing sheet: "Kaydet" / "Oluştur".
+        /// Right, editing sheet: "Kaydet" / "Oluştur" / "Taşı".
         case confirm
         /// Right, read-only sheet: "Kapat".
         case close
@@ -30,6 +33,24 @@ enum InkSheetChrome {
     /// String Catalog keys, defined once for every sheet. "Bitti" is not used.
     static let cancelKey = "Vazgeç"
     static let closeKey = "Kapat"
+
+    /// iOS: the sheet's title is an inline large title in the system bar, on the row of
+    /// "Kapat" / "Vazgeç" (drawing: Ayarlar). Mac keeps the manşet in the page.
+    #if os(iOS)
+        static let titleInBar = true
+    #else
+        static let titleInBar = false
+    #endif
+
+    /// Mac sheet minimum width (pt). Without an explicit size a `List` reports ~0 ideal height
+    /// and the sheet collapses to a title bar (entity edit).
+    static let macMinWidth: CGFloat = 480
+    /// Mac sheet ideal width (pt).
+    static let macIdealWidth: CGFloat = 520
+    /// Mac sheet minimum height (pt): enough for the serif manşet plus a short form.
+    static let macMinHeight: CGFloat = 360
+    /// Mac sheet ideal height (pt).
+    static let macIdealHeight: CGFloat = 480
 
     static func token(for button: Button, isEnabled: Bool = true) -> InkButtonChrome.Token {
         // "Vazgeç" is secondary text while enabled, so its disabled state steps down to the
@@ -53,6 +74,9 @@ enum InkSheetChrome {
     /// Buttons of a cancel-only sheet: "Vazgeç" alone, or nothing once the page holds the only
     /// way out (`showsCancel == false`). There is never a confirm word.
     static func cancelOnlyButtons(showsCancel: Bool) -> [Button] { showsCancel ? [.cancel] : [] }
+
+    /// Mac sheets need a non-zero proposed height so `List` / `ScrollView` content lays out.
+    static func macContentFits(minHeight: CGFloat) -> Bool { minHeight >= macMinHeight }
 }
 
 extension View {
@@ -60,13 +84,17 @@ extension View {
     /// system title, accent tint for system controls, and a plain-text toolbar: "Vazgeç" on the
     /// left, one confirm word on the right. No glass capsule, no filled button.
     ///
+    /// On Mac the system window title is removed (serif manşet only), the action words sit on a
+    /// bottom paper bar (leading cancel, trailing confirm), and a non-zero ideal size keeps
+    /// `List` bodies from collapsing. iPhone keeps the top toolbar placements.
+    ///
     /// Apply to the sheet's content **inside** its `NavigationStack`. The serif manşet is the
     /// content's first scrolled child (`InkPageTitleRow(title)` in a `List`,
     /// `InkPageTitle(title)` in a `ScrollView`), or use ``InkSheetScaffold`` which adds it.
     ///
     /// - Parameters:
     ///   - title: navigation title (not drawn; feeds accessibility and the Mac window).
-    ///   - confirm: `.save` ("Kaydet") or `.create` ("Oluştur").
+    ///   - confirm: `.save` ("Kaydet"), `.create` ("Oluştur") or `.move` ("Taşı").
     ///   - isConfirmEnabled: `false` while the form is invalid or unchanged.
     ///   - isBusy: `true` while writing; confirm is disabled and shows progress.
     ///   - isCancelEnabled: `false` while "Vazgeç" must not be used (a write in flight); the
@@ -88,7 +116,7 @@ extension View {
                     isCancelEnabled: isCancelEnabled, cancelIdentifier: cancelIdentifier,
                     confirmIdentifier: confirmIdentifier, onCancel: onCancel, onConfirm: onConfirm))
         )
-        .inkPageNavigationTitle(title)
+        .inkSheetNavigationTitle(title)
     }
 
     /// Editing sheet chrome with a non-localized title (e.g. an entity name).
@@ -105,24 +133,34 @@ extension View {
                     isCancelEnabled: isCancelEnabled, cancelIdentifier: cancelIdentifier,
                     confirmIdentifier: confirmIdentifier, onCancel: onCancel, onConfirm: onConfirm))
         )
-        .inkPageNavigationTitle(verbatim: title)
+        .inkSheetNavigationTitle(verbatim: title)
     }
 
     /// Read-only sheet chrome: same background and title rules, one button: "Kapat" on the
-    /// right (also Esc). `onClose: nil` dismisses.
+    /// right (also Esc). `onClose: nil` dismisses. `titleInBar: false` leaves the bar to "Kapat":
+    /// the page draws its own title under it (task detail: the task's text).
     func inkSheet(
-        _ title: LocalizedStringKey, closeIdentifier: String? = nil, onClose: (() -> Void)? = nil
+        _ title: LocalizedStringKey, closeIdentifier: String? = nil, onClose: (() -> Void)? = nil,
+        titleInBar: Bool = true
     ) -> some View {
-        modifier(InkSheetModifier(kind: .reading(closeIdentifier: closeIdentifier, onClose: onClose)))
-            .inkPageNavigationTitle(title)
+        modifier(
+            InkSheetModifier(
+                kind: .reading(closeIdentifier: closeIdentifier, onClose: onClose), allowsBarTitle: titleInBar)
+        )
+        .inkSheetNavigationTitle(title, titleInBar: titleInBar)
     }
 
-    /// Read-only sheet chrome with a non-localized title.
+    /// Read-only sheet chrome with a non-localized title. `titleInBar: false` keeps the title
+    /// in the page under "Kapat": a long user title (a calendar event's) would meet the word.
     func inkSheet(
-        verbatim title: String, closeIdentifier: String? = nil, onClose: (() -> Void)? = nil
+        verbatim title: String, closeIdentifier: String? = nil, onClose: (() -> Void)? = nil,
+        titleInBar: Bool = true
     ) -> some View {
-        modifier(InkSheetModifier(kind: .reading(closeIdentifier: closeIdentifier, onClose: onClose)))
-            .inkPageNavigationTitle(verbatim: title)
+        modifier(
+            InkSheetModifier(
+                kind: .reading(closeIdentifier: closeIdentifier, onClose: onClose), allowsBarTitle: titleInBar)
+        )
+        .inkSheetNavigationTitle(verbatim: title, titleInBar: titleInBar)
     }
 
     /// Cancel-only sheet chrome: same background and title rules, one button: "Vazgeç" on the
@@ -146,7 +184,7 @@ extension View {
                     cancelIdentifier: cancelIdentifier, showsCancel: showsCancel,
                     isCancelEnabled: isCancelEnabled, onCancel: onCancel))
         )
-        .inkPageNavigationTitle(title)
+        .inkSheetNavigationTitle(title)
     }
 
     /// Cancel-only sheet chrome with a non-localized title.
@@ -160,7 +198,7 @@ extension View {
                     cancelIdentifier: cancelIdentifier, showsCancel: showsCancel,
                     isCancelEnabled: isCancelEnabled, onCancel: onCancel))
         )
-        .inkPageNavigationTitle(verbatim: title)
+        .inkSheetNavigationTitle(verbatim: title)
     }
 
     /// Accent tint for system controls (`Toggle`, `Stepper`, `DatePicker`, `ProgressView`).
@@ -218,144 +256,61 @@ struct InkSheetScaffold<Content: View>: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .modifier(InkSheetModifier(kind: kind))
-        .inkPageNavigationTitle(title)
-    }
-}
-
-/// Background, tint and toolbar of a sheet. The title modifier is applied by the callers above.
-struct InkSheetModifier: ViewModifier {
-    enum Kind {
-        case editing(
-            confirm: InkSheetConfirmation, isConfirmEnabled: Bool, isBusy: Bool,
-            isCancelEnabled: Bool = true, cancelIdentifier: String?, confirmIdentifier: String?,
-            onCancel: (() -> Void)?, onConfirm: () -> Void)
-        case reading(closeIdentifier: String?, onClose: (() -> Void)?)
-        case cancelOnly(
-            cancelIdentifier: String?, showsCancel: Bool, isCancelEnabled: Bool,
-            onCancel: (() -> Void)?)
-    }
-
-    let kind: Kind
-    @Environment(\.dismiss) private var dismiss
-
-    func body(content: Content) -> some View {
-        content
-            .inkPage()
-            .inkToggle()
-            .presentationBackground(Color.ink.paper)
-            .toolbar {
-                // iOS 26 draws every toolbar item in a glass capsule; hiding the shared
-                // background leaves the plain word while keeping the system placements.
-                switch kind {
-                case .editing(
-                    let confirm, let isConfirmEnabled, let isBusy, let isCancelEnabled,
-                    let cancelIdentifier, let confirmIdentifier, let onCancel, let onConfirm):
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button {
-                            if let onCancel { onCancel() } else { dismiss() }
-                        } label: {
-                            Text(LocalizedStringKey(InkSheetChrome.cancelKey))
-                        }
-                        .buttonStyle(InkSheetButtonStyle(button: .cancel))
-                        .disabled(!isCancelEnabled)
-                        .inkSheetShortcut(.cancelAction)
-                        .inkAccessibilityIdentifier(cancelIdentifier)
-                    }
-                    .sharedBackgroundVisibility(.hidden)
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button(action: onConfirm) {
-                            Text(LocalizedStringKey(confirm.catalogKey))
-                                .opacity(InkSheetChrome.showsProgress(isBusy: isBusy) ? 0 : 1)
-                                .overlay {
-                                    if InkSheetChrome.showsProgress(isBusy: isBusy) {
-                                        ProgressView().controlSize(.small)
-                                    }
-                                }
-                        }
-                        .buttonStyle(InkSheetButtonStyle(button: .confirm))
-                        .disabled(
-                            !InkSheetChrome.isConfirmEnabled(
-                                isEnabled: isConfirmEnabled, isBusy: isBusy)
-                        )
-                        .inkSheetShortcut(.defaultAction)
-                        .inkAccessibilityIdentifier(confirmIdentifier)
-                    }
-                    .sharedBackgroundVisibility(.hidden)
-                case .reading(let closeIdentifier, let onClose):
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button {
-                            if let onClose { onClose() } else { dismiss() }
-                        } label: {
-                            Text(LocalizedStringKey(InkSheetChrome.closeKey))
-                        }
-                        .buttonStyle(InkSheetButtonStyle(button: .close))
-                        .inkSheetShortcut(.cancelAction)
-                        .inkAccessibilityIdentifier(closeIdentifier)
-                    }
-                    .sharedBackgroundVisibility(.hidden)
-                case .cancelOnly(
-                    let cancelIdentifier, let showsCancel, let isCancelEnabled, let onCancel):
-                    if InkSheetChrome.cancelOnlyButtons(showsCancel: showsCancel).contains(.cancel) {
-                        InkSheetCancelItem(
-                            identifier: cancelIdentifier, isEnabled: isCancelEnabled,
-                            action: { if let onCancel { onCancel() } else { dismiss() } })
-                    }
-                }
-            }
-    }
-}
-
-/// "Vazgeç" of a cancel-only sheet: the same word, placement, Esc shortcut and capsule-free
-/// drawing as the editing sheet's cancel button.
-private struct InkSheetCancelItem: ToolbarContent {
-    var identifier: String?
-    var isEnabled: Bool
-    var action: () -> Void
-
-    var body: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button(action: action) {
-                Text(LocalizedStringKey(InkSheetChrome.cancelKey))
-            }
-            .buttonStyle(InkSheetButtonStyle(button: .cancel))
-            .disabled(!isEnabled)
-            .inkSheetShortcut(.cancelAction)
-            .inkAccessibilityIdentifier(identifier)
-        }
-        .sharedBackgroundVisibility(.hidden)
-    }
-}
-
-/// Plain-text toolbar word: token color, no capsule, 44 pt target.
-private struct InkSheetButtonStyle: ButtonStyle {
-    var button: InkSheetChrome.Button
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        let token =
-            configuration.isPressed
-            ? InkButtonChrome.Token.text : InkSheetChrome.token(for: button, isEnabled: isEnabled)
-        return configuration.label
-            .font(Font.ink.byline)
-            .fontWeight(InkSheetChrome.isEmphasized(button) ? .semibold : .regular)
-            .foregroundStyle(InkButtonChrome.color(for: token))
-            .lineLimit(1)
-            .fixedSize()
-            .frame(minHeight: InkButtonChrome.minimumHeight)
-            .contentShape(Rectangle())
-            // A bar is one fixed-height row: like the quick-entry chrome, the words stop at AX2.
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        // A byline keeps the title in the page (drawing: Günü kapat, "Adım 1/3" under it).
+        .modifier(InkSheetModifier(kind: kind, allowsBarTitle: byline == nil))
+        .inkSheetNavigationTitle(title, titleInBar: kind.isReading && byline == nil)
     }
 }
 
 extension View {
-    /// Esc / Return on Mac sheets. iOS keeps the system behavior of the toolbar placements.
-    @ViewBuilder fileprivate func inkSheetShortcut(_ shortcut: KeyboardShortcut) -> some View {
+    /// Sheet navigation title: on iPhone the system bar title is set then hidden (back history).
+    /// On Mac the sans title must be an explicit blank: leaving it unset lets the stack infer the
+    /// manşet text into the toolbar; the default title item is also removed.
+    @ViewBuilder func inkSheetNavigationTitle(
+        _ title: LocalizedStringKey, titleInBar: Bool = false
+    ) -> some View {
         #if os(macOS)
-            keyboardShortcut(shortcut)
+            navigationTitle(" ")
+                .toolbar(removing: .title)
         #else
-            self
+            if titleInBar {
+                inkSheetBarNavigationTitle(title)
+            } else {
+                inkPageNavigationTitle(title)
+            }
         #endif
+    }
+
+    @ViewBuilder func inkSheetNavigationTitle(
+        verbatim title: String, titleInBar: Bool = false
+    ) -> some View {
+        #if os(macOS)
+            navigationTitle(" ")
+                .toolbar(removing: .title)
+        #else
+            if titleInBar {
+                inkSheetBarNavigationTitle(verbatim: title)
+            } else {
+                inkPageNavigationTitle(verbatim: title)
+            }
+        #endif
+    }
+
+    /// Closures that dismiss the outermost sheet, not a pushed navigation destination.
+    /// Search sets this so a nested note can expose "Kapat" that closes the whole sheet.
+    func inkSheetDismissAction(_ action: @escaping @MainActor @Sendable () -> Void) -> some View {
+        environment(\.inkSheetDismissAction, action)
+    }
+}
+
+/// Dismisses the sheet presentation (not a `NavigationStack` push). Default is `nil`.
+private struct InkSheetDismissActionKey: EnvironmentKey {
+    static let defaultValue: (@MainActor @Sendable () -> Void)? = nil
+}
+
+extension EnvironmentValues {
+    var inkSheetDismissAction: (@MainActor @Sendable () -> Void)? {
+        get { self[InkSheetDismissActionKey.self] }
+        set { self[InkSheetDismissActionKey.self] = newValue }
     }
 }

@@ -1,29 +1,25 @@
 import VaultFormat
 import VaultIndex
 
-struct GraphInput: Sendable {
-    struct Day: Sendable {
-        let date: CalendarDate
-        let mentions: [String: Int]
-    }
+struct GraphInput: Sendable, Equatable {
+    typealias Day = GraphMentions.Day
+    /// Built-in entity kinds the graph always reads; custom types join them on request.
+    static let kinds: Set<String> = ["person", "place"]
+    var relations: [Relation] = []
     var entities: [EntitySummary] = []
     var totals: [String: Int] = [:]
     var days: [Day] = []
+    /// Custom type ID to its singular name, for each custom type read.
+    var typeNames: [String: String] = [:]
     init() {}
-    init(snapshot: IndexSnapshot, entities: [EntitySummary]) {
-        self.entities = entities
-        let known = Set(entities.map(\.id))
-        let dates = Dictionary(
-            uniqueKeysWithValues: snapshot.files.compactMap { file -> (String, CalendarDate)? in
-                guard file.kind == "day", let date = file.date.flatMap(CalendarDate.init) else { return nil }
-                return (file.path, date)
-            })
-        var days: [CalendarDate: [String: Int]] = [:]
-        for link in snapshot.links {
-            guard let target = link.resolvedFile, known.contains(target) else { continue }
-            totals[target, default: 0] += 1
-            if let date = dates[link.file] { days[date, default: [:]][target, default: 0] += 1 }
-        }
-        self.days = days.map { Day(date: $0.key, mentions: $0.value) }.sorted { $0.date < $1.date }
+    /// - Parameters:
+    ///   - entities: The read model's entities; only ``kinds`` and the types of `typeNames` are kept.
+    ///   - typeNames: The custom types read, by ID (none: people and places only).
+    init(entities: [EntitySummary], mentions: GraphMentions, typeNames: [String: String] = [:]) {
+        let kinds = Self.kinds.union(typeNames.keys)
+        self.entities = entities.filter { kinds.contains($0.kind) }
+        totals = mentions.totals
+        days = mentions.days
+        self.typeNames = typeNames
     }
 }

@@ -17,9 +17,15 @@ public enum EntityRecognizer {
         scan(text, entities: entities, context: context).unknown
     }
 
-    static func scan(_ text: String, entities: [KnownEntity], context: RecognitionContext)
-        -> (known: [Mention], unknown: [UnknownMention])
-    {
+    /// Whether a spelling is recognized only after an at sign: one made of decimal digits alone, such as
+    /// `12` or `2026`. Callers that write a picked name into text keep its at sign when this holds.
+    public static func needsExplicitMention(_ spelling: String) -> Bool {
+        !spelling.isEmpty && spelling.allSatisfy(RecognitionLine.digit)
+    }
+
+    static func scan(
+        _ text: String, entities: [KnownEntity], context: RecognitionContext
+    ) -> (known: [Mention], unknown: [UnknownMention]) {
         var patterns: [String: [NamePattern]] = [:]
         for entity in entities {
             for (index, spelling) in ([entity.name] + entity.aliases).enumerated() {
@@ -34,9 +40,12 @@ public enum EntityRecognizer {
         var unknown: [UnknownMention] = []
         let document = RawDocument(bytes: text.utf8)
         var scanner = RecognitionScanner(document: document)
+        // A task's marker, checkbox, fields and identifier and an event's clock are never the user's words.
+        let regions = LineTextRegion.regions(in: document)
         for (number, raw) in document.lines.enumerated() {
-            let line = RecognitionLine(
-                raw.content, excluded: scanner.excludedBytes(raw.content, insideFence: context.insideFence))
+            var excluded = scanner.excludedBytes(raw.content, insideFence: context.insideFence)
+            regions[number]?.exclude(from: &excluded)
+            let line = RecognitionLine(raw.content, excluded: excluded)
             var start = 0
             while start < line.characters.count {
                 let explicit = line.isExplicit(at: start)
@@ -46,9 +55,13 @@ public enum EntityRecognizer {
                     start += 1
                     continue
                 }
-                let options = patterns[String(line.characters[start]).lowercased()] ?? []
+                let options = patterns[nameComparisonFold(String(line.characters[start]))] ?? []
                 let matches = options.compactMap { pattern -> (NamePattern, Int)? in
-                    pattern.end(in: line, from: start).map { (pattern, $0) }
+                    // A digit-only spelling is a number wherever it is written plainly; only `@` makes it a name.
+                    guard explicit || !pattern.isDigitOnly, let end = pattern.end(in: line, from: start) else {
+                        return nil
+                    }
+                    return (pattern, end)
                 }
                 if !matches.isEmpty {
                     for end in Set(matches.map { $0.1 }) {

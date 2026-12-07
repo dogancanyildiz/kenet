@@ -20,7 +20,7 @@ struct DateTokens: Sendable {
     let bytes: [UInt8]
     let tokens: [DateToken]
 
-    init(_ text: String) {
+    init(_ text: String, excluding excluded: [Range<Int>] = []) {
         bytes = Array(text.utf8)
         let document = RawDocument(bytes: bytes)
         var scanner = RecognitionScanner(document: document)
@@ -66,11 +66,14 @@ struct DateTokens: Sendable {
                 let mention = explicit || continuation
                 mentionWords = mention && characters[start].isUppercase ? (explicit ? 1 : mentionWords + 1) : 0
                 mentionEnd = range.upperBound
-                if !mention, !range.contains(where: { mask[$0] }) {
+                let originalRange = (range.lowerBound + offset)..<(range.upperBound + offset)
+                if !mention, !range.contains(where: { mask[$0] }),
+                    !excluded.contains(where: { $0.overlaps(originalRange) })
+                {
                     result.append(
                         DateToken(
                             text: String(characters[start..<index]),
-                            range: (range.lowerBound + offset)..<(range.upperBound + offset)))
+                            range: originalRange))
                 }
             }
             offset += line.content.count + (line.ending?.bytes.count ?? 0)
@@ -80,6 +83,20 @@ struct DateTokens: Sendable {
 
     static func word(_ character: Character) -> Bool {
         character.isLetter || character.isNumber || character == "_"
+    }
+
+    /// A Turkish dative or ablative ending after a weekday or month name belongs to the
+    /// expression; other endings, other words and numeric dates keep their suffix as text.
+    func includingCaseSuffix(_ match: DateMatch) -> DateMatch {
+        guard match.end < tokens.count else { return match }
+        let name = tokens[match.end - 1]
+        let suffix = tokens[match.end]
+        let names = (DateWords.weekdays[.turkish]! + DateWords.months[.turkish]!).joined()
+        let apostrophe = bytes[name.range.upperBound..<suffix.range.lowerBound]
+        guard names.contains(name.key(.turkish)), DateWords.caseSuffixes.contains(suffix.key(.turkish)),
+            apostrophe.elementsEqual([39]) || apostrophe.elementsEqual([0xE2, 0x80, 0x99])
+        else { return match }
+        return DateMatch(end: match.end + 1, date: match.date, confidence: match.confidence)
     }
 
     func phrase(_ words: [String], at start: Int, language: Language) -> Int? {

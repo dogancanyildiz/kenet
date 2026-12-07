@@ -19,9 +19,12 @@ struct TimelineDrag {
 final class TimelineModel {
     enum Grouping: String, CaseIterable { case project, person, none }
     enum Scale: String, CaseIterable {
-        case week, month, quarter
+        case day, week, month, quarter
+        /// The chart's grouping menu belongs to the bar chart; the Gün and Hafta boards have no groups.
+        var showsGrouping: Bool { self == .month || self == .quarter }
         var daysAcross: Int {
             switch self {
+            case .day: 1
             case .week: 7
             case .month: 30
             case .quarter: 113
@@ -54,11 +57,48 @@ final class TimelineModel {
         visibleRange = (tasks.day.addingDays(-28) ?? tasks.day)...(tasks.day.addingDays(84) ?? tasks.day)
     }
 
+    /// The timeline's rows across `bounds`
+    /// (``IndexStore/computeTimelineTasks(from:to:today:scope:)``), nil until the first answer; a
+    /// reload keeps the previous rows until then. The visible window moves within them.
+    private(set) var rows: [TaskRow]?
+
+    /// The Gün board's day (its events), nil off the day scale and until the first answer.
+    private(set) var daySummary: DaySummary?
+
+    /// Rows are in and, on the day scale, the day's summary too.
+    var isLoaded: Bool { rows != nil && (scale != .day || daySummary != nil) }
+
+    /// Loads `date`'s summary for the Gün board; any other scale clears it.
+    func loadDay(_ date: CalendarDate) async {
+        guard scale == .day else {
+            daySummary = nil
+            return
+        }
+        daySummary = nil
+        daySummary = try? await store.computeDay(on: date)
+    }
+
+    /// What the timeline asks the index for; a write, a filter or a new day asks again.
+    var request: TaskListRequest { TaskListRequest(scope: tasks.scope, day: today, updated: store.lastUpdated) }
+
+    /// Asks for `request`'s rows; a reload cancelled or outlived by its vault leaves them as they were.
+    func load() async {
+        let request = self.request
+        let day = request.day
+        let projects = try? await store.computeProjects()
+        if let loaded = try? await store.computeTimelineTasks(
+            from: day.addingDays(-365) ?? day, to: day.addingDays(365) ?? day, today: day, scope: request.scope)
+        {
+            if let projects { tasks.projects = projects }
+            rows = loaded
+        }
+    }
+
     var undated: [TaskRow] {
-        tasks.filtered.filter { $0.rawStatus != "-" && $0.start == nil && $0.due == nil }.sorted(by: KanbanModel.order)
+        (rows ?? []).filter { $0.rawStatus != "-" && $0.start == nil && $0.due == nil }.sorted(by: KanbanModel.order)
     }
     private var dated: [TaskRow] {
-        tasks.filtered.filter {
+        (rows ?? []).filter {
             $0.rawStatus != "-" && TimelineDates($0).span(on: today)?.clipped(to: visibleRange) != nil
         }.sorted { lhs, rhs in
             let left = lhs.start ?? lhs.due!
@@ -71,7 +111,7 @@ final class TimelineModel {
         switch grouping {
         case .none: return rows.isEmpty ? [] : [TimelineGroup(id: "all", name: nil, rows: rows)]
         case .project:
-            return store.content.projects.compactMap { name in
+            return tasks.projects.compactMap { name in
                 let group = rows.filter { $0.project.map(VaultIndex.projectKey) == VaultIndex.projectKey(name) }
                 return group.isEmpty
                     ? nil : TimelineGroup(id: "project:" + VaultIndex.projectKey(name), name: name, rows: group)
@@ -90,10 +130,8 @@ final class TimelineModel {
         }
     }
     var mobileGroups: [TimelineGroup] {
-        let buckets = Dictionary(grouping: dated) { row in
-            let date = row.start ?? row.due!
-            return scale == .week ? date.startOfWeek ?? date : date.startOfMonth
-        }
+        // The phone list draws Çeyrek only (Gün and Hafta have boards of their own): months.
+        let buckets = Dictionary(grouping: dated) { row in (row.start ?? row.due!).startOfMonth }
         return buckets.keys.sorted().map { TimelineGroup(id: $0.description, name: nil, rows: buckets[$0]!) }
     }
     private func unassigned(_ rows: [TaskRow], id: String) -> [TimelineGroup] {

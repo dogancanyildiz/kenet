@@ -14,34 +14,54 @@ permissions:
   contents: read
 
 jobs:
-  core-macos:
-    name: Core (macOS)
-    runs-on: macos-26
-    timeout-minutes: 20
+  # Yalnız belge değiştiren PR'da Core ve uygulama işleri atlanır; "Biçim ve kurallar" her zaman
+  # koşar. Karar .github/scripts/ci-changes.py betiğindedir: dar bir belge listesi dışındaki her
+  # yol koddur, emin olunamayan her durumda her şey koşar. dev'e itmede atlama yoktur: art arda
+  # birleştirmelerde önceki koşu iptal edilir (concurrency), son koşu ağacın tamamını sınamalıdır.
+  changes:
+    name: Değişen dosyalar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.detect.outputs.docs_only }}
     steps:
       - uses: actions/checkout@v7
-      - name: SwiftPM önbelleği
-        uses: actions/cache@v4
         with:
-          path: Packages/Core/.build
-          key: spm-${{ runner.os }}-${{ hashFiles('Packages/Core/Package.swift', 'Packages/Core/Package.resolved') }}
-          restore-keys: spm-${{ runner.os }}-
-      - name: Araç zinciri
-        run: swift --version
-      - name: Derle ve test et
-        run: swift test --package-path Packages/Core -Xswiftc -warnings-as-errors
+          # Fark ortak atadan alınır; sığ kopyada betik "kod değişti" der.
+          fetch-depth: 0
+      - name: Yalnız belge mi
+        id: detect
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          result="docs_only=false"
+          if [ "$EVENT" = "pull_request" ]; then
+            result=$(python3 .github/scripts/ci-changes.py "$BASE" "$HEAD") || result="docs_only=false"
+          else
+            echo "Olay $EVENT: atlama yok, her şey koşar."
+          fi
+          [ "$result" = "docs_only=true" ] || result="docs_only=false"
+          echo "$result"
+          echo "$result" >> "$GITHUB_OUTPUT"
 
   # Linux'ta derleme, Core'un Apple çerçevelerinden bağımsız kalmasını zorlar:
   # SwiftUI, UIKit gibi modüller orada yoktur, import edilirse derleme düşer.
   core-linux:
     name: Core (Linux)
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    container: swift:6.4
+    container:
+      image: swift:6.4
+      # Kabın varsayılan DNS'i 2026-11-11'de Ubuntu aynalarını çözemedi; açık çözücüler apt'i ayakta tutar.
+      options: --dns 1.1.1.1 --dns 8.8.8.8
     steps:
       - uses: actions/checkout@v7
       - name: SwiftPM önbelleği
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: Packages/Core/.build
           key: spm-${{ runner.os }}-${{ hashFiles('Packages/Core/Package.swift', 'Packages/Core/Package.resolved') }}
@@ -54,142 +74,440 @@ jobs:
       - name: Derle ve test et
         run: swift test --package-path Packages/Core -Xswiftc -warnings-as-errors
 
-  # Uygulama hedefleri: proje project.yml dosyasından üretilir. macOS ve iOS ayrı makinelerde
-  # paralel koşar; DerivedData önbelleği derlemeyi kısaltır. macOS testleri iki saat diliminde
-  # koşar (olay saati / gün kayması); ikinci saat dilimi yalnız dev'e birleşince.
-  # İmza yok (CODE_SIGNING_ALLOWED=NO); runner'da sertifika bulunmaz.
+  # macOS koşucusu sınırlı (aynı anda en çok 5 iş): Core'un Darwin'e özgü testleri, ölçek bütçesi ve
+  # Mac uygulama testleri tek işte sırayla koşar. Core düşse de Mac testleri koşar; iki sonuç birlikte
+  # görünür. Core'un tamamı Linux işinde koşar (yetkili); burada yalnız `#if os(macOS)` /
+  # `canImport(Darwin)` dalı olan kümeler koşar (2026-10-23 kısaltması). Mac testleri iki saat
+  # diliminde koşar (olay saati / gün kayması): UTC tam; Pacific/Auckland PR'da yalnız saat dilimine
+  # duyarlı kümeler (timezone-suites.sh), dev'e itmede tam. Ölçek bütçesi yalnız dev'e birleşince.
+  # İmza yok (CODE_SIGNING_ALLOWED=NO); runner'da sertifika bulunmaz. Süre: PR ~18, itme ~26 dk
+  # (tahmin); iş sınırı bunun ~1,5 katı.
   app-macos:
-    name: Uygulama (macOS)
+    name: Uygulama (macOS ve Core)
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7
-      - name: Paket önbelleği
-        uses: actions/cache@v4
+      - name: Xcode
+        uses: ./.github/actions/xcode
+      - name: SwiftPM önbelleği (Core)
+        uses: actions/cache@v6
         with:
+          path: Packages/Core/.build
+          key: spm-${{ runner.os }}-${{ hashFiles('Packages/Core/Package.swift', 'Packages/Core/Package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-
+      - name: Paket önbelleği (uygulama)
+        uses: actions/cache@v6
+        with:
+          # .github/actions/ios-build ile aynı anahtar: iOS ve macOS işleri aynı paketleri indirir.
           # Yalnız paket indirmeleri; derleme ürünleri önbelleklenmez (bayat test paketi riski).
           path: ~/Library/Developer/Xcode/DerivedData/**/SourcePackages
-          key: spm-xcode-macos-${{ hashFiles('Packages/Core/Package.resolved') }}
-          restore-keys: spm-xcode-macos-
+          key: spm-xcode-${{ hashFiles('Packages/Core/Package.resolved', 'project.yml') }}
+          restore-keys: spm-xcode-
       - name: XcodeGen
         run: brew install xcodegen
       - name: Projeyi üret
+        id: project
         run: xcodegen generate
-      - name: macOS testleri (UTC)
+      - name: Core testleri (yalnız Darwin dalı olan kümeler)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
+        # Liste: grep -lE '#if os\(macOS\)|canImport\(Darwin\)|#if os\(Linux\)' Packages/Core/Tests -r
+        run: >
+          swift test --package-path Packages/Core -Xswiftc -warnings-as-errors
+          --filter 'NotificationPathTests|ScopedScanTests|AtomicWriteDurabilityTests|PersistenceRegressionTests|CoordinatedReadQueueTests'
+      # 5 yıllık sentetik kasada süre bütçeleri. Paylaşılan runner'larda kırılgan olduğu için kapı
+      # değildir: adım düşse de iş geçer. Core testlerinin .build klasörünü kullanır.
+      - name: Ölçek bütçesi (isteğe bağlı)
+        if: github.event_name == 'push'
+        continue-on-error: true
+        timeout-minutes: 15
         env:
+          SCALE_BUDGET_SECONDS: "1"
+        run: >
+          swift test --package-path Packages/Core
+          --filter ScaleBudgetTests.fiveYearVaultStaysWithinOptInBudgets
+          -Xswiftc -warnings-as-errors
+      - name: macOS testleri (UTC)
+        id: mac_utc
+        if: ${{ !cancelled() && steps.project.outcome == 'success' }}
+        timeout-minutes: 20
+        env:
+          TEST_RUNNER_KENET_REQUIRE_AX: "1"
           TZ: UTC
         # Mac görüntü kümeleri yalnız yerelde koşar (bkz. snapshot-suites.sh).
-        run: xcodebuild test -project Journal.xcodeproj -scheme Journal_macOS -destination 'platform=macOS' $(sh .github/scripts/snapshot-suites.sh --mac | sed 's#^#-skip-testing:JournalTests_macOS/#' | tr '\n' ' ') CODE_SIGNING_ALLOWED=NO -quiet
+        run: xcodebuild test -project Kenet.xcodeproj -scheme Kenet_macOS -destination 'platform=macOS,arch=arm64' $(sh .github/scripts/snapshot-suites.sh --mac | sed 's#^#-skip-testing:KenetTests_macOS/#' | tr '\n' ' ') -resultBundlePath MacTests.xcresult CODE_SIGNING_ALLOWED=NO -quiet
+      # PR kapısında da koşar: gün kayması hatası yalnız dev'e itmede yakalanıyordu (2026-10-20 incelemesi).
+      # PR'da yalnız saat dilimine duyarlı kümeler (timezone-suites.sh, ~2 dk); dev'e itmede tam küme
+      # (~8 dk): kaçan bir gün kayması dev'de yine görülür.
       - name: macOS testleri (Pacific/Auckland)
-        if: github.event_name == 'push'
+        id: mac_auckland
+        timeout-minutes: 15
         env:
           TZ: Pacific/Auckland
-        run: xcodebuild test-without-building -project Journal.xcodeproj -scheme Journal_macOS -destination 'platform=macOS' $(sh .github/scripts/snapshot-suites.sh --mac | sed 's#^#-skip-testing:JournalTests_macOS/#' | tr '\n' ' ') CODE_SIGNING_ALLOWED=NO -quiet
+          TEST_RUNNER_KENET_REQUIRE_AX: "1"
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            SELECTION=$(sh .github/scripts/timezone-suites.sh | sed 's#^#-only-testing:KenetTests_macOS/#' | tr '\n' ' ')
+          else
+            SELECTION=$(sh .github/scripts/snapshot-suites.sh --mac | sed 's#^#-skip-testing:KenetTests_macOS/#' | tr '\n' ' ')
+          fi
+          xcodebuild test-without-building -project Kenet.xcodeproj -scheme Kenet_macOS -destination 'platform=macOS,arch=arm64' $SELECTION -resultBundlePath MacTestsAuckland.xcresult CODE_SIGNING_ALLOWED=NO -quiet
+      # Düşen beklentinin ölçülen değerleri -quiet günlüğünde görünmez; paket gösterir. İptal edilen
+      # koşuda yüklenmez (boş paket üretiyordu).
+      - name: macOS test sonuç paketi (yalnız düşünce)
+        if: failure() && (steps.mac_utc.outcome == 'failure' || steps.mac_auckland.outcome == 'failure')
+        uses: actions/upload-artifact@v7
+        with:
+          name: mac-test-results
+          path: |
+            MacTests.xcresult
+            MacTestsAuckland.xcresult
+          if-no-files-found: warn
+          retention-days: 7
 
-  # iOS: bir kez derlenir, birim ve arayüz testleri derlemesiz koşar.
-  app-ios:
-    name: Uygulama (iOS)
+  # iOS iki işe cihaz ailesine göre bölünür: her runner'da tek simülatör. Bir runner'da iki
+  # simülatör derlemeyi uzatıyor ve "Unable to find a device" ile asılma hatalarını üretiyordu.
+  # Her iş kendi derlemesini yapar (simülatörsüz ~4 dk) ve simülatörü derlemeden sonra açar; ortak
+  # başlangıç .github/actions/ios-build içindedir. Test adımları bilinen iki simülatör altyapı
+  # hatasında bir kez yeniden dener (.github/scripts/xcodebuild-retry.sh); adım zaman aşımları
+  # yeniden denemeyi de sınırlar. Bir test adımı düşse de aynı simülatördeki sonraki adımlar koşar:
+  # bütün sonuçlar ve fark paketleri birlikte görünür.
+  #
+  # iPhone: birim testleri ve görüntü kümeleri. Arayüz testleri ayrı iki işte koşar (app-iphone-ui,
+  # app-iphone-audit): aynı runner'da art arda 30 dk sürüyordu ve kritik yoldu (2026-10-23 kısaltması).
+  # Birim ve görüntü adımları iki ayrı xcodebuild çağrısıdır (her çağrının ~3-4 dk sabit maliyeti
+  # var), birleşmez: görüntüler Türkçe süreç diliyle çizilir, birim testleri simülatörün dilinde
+  # koşar; görüntü adımı ayrıca birim testlerinin bıraktığı uygulama durumunu önce kaldırır.
+  # Ölçülen süre 22,8 dk (koşu 40385010425); iş sınırı ~1,3 katı.
+  app-iphone:
+    name: Uygulama (iPhone)
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
     runs-on: macos-26
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
-      - name: Paket önbelleği
-        uses: actions/cache@v4
+      - name: Derle
+        id: build
+        uses: ./.github/actions/ios-build
         with:
-          # Yalnız paket indirmeleri; derleme ürünleri önbelleklenmez (bayat test paketi riski).
-          path: ~/Library/Developer/Xcode/DerivedData/**/SourcePackages
-          key: spm-xcode-ios-${{ hashFiles('Packages/Core/Package.resolved') }}
-          restore-keys: spm-xcode-ios-
-      - name: XcodeGen
-        run: brew install xcodegen
-      - name: Projeyi üret
-        run: xcodegen generate
-      - name: iOS simülatör seç
-        id: ios_sim
-        run: |
-          NAME=$(xcrun simctl list devices available -j | python3 -c '
-          import json, sys
-          data = json.load(sys.stdin)
-          preferred = ["iPhone 17", "iPhone 16", "iPhone 15", "iPhone 14"]
-          names = []
-          for runtime, devices in data.get("devices", {}).items():
-              if "iOS" not in runtime:
-                  continue
-              for device in devices:
-                  if device.get("isAvailable") and device.get("name", "").startswith("iPhone"):
-                      names.append(device["name"])
-          for name in preferred:
-              if name in names:
-                  print(name)
-                  sys.exit(0)
-          if names:
-              print(names[0])
-              sys.exit(0)
-          print("Uygun iPhone simülatörü yok. simctl available:", file=sys.stderr)
-          print("\n".join(sorted({n for n in names})) or "(boş)", file=sys.stderr)
-          sys.exit(1)
-          ')
-          echo "name=$NAME" >> "$GITHUB_OUTPUT"
-          echo "Seçilen simülatör: $NAME"
-      - name: iOS derlemesi (test için)
-        run: |
-          xcodebuild build-for-testing \
-            -project Journal.xcodeproj \
-            -scheme Journal_iOS \
-            -destination "platform=iOS Simulator,name=${{ steps.ios_sim.outputs.name }}" \
-            CODE_SIGNING_ALLOWED=NO \
-            -quiet
+          family: iphone
+      # Simülatörün hazır olması testlerden ayrı adımda beklenir: bir asılmanın açılışta mı testte mi
+      # olduğu adım sürelerinden okunur.
+      - name: iPhone simülatörü aç
+        id: ios_boot
+        timeout-minutes: 10
+        run: xcrun simctl bootstatus "${{ steps.build.outputs.udid }}" -b
+      # Bu adım ara sıra hiçbir test düşmeden asılıyor (bkz. docs/development.md, "iOS test asılması").
+      # Zaman aşımı ADIM düzeyindedir: iş düzeyindeki süre dolunca sonraki adımlar koşmaz, tanılama
+      # yüklenemez. Çıktı -quiet değildir ve dosyaya yazılır: başlayıp bitmeyen test oradan okunur.
+      # Normal süre 3-8 dk; 12. dakikada hâlâ koşuyorsa süreçler asılıyken yığın örneği alınır.
+      # Test başına 300 sn sınırı Xcode 27'de Swift Testing'e de ulaşır ("Time limit was exceeded",
+      # test adıyla; CI'daki Xcode sürümünde ölçülmedi, etkisizse zararsızdır). En yavaş test yerelde
+      # 10 sn sürer. Sınır görevi iptal eder, iptale bakmadan bekleyen testi durduramaz: o durumda adı
+      # günlüğe yazılır, adımı zaman aşımı bitirir.
       - name: iOS birim testleri
+        id: ios_unit
+        timeout-minutes: 20
         run: |
-          xcodebuild test-without-building \
-            -project Journal.xcodeproj \
-            -scheme Journal_iOS \
-            -destination "platform=iOS Simulator,name=${{ steps.ios_sim.outputs.name }}" \
-            -only-testing:JournalTests_iOS \
-            $(sh .github/scripts/snapshot-suites.sh | sed 's#^#-skip-testing:JournalTests_iOS/#' | tr '\n' ' ') \
+          mkdir -p ios-test-diagnostics
+          sh .github/scripts/ios-test-diagnostics.sh ios-test-diagnostics "${{ steps.build.outputs.udid }}" 720 \
+            > ios-test-diagnostics/watch.log 2>&1 &
+          WATCH=$!
+          trap 'kill "$WATCH" 2>/dev/null || true' EXIT
+          sh .github/scripts/xcodebuild-retry.sh "${{ steps.build.outputs.udid }}" test-without-building \
+            -project Kenet.xcodeproj \
+            -scheme Kenet_iOS \
+            -destination "platform=iOS Simulator,id=${{ steps.build.outputs.udid }},arch=arm64" \
+            -only-testing:KenetTests_iOS \
+            $(sh .github/scripts/snapshot-suites.sh | sed 's#^#-skip-testing:KenetTests_iOS/#' | tr '\n' ' ') \
+            -resultBundlePath IOSTests.xcresult \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 300 \
+            -maximum-test-execution-time-allowance 300 \
             CODE_SIGNING_ALLOWED=NO \
-            -quiet
-      # Ekran görüntüsü: birim katmanında SwiftUI çizimi (uygulama açılmaz). Ayrı adım = süre ölçümü
-      # ve düşünce fark görüntüleri artifact'ı. Kümeler ad kuralından bulunur (.github/scripts/snapshot-suites.sh).
-      # Süreç dili Türkçe: görüntüler tr yerel ayarıyla çizilir; String(localized:) ile aynı dil.
-      - name: iOS ekran görüntüsü
-        id: screen_snapshots
+            > ios-test-diagnostics/xcodebuild.log 2>&1 || {
+              echo "iOS birim testleri düştü; tam çıktı ios-test-results paketinde (xcodebuild.log). Düşenler:"
+              grep -E "^✘|error:|ASILDI|Restarting after|\*\* TEST" ios-test-diagnostics/xcodebuild.log | tail -n 200
+              exit 1
+            }
+          tail -n 5 ios-test-diagnostics/xcodebuild.log
+      - name: Vaka süreleri (iOS birim testleri)
+        if: ${{ !cancelled() && steps.ios_unit.outcome != 'skipped' }}
         run: |
-          xcodebuild test-without-building \
-            -project Journal.xcodeproj \
-            -scheme Journal_iOS \
-            -destination "platform=iOS Simulator,name=${{ steps.ios_sim.outputs.name }}" \
-            $(sh .github/scripts/snapshot-suites.sh | sed 's#^#-only-testing:JournalTests_iOS/#' | tr '\n' ' ') \
+          [ -d IOSTests.xcresult ] || { echo "::warning::IOSTests.xcresult yok, vaka süreleri atlandı"; exit 0; }
+          xcrun xcresulttool get test-results tests --path IOSTests.xcresult \
+            | python3 -I .github/scripts/case-durations.py --title "iOS birim testleri"
+      - name: iOS birim testi tanılaması (düşünce ya da zaman aşımında)
+        if: failure() && (steps.ios_boot.outcome == 'failure' || steps.ios_unit.outcome == 'failure')
+        timeout-minutes: 5
+        run: |
+          echo "Günlüğün sonu (başlayıp bitmeyen test burada görünür):"
+          tail -n 60 ios-test-diagnostics/xcodebuild.log || true
+          sh .github/scripts/ios-test-diagnostics.sh ios-test-diagnostics "${{ steps.build.outputs.udid }}"
+      - name: iOS test sonuç paketi (düşünce ya da zaman aşımında)
+        if: failure() && (steps.ios_boot.outcome == 'failure' || steps.ios_unit.outcome == 'failure')
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-test-results
+          path: |
+            IOSTests.xcresult
+            ios-test-diagnostics
+          if-no-files-found: warn
+          retention-days: 7
+      # Ekran görüntüsü: birim katmanında SwiftUI çizimi (uygulama açılmaz). Kümeler ad kuralından
+      # bulunur (.github/scripts/snapshot-suites.sh). Süreç dili Türkçe: görüntüler tr yerel ayarıyla
+      # çizilir; String(localized:) ile aynı dil. Birim testlerinin simülatörde bıraktığı uygulama
+      # durumu görüntüleri kaydırır (record-screen-snapshots.sh ile aynı kural): uygulama önce kaldırılır.
+      - name: iPhone ekran görüntüsü
+        id: screen_snapshots
+        if: ${{ !cancelled() && steps.ios_boot.outcome == 'success' }}
+        timeout-minutes: 20
+        run: |
+          APP=$(sed -n 's/^ *APP_BUNDLE_IDENTIFIER: *//p' project.yml)
+          for bundle in "$APP" "$APP.testhost" "$APP.uitests.xctrunner"; do
+            xcrun simctl uninstall "${{ steps.build.outputs.udid }}" "$bundle" >/dev/null 2>&1 || true
+          done
+          sh .github/scripts/xcodebuild-retry.sh "${{ steps.build.outputs.udid }}" test-without-building \
+            -project Kenet.xcodeproj \
+            -scheme Kenet_iOS \
+            -destination "platform=iOS Simulator,id=${{ steps.build.outputs.udid }},arch=arm64" \
+            $(sh .github/scripts/snapshot-suites.sh | sed 's#^#-only-testing:KenetTests_iOS/#' | tr '\n' ' ') \
             -testLanguage tr -testRegion TR \
             -resultBundlePath ScreenSnapshots.xcresult \
             CODE_SIGNING_ALLOWED=NO \
             -quiet
+      - name: Vaka süreleri (iPhone ekran görüntüsü)
+        if: ${{ !cancelled() && steps.screen_snapshots.outcome != 'skipped' }}
+        run: |
+          [ -d ScreenSnapshots.xcresult ] || { echo "::warning::ScreenSnapshots.xcresult yok, vaka süreleri atlandı"; exit 0; }
+          xcrun xcresulttool get test-results tests --path ScreenSnapshots.xcresult \
+            | python3 -I .github/scripts/case-durations.py --title "iPhone ekran görüntüsü"
       - name: Ekran görüntüsü farkları (yalnız düşünce)
         if: failure() && steps.screen_snapshots.outcome == 'failure'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: screen-snapshot-diffs
           path: |
             ScreenSnapshots.xcresult
-            Tests/JournalTests/Snapshots/__Snapshots__
+            Tests/KenetTests/Snapshots/__Snapshots__
           if-no-files-found: warn
           retention-days: 7
-      - name: iOS arayüz dumanı
+
+  # iPhone arayüz testleri (KenetUITests) iki işte, ikisi de kendi runner'ında kendi derlemesi ve
+  # simülatörüyle. Tek iş 28 dk sürüyordu ve kritik yoldu (koşu 40385010425: derleme 6,2 + açılış
+  # 2,4 + test 18,4 dk; 24 vaka 906 sn). Bölme ad kuralıyla yapılır: .github/scripts/ui-audit-suites.sh
+  # denetim kümelerini listeler (adı AccessibilityUITests/AuditUITests ile biten sınıflar); akış işi
+  # bu listeyi -skip-testing ile koşar (~376 sn). Denetim işi listeyi --iphone ile alır: iPad işinin de
+  # koştuğu ortak küme (AccessibilityAuditUITests, --shared; 6 vaka ~370 sn) iPhone'da koşmaz, kalan
+  # kümeler -only-testing ile koşar (~185 sn). Ad kuralına uymayan yeni küme akış işine düşer. Yeni açılmış simülatörde ilk koşu yavaştır; iki
+  # iş de bu bedeli öder, yine de kısalır. İki iş de PR kapısıdır. Bölmeyle bir PR beş macOS işi
+  # tutar, eşzamanlı sınırın tamamı: aynı anda koşan ikinci PR ya da dev itmesindeki iki TestFlight
+  # denetimi sıra bekler.
+  #
+  # Akış: duman turu, görev satırı, fixture kasası, denetim istisnaları, denetim çağıran öteki
+  # kümeler (CloseDayUITests). Süre ~19 dk (tahmin); iş sınırı ~1,5 katı.
+  app-iphone-ui:
+    name: Uygulama (iPhone arayüz)
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Derle
+        id: build
+        uses: ./.github/actions/ios-build
+        with:
+          family: iphone
+      - name: iPhone simülatörü aç
+        id: ios_boot
+        timeout-minutes: 10
+        run: xcrun simctl bootstatus "${{ steps.build.outputs.udid }}" -b
+      # Test başına sınır (XCTest, dakikaya yuvarlanır): sessiz asılma adımı öldürmek yerine test
+      # adıyla düşer. En uzun akış testi CI'da ~2,2 dk (SmokeUITests 131 sn).
+      - name: iOS arayüz akışı
+        id: ios_ui
+        timeout-minutes: 20
         run: |
-          xcodebuild test-without-building \
-            -project Journal.xcodeproj \
-            -scheme Journal_iOS \
-            -destination "platform=iOS Simulator,name=${{ steps.ios_sim.outputs.name }}" \
-            -only-testing:JournalUITests \
-            -resultBundlePath UITests.xcresult \
+          AUDIT=$(sh .github/scripts/ui-audit-suites.sh)
+          sh .github/scripts/xcodebuild-retry.sh "${{ steps.build.outputs.udid }}" test-without-building \
+            -project Kenet.xcodeproj \
+            -scheme Kenet_iOS \
+            -destination "platform=iOS Simulator,id=${{ steps.build.outputs.udid }},arch=arm64" \
+            -only-testing:KenetUITests \
+            $(printf '%s\n' $AUDIT | sed 's#^#-skip-testing:KenetUITests/#' | tr '\n' ' ') \
+            -resultBundlePath UIFlowTests.xcresult \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 300 \
+            -maximum-test-execution-time-allowance 300 \
             CODE_SIGNING_ALLOWED=NO \
             -quiet
-      - name: Arayüz testi sonuç paketi (yalnız düşünce)
-        if: failure()
-        uses: actions/upload-artifact@v4
+      - name: Vaka süreleri (iOS arayüz akışı)
+        if: ${{ !cancelled() && steps.ios_ui.outcome != 'skipped' }}
+        run: |
+          [ -d UIFlowTests.xcresult ] || { echo "::warning::UIFlowTests.xcresult yok, vaka süreleri atlandı"; exit 0; }
+          xcrun xcresulttool get test-results tests --path UIFlowTests.xcresult \
+            | python3 -I .github/scripts/case-durations.py --title "iOS arayüz akışı"
+      # -quiet günlüğü bulguyu göstermez; artifact yüklemesi düşse de (43019150702) kanıt günlükte kalır.
+      - name: A11Y bulguları (iOS arayüz akışı, yalnız düşünce)
+        if: failure() && steps.ios_ui.outcome == 'failure'
+        run: python3 -I .github/scripts/a11y-issues.py UIFlowTests.xcresult --title "iOS arayüz akışı"
+      - name: Arayüz akışı sonuç paketi (yalnız düşünce)
+        if: failure() && steps.ios_ui.outcome == 'failure'
+        uses: actions/upload-artifact@v7
         with:
-          name: ui-test-results
-          path: UITests.xcresult
+          name: ui-flow-results
+          path: UIFlowTests.xcresult
+          retention-days: 7
+
+  # Denetim: yalnız iPhone'a özgü erişilebilirlik denetimi kümeleri (ui-audit-suites.sh --iphone); ortak
+  # küme iPad işinde koşar. Süre ~14 dk (tahmin: 20 dk - 6 dk); iş sınırı ~1,7 katı. En uzun denetim
+  # testi CI'da iPhone'da ~1,2 dk (70 sn), iPad'de ~2,5 dk (141 sn).
+  app-iphone-audit:
+    name: Uygulama (iPhone arayüz denetimi)
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Derle
+        id: build
+        uses: ./.github/actions/ios-build
+        with:
+          family: iphone
+      - name: iPhone simülatörü aç
+        id: ios_boot
+        timeout-minutes: 10
+        run: xcrun simctl bootstatus "${{ steps.build.outputs.udid }}" -b
+      # Liste boşsa betik düşer: -only-testing verilmezse xcodebuild bütün testleri koşar.
+      - name: iOS arayüz denetimi
+        id: ios_audit
+        timeout-minutes: 15
+        run: |
+          AUDIT=$(sh .github/scripts/ui-audit-suites.sh --iphone)
+          sh .github/scripts/xcodebuild-retry.sh "${{ steps.build.outputs.udid }}" test-without-building \
+            -project Kenet.xcodeproj \
+            -scheme Kenet_iOS \
+            -destination "platform=iOS Simulator,id=${{ steps.build.outputs.udid }},arch=arm64" \
+            $(printf '%s\n' $AUDIT | sed 's#^#-only-testing:KenetUITests/#' | tr '\n' ' ') \
+            -resultBundlePath UIAuditTests.xcresult \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 300 \
+            -maximum-test-execution-time-allowance 300 \
+            CODE_SIGNING_ALLOWED=NO \
+            -quiet
+      - name: Vaka süreleri (iOS arayüz denetimi)
+        if: ${{ !cancelled() && steps.ios_audit.outcome != 'skipped' }}
+        run: |
+          [ -d UIAuditTests.xcresult ] || { echo "::warning::UIAuditTests.xcresult yok, vaka süreleri atlandı"; exit 0; }
+          xcrun xcresulttool get test-results tests --path UIAuditTests.xcresult \
+            | python3 -I .github/scripts/case-durations.py --title "iOS arayüz denetimi"
+      # -quiet günlüğü bulguyu göstermez; artifact yüklemesi düşse de (43019150702) kanıt günlükte kalır.
+      - name: A11Y bulguları (iOS arayüz denetimi, yalnız düşünce)
+        if: failure() && steps.ios_audit.outcome == 'failure'
+        run: python3 -I .github/scripts/a11y-issues.py UIAuditTests.xcresult --title "iOS arayüz denetimi"
+      - name: Arayüz denetimi sonuç paketi (yalnız düşünce)
+        if: failure() && steps.ios_audit.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-audit-results
+          path: UIAuditTests.xcresult
+          retention-days: 7
+
+  # iPad: görüntü kümeleri (snapshot-suites.sh --pad) ve erişilebilirlik denetimi, yeni açılmış
+  # tek simülatörde. iPad referansları dik duran simülatörde çizilir; denetim aygıtı yatay döndürür
+  # ve bitince dik bırakır, bu yüzden görüntüler önce koşar. Süre ~20-22 dk (tahmin); iş sınırı ~1,5 katı.
+  app-ipad:
+    name: Uygulama (iPad)
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
+    runs-on: macos-26
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+      - name: Derle
+        id: build
+        uses: ./.github/actions/ios-build
+        with:
+          family: ipad
+      - name: iPad simülatörü aç
+        id: pad_boot
+        timeout-minutes: 10
+        run: xcrun simctl bootstatus "${{ steps.build.outputs.udid }}" -b
+      # Yeni açılmış iPad'de ilk test adımı yavaştır (yerelde ~3, CI'da 8-9 dk).
+      - name: iPad ekran görüntüsü
+        id: pad_snapshots
+        timeout-minutes: 20
+        run: |
+          sh .github/scripts/xcodebuild-retry.sh "${{ steps.build.outputs.udid }}" test-without-building \
+            -project Kenet.xcodeproj \
+            -scheme Kenet_iOS \
+            -destination "platform=iOS Simulator,id=${{ steps.build.outputs.udid }},arch=arm64" \
+            $(sh .github/scripts/snapshot-suites.sh --pad | sed 's#^#-only-testing:KenetTests_iOS/#' | tr '\n' ' ') \
+            -testLanguage tr -testRegion TR \
+            -resultBundlePath PadSnapshots.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            -quiet
+      - name: Vaka süreleri (iPad ekran görüntüsü)
+        if: ${{ !cancelled() && steps.pad_snapshots.outcome != 'skipped' }}
+        run: |
+          [ -d PadSnapshots.xcresult ] || { echo "::warning::PadSnapshots.xcresult yok, vaka süreleri atlandı"; exit 0; }
+          xcrun xcresulttool get test-results tests --path PadSnapshots.xcresult \
+            | python3 -I .github/scripts/case-durations.py --title "iPad ekran görüntüsü"
+      - name: iPad ekran görüntüsü farkları (yalnız düşünce)
+        if: failure() && steps.pad_snapshots.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: pad-snapshot-diffs
+          path: |
+            PadSnapshots.xcresult
+            Tests/KenetTests/Snapshots/__Snapshots__/Pad*
+          if-no-files-found: warn
+          retention-days: 7
+      # Aynı derleme ürünü UI test koşucusunu da taşır (ios-build: build-for-testing, Kenet_iOS).
+      # Ortak denetim kümesi (ui-audit-suites.sh --shared: AccessibilityAuditUITests) yalnız burada
+      # koşar; iPhone denetim işi onu atlar. Denetim bölünmüş kabukta kenar çubuğuyla gezer ve aygıtı
+      # yatay döndürür; bitince dik bırakır. Dil ayarı iPhone arayüz işleriyle aynı (verilmez). Yerelde
+      # ~1,5 dk, CI'da ~5 dk (6 vaka 300 sn). Test başına sınır iPhone arayüz işleriyle aynı: sessiz
+      # asılma test adıyla düşer. Liste boşsa betik düşer: boş -only-testing her şeyi koşturur.
+      - name: iPad erişilebilirlik denetimi
+        id: pad_a11y
+        if: ${{ !cancelled() && steps.pad_boot.outcome == 'success' }}
+        timeout-minutes: 15
+        run: |
+          AUDIT=$(sh .github/scripts/ui-audit-suites.sh --shared)
+          sh .github/scripts/xcodebuild-retry.sh "${{ steps.build.outputs.udid }}" test-without-building \
+            -project Kenet.xcodeproj \
+            -scheme Kenet_iOS \
+            -destination "platform=iOS Simulator,id=${{ steps.build.outputs.udid }},arch=arm64" \
+            $(printf '%s\n' $AUDIT | sed 's#^#-only-testing:KenetUITests/#' | tr '\n' ' ') \
+            -resultBundlePath PadAccessibility.xcresult \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 300 \
+            -maximum-test-execution-time-allowance 300 \
+            CODE_SIGNING_ALLOWED=NO \
+            -quiet
+      - name: Vaka süreleri (iPad erişilebilirlik denetimi)
+        if: ${{ !cancelled() && steps.pad_a11y.outcome != 'skipped' }}
+        run: |
+          [ -d PadAccessibility.xcresult ] || { echo "::warning::PadAccessibility.xcresult yok, vaka süreleri atlandı"; exit 0; }
+          xcrun xcresulttool get test-results tests --path PadAccessibility.xcresult \
+            | python3 -I .github/scripts/case-durations.py --title "iPad erişilebilirlik denetimi"
+      # -quiet günlüğü bulguyu göstermez; artifact yüklemesi düşse de (43019150702) kanıt günlükte kalır.
+      - name: A11Y bulguları (iPad erişilebilirlik denetimi, yalnız düşünce)
+        if: failure() && steps.pad_a11y.outcome == 'failure'
+        run: python3 -I .github/scripts/a11y-issues.py PadAccessibility.xcresult --title "iPad erişilebilirlik denetimi"
+      - name: iPad erişilebilirlik sonuç paketi (yalnız düşünce)
+        if: failure() && steps.pad_a11y.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: pad-a11y-results
+          path: PadAccessibility.xcresult
           retention-days: 7
 
   # Biçim denetimi yereldeki ile aynı swift-format sürümünde koşar (Swift 6.4).
@@ -197,11 +515,14 @@ jobs:
     name: Biçim ve kurallar
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    container: swift:6.4
+    container:
+      image: swift:6.4
+      # Kabın varsayılan DNS'i 2026-11-11'de Ubuntu aynalarını çözemedi; açık çözücüler apt'i ayakta tutar.
+      options: --dns 1.1.1.1 --dns 8.8.8.8
     steps:
       - uses: actions/checkout@v7
       - name: Biçim ve lint
-        run: swift format lint --strict --recursive Packages App Tests
+        run: swift format lint --strict --recursive Packages App Tests Widgets ShareExtension Shared
       - name: Core içinde yasak import
         run: sh .github/scripts/check-core-imports.sh
       - name: Belgelerin yeri
@@ -214,46 +535,46 @@ jobs:
         run: |
           apt-get update -q && apt-get install -y -q python3 >/dev/null
           sh .github/scripts/check-docs.sh
+      - name: Belgelerde takım kimliği
+        # Aynı kural uygulama testlerinde de var; belge PR'ında o işler atlandığı için burada da koşar.
+        run: sh .github/scripts/check-team-id.sh
+      - name: Görüntü referansı tavanı
+        # Karar 61: her referans git geçmişinde kalır; sayı ve boyut tavanı Linux kabında ölçülür.
+        run: |
+          sh .github/scripts/test-check-snapshot-budget.sh
+          sh .github/scripts/check-snapshot-budget.sh
       - name: Sürüm akışı kuru koşusu
         run: sh .github/scripts/test-release.sh
+      - name: Xcode simülatör yeniden deneme betiği
+        run: sh .github/scripts/test-xcodebuild-retry.sh
+      - name: iPhone arayüz denetim kümeleri
+        run: sh .github/scripts/test-ui-audit-suites.sh
+      - name: TestFlight geçici derleme temizliği
+        run: python3 .github/scripts/test-testflight.py
+      - name: CI betikleri (değişen dosyalar, birleştirici karar)
+        run: |
+          python3 .github/scripts/test-ci-changes.py
+          python3 .github/scripts/test-ci-gate.py
+          python3 .github/scripts/test-case-durations.py
+          python3 -I .github/scripts/test-a11y-issues.py
+          python3 -I .github/scripts/test-check-catalog-keys.py
 
   # Dal korumasının zorunlu tuttuğu tek denetim. Yol filtresi yoktur; her PR'da koşar.
+  # Karar .github/scripts/ci-gate.py betiğindedir: atlanan iş yalnız belge PR'ında başarı sayılır,
+  # düşen ya da iptal olan iş hiçbir zaman; argümandaki işlerin atlanmasına hiç izin yoktur.
+  # PR'da her zaman koşar: iptal edilen PR koşusu kırmızı kalır, birleşme kapısı kapanır. dev'e
+  # itmede koşu iptal edildiyse (yeni birleşme önceki koşuyu concurrency ile keser) koşmaz: iptal
+  # kırmızı değil gri görünür. dev itmesini ruleset denetlemez; son koşu ağacın tamamını sınar.
   ci:
     name: ci
-    if: always()
-    needs: [core-macos, core-linux, app-macos, app-ios, lint]
+    if: ${{ always() && (github.event_name == 'pull_request' || !cancelled()) }}
+    needs: [changes, core-linux, app-macos, app-iphone, app-iphone-ui, app-iphone-audit, app-ipad, lint]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v7
       - name: Tüm işler başarılı mı
         env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
-        run: |
-          echo "Sonuçlar: $RESULTS"
-          for result in $RESULTS; do
-            if [ "$result" != "success" ]; then
-              echo "Başarısız ya da atlanmış iş var."
-              exit 1
-            fi
-          done
-
-  # 5 yıllık sentetik kasada süre bütçeleri. Paylaşılan runner'larda kırılgan olduğu için
-  # ci toplu işine girmez; başarısızlık PR'ı engellemez.
-  scale-budget:
-    name: Ölçek bütçesi (macOS, isteğe bağlı)
-    # Yalnız dev'e birleşince koşar: her PR'da bir macOS makinesi daha tutmasın.
-    if: github.event_name == 'push'
-    runs-on: macos-26
-    timeout-minutes: 40
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v7
-      - name: Araç zinciri
-        run: swift --version
-      - name: 5 yıllık süre bütçeleri
-        env:
-          SCALE_BUDGET_SECONDS: "1"
-        run: >
-          swift test --package-path Packages/Core
-          --filter ScaleBudgetTests.fiveYearVaultStaysWithinOptInBudgets
-          -Xswiftc -warnings-as-errors
+          NEEDS: ${{ toJSON(needs) }}
+          DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
+        run: python3 .github/scripts/ci-gate.py changes lint

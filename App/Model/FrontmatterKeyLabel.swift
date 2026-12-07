@@ -9,6 +9,8 @@ enum FrontmatterKeyLabel {
         case "type": String(localized: "Tip")
         case "lat": String(localized: "Enlem")
         case "lon": String(localized: "Boylam")
+        case "coordinates": String(localized: "Koordinat")
+        case "radius": String(localized: "Yarıçap")
         case "created": String(localized: "Oluşturulma")
         case "name": String(localized: "Ad")
         case "qualifier": String(localized: "Ayırt edici")

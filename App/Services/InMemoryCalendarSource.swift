@@ -33,11 +33,17 @@
         }
 
         /// Today's fictional events for the screen tour: a morning meeting, a lunch, an evening run.
-        static func sampleEvents(on day: Date, calendar: Calendar = .current) -> [CalendarEvent] {
+        static func sampleEvents(
+            on day: Date, calendar: Calendar = .current, english: Bool = false
+        ) -> [CalendarEvent] {
+            let titles =
+                english
+                ? ["Product meeting", "Lunch", "Evening run"] : ["Ürün toplantısı", "Öğle yemeği", "Akşam koşusu"]
+            let targets = english ? englishCalendars : sampleCalendars
             let items: [(String, Int, Int, Int, Int, CalendarTarget)] = [
-                ("Ürün toplantısı", 10, 0, 11, 0, sampleCalendars[1]),
-                ("Öğle yemeği", 12, 30, 13, 30, sampleCalendars[0]),
-                ("Akşam koşusu", 19, 0, 20, 0, sampleCalendars[0]),
+                (titles[0], 10, 0, 11, 0, targets[1]),
+                (titles[1], 12, 30, 13, 30, targets[0]),
+                (titles[2], 19, 0, 20, 0, targets[0]),
             ]
             return items.enumerated().compactMap { index, item in
                 guard
@@ -57,6 +63,10 @@
             CalendarTarget(
                 id: "work", title: "İş", color: CalendarEventColor(red: 0.9, green: 0.4, blue: 0.2, alpha: 1)),
         ]
+
+        static let englishCalendars = zip(sampleCalendars, ["Home", "Work"]).map {
+            CalendarTarget(id: $0.id, title: $1, color: $0.color)
+        }
 
         /// Every stored series' first event, for assertions.
         var stored: [CalendarEvent] { series.map(\.event) }

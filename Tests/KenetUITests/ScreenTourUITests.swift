@@ -34,14 +34,15 @@ final class ScreenTourUITests: XCTestCase {
     /// The split shell's Kanban columns scroll on their own and the tour drags the page's centre (the
     /// second column), so there the task is the first card of "Yapılacak", already in view.
     @MainActor private var cardTask: String {
-        tour.isSplitShell ? "Haftalık sprint hedeflerini belirle" : "Hafta sonu dinlenme planı yap"
+        tour.isSplitShell ? content.sprintTask : content.weekendTask
     }
     private let pastDay = "27 Eyl"
-    private let person = "Deniz Arıkan"
-    private let place = "Liman Ofis"
-    private let project = "mobil"
-    private let numberGoal = "Su"
-    private let note = "Okuma Listesi"
+    private let content = ScreenTourDriver.content
+    private var person: String { content.person }
+    private var place: String { content.place }
+    private var project: String { content.project }
+    private var numberGoal: String { content.numberGoal }
+    private var note: String { content.note }
 
     override func setUpWithError() throws {
         let path = ProcessInfo.processInfo.environment[Self.directoryKey] ?? ""
@@ -49,7 +50,7 @@ final class ScreenTourUITests: XCTestCase {
             throw XCTSkip("Ekran turu yalnız \(Self.directoryKey) verilince koşar (.github/scripts/screen-tour.sh).")
         }
         continueAfterFailure = true
-        vaultURL = try UITestSupport.prepareSampleVault()
+        vaultURL = try UITestSupport.prepareFixtureVault(named: ScreenTourDriver.vaultName)
     }
 
     override func tearDownWithError() throws {
@@ -99,8 +100,7 @@ final class ScreenTourUITests: XCTestCase {
             darkPass(setsAppearance: pass.isEmpty)
         }
 
-        let fixture = UITestSupport.repositoryRoot().appendingPathComponent("Fixtures/vaults/sample")
-        let changed = tour.changedVaultFiles(fixture: fixture)
+        let changed = tour.changedVaultFiles(fixture: ScreenTourDriver.vaultFixture)
         if !changed.isEmpty {
             tour.skip("UYARI kasa değişti", reason: changed.joined(separator: ", "))
         }
@@ -367,9 +367,9 @@ final class ScreenTourUITests: XCTestCase {
             let field = try tour.field(
                 ids: ["field.entityFilter", "field.entitySearch", "field.entities.filter"],
                 placeholders: ["Süz"])
-            tour.type("Li", into: field)
+            tour.type(content.placeQuery, into: field)
             tour.shot("09-konumlar-suzgec-dolu")
-            tour.erase(2)
+            tour.erase(content.placeQuery.count)
             // The software keyboard may cover the tab bar; a fresh launch is the safe way out.
             tour.relaunch()
         }
@@ -490,10 +490,10 @@ final class ScreenTourUITests: XCTestCase {
             try tour.tap(ids: ["button.search"], labels: ["Ara"])
             let field = try tour.field(ids: ["field.search"], placeholders: ["Kişi, konum veya metin ara"])
             tour.shot(prefix + "-bos")
-            tour.type("Deniz", into: field)
+            tour.type(content.firstName, into: field)
             tour.shot(prefix + "-sorgu", settle: 1.5)
-            tour.erase(5)
-            tour.type("Okuma", into: field)
+            tour.erase(content.firstName.count)
+            tour.type(content.noteQuery, into: field)
             try tour.row(note, swipes: 0).tap()
             tour.shot(prefix + "-not", settle: 1.5)
             tour.relaunch()
@@ -559,15 +559,15 @@ final class ScreenTourUITests: XCTestCase {
             field.tap()
             tour.shot(prefix + "-odak", settle: 1.2)
             if withTaskMode {
-                tour.app.typeText("Deniz")
+                tour.app.typeText(content.firstName)
                 tour.shot(prefix + "-yazi", settle: 1.2)
-                tour.erase(5)
+                tour.erase(content.firstName.count)
                 tour.optional(prefix + "-gorev") {
                     try tour.tap(ids: ["quickEntry.mode.task"], labels: ["Görev"])
                     tour.shot(prefix + "-gorev")
                     // Task mode with a recognized name: on iPhone the date and the name chip share
                     // the capsule's top row, clear of the goal cards above.
-                    tour.app.typeText("Deniz")
+                    tour.app.typeText(content.firstName)
                     tour.shot(prefix + "-gorev-ad", settle: 1.2)
                 }
             }

@@ -279,6 +279,7 @@ Tam uygulama akışı için XCUITest dumanı kalır. CI dumanı `-only-testing:K
 | `SCREEN_TOUR_WINDOW=1000x700` | Mac penceresinin boyutu; varsayılan 1280x800 |
 | `SCREEN_TOUR_ONLY=ayarlar,koyu` | Mac turunda yalnız adı verilen bölümleri koşar |
 | `SCREEN_TOUR_LANG=en` | Turu İngilizce koşar (iPhone, iPad, Mac); katalog yolunu betik iletir. Boşsa Türkçe |
+| `--vault <ad>`, `SCREEN_TOUR_VAULT` | `Fixtures/vaults/<ad>` kasası; varsayılan `sample`. İngilizce içerik: `sample-en` |
 | `SCREEN_TOUR_TREE=1` | Her görüntünün yanına erişilebilirlik ağacını `<çıktı>/agac/` altına yazar |
 
 **Tablo, turun davranışını verir.**

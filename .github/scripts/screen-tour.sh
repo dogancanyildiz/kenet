@@ -10,12 +10,16 @@
 #   sh .github/scripts/screen-tour.sh --mac <çıktı klasörü>
 #   sh .github/scripts/screen-tour.sh --store [--pad|--mac] <çıktı klasörü> [simülatör kimliği]
 #
+# --vault <ad> (ya da SCREEN_TOUR_VAULT) turu Fixtures/vaults/<ad> kasasıyla koşar; varsayılan
+# sample. İngilizce mağaza görüntüsü: SCREEN_TOUR_LANG=en ve --vault sample-en. Seçenekler
+# klasör adından önce verilir.
+#
 # --pad (ya da SCREEN_TOUR_PLATFORM=pad) aynı iPhone turunu iPad simülatöründe koşar: bölünmüş kabukta
 # sekme yerine kenar çubuğu satırlarıyla gezer, dosya adları iPhone turuyla aynıdır (ayrı klasöre
 # yaz). Aygıt record-screen-snapshots.sh --pad ile aynı kuralla seçilir (pick-simulator.sh). Tur
 # yatay koşar (13 inçte 1376x1032, üç sütun); SCREEN_TOUR_ORIENTATION=portrait dik koşturur. Koşu
-# bitince aygıt dik yöne döndürülür. --store ile yatay koşuda ham PNG dik tamponla yazılır (içerik
-# 90° yan); betik görüntüyü sips ile döndürür ve boyut denetimi 2752x2064 ölçüsüyle yapılır.
+# bitince aygıt dik yöne döndürülür. --store ile yatay koşuda ham PNG dik pikselle ve EXIF döndürme
+# etiketiyle yazılır; betik pikselleri döndürür, etiketi siler ve boyutu 2752x2064 diye denetler.
 # --store --pad koşusunda betik iPad simülatörünü tam ekran uygulama kipine alır (durum çubuğundaki
 # "Kenet Test" uygulama adını gizlemek için) ve durum çubuğu tarihini ScreenTourDriver.tourDay
 # gününe sabitler; koşu bitince eski çoklu görev ayarlarını geri yazar.
@@ -34,7 +38,7 @@
 # kurulur ve koşu bitince silinir). iPad: olağan 13 inç aygıt. Mac: pencere 1280x800 (Retina'da
 # 2560x1600 piksel); SCREEN_TOUR_WINDOW yine geçerlidir. iOS (iPhone ve iPad) mağaza derlemesi
 # INFOPLIST_KEY_CFBundleDisplayName=Kenet ile yapılır (DebugTest varsayılanı "Kenet Test" yerine).
-# Kasa her zaman Fixtures/ örnek kasasıdır. Koşu sonunda mağazanın kabul etmediği piksel
+# Kasa her zaman Fixtures/ altındaki kurgusal bir kasadır. Koşu sonunda mağazanın kabul etmediği piksel
 # boyutundaki görüntüler listelenir (Mac'te Ayarlar penceresi ve hızlı giriş paneli bunlardandır;
 # mağazaya yüklenmez).
 #
@@ -49,22 +53,29 @@ set -eu
 
 PLATFORM="${SCREEN_TOUR_PLATFORM:-ios}"
 STORE="${SCREEN_TOUR_STORE:-0}"
+VAULT="${SCREEN_TOUR_VAULT:-sample}"
 while [ $# -gt 0 ]; do
   case "$1" in
     --mac | --pad) PLATFORM=${1#--} ;;
     --store) STORE=1 ;;
+    --vault)
+      [ $# -ge 2 ] || { echo "--vault bir kasa adı ister" >&2; exit 2; }
+      VAULT=$2
+      shift
+      ;;
     *) break ;;
   esac
   shift
 done
 [ "$STORE" = 1 ] || STORE=0
-[ $# -ge 1 ] || { echo "Kullanım: sh .github/scripts/screen-tour.sh [--store] [--mac|--pad] <çıktı klasörü> [simülatör kimliği]" >&2; exit 2; }
+[ $# -ge 1 ] || { echo "Kullanım: sh .github/scripts/screen-tour.sh [--store] [--mac|--pad] [--vault <ad>] <çıktı klasörü> [simülatör kimliği]" >&2; exit 2; }
 mkdir -p "$1"
 OUT=$(cd "$1" && pwd -P)
 ID="${2:-${SCREEN_TOUR_SIMULATOR:-}}"
 
 cd "$(dirname "$0")/../.."
 ROOT=$(pwd -P)
+[ -d "Fixtures/vaults/$VAULT/diary" ] || { echo "Kasa yok: Fixtures/vaults/$VAULT" >&2; exit 2; }
 case "$OUT/" in
   "$ROOT"/*) echo "Çıktı klasörü depo dışında olmalı: $OUT" >&2; exit 2 ;;
 esac
@@ -128,6 +139,7 @@ if [ "$PLATFORM" = "mac" ]; then
   TEST_RUNNER_KENET_SCREEN_TOUR_ONLY="${SCREEN_TOUR_ONLY:-}" \
   TEST_RUNNER_KENET_SCREEN_TOUR_WINDOW="$WINDOW" \
   TEST_RUNNER_KENET_SCREEN_TOUR_LANG="${SCREEN_TOUR_LANG:-}" \
+  TEST_RUNNER_KENET_SCREEN_TOUR_VAULT="$VAULT" \
   TEST_RUNNER_KENET_SCREEN_TOUR_CATALOG="$ROOT/App/Resources/Localizable.xcstrings" \
   xcodebuild test \
     -project Kenet.xcodeproj \
@@ -240,8 +252,9 @@ xcrun simctl ui "$ID" appearance light
 # ScreenTourDriver.tourDay gününe sabitlenir: simctl yalnız milisaniyeli ISO dizgesini kabul
 # eder ve --time öteki bayraklarla aynı çağrıda verilirse haftanın gününü kaydırır (iki çağrı).
 if [ "$STORE" -eq 1 ] && [ "$PLATFORM" = "pad" ]; then
-  TOUR_DAY=$(sed -n 's/.*static let tourDay = "\([^"]*\)".*/\1/p' Tests/KenetUITests/ScreenTourDriver.swift)
-  [ -n "$TOUR_DAY" ] || { echo "ScreenTourDriver.swift içinde tourDay bulunamadı" >&2; exit 1; }
+  # ScreenTourDriver.tourDay ile aynı kural: kasanın son gün dosyası.
+  TOUR_DAY=$(ls "Fixtures/vaults/$VAULT/diary" | sed -n 's/^\([0-9-]\{10\}\)\.md$/\1/p' | sort | tail -1)
+  [ -n "$TOUR_DAY" ] || { echo "Kasada gün dosyası yok: $VAULT" >&2; exit 1; }
   STATUS_TIME=$(date -j -f "%Y-%m-%d %H:%M:%S" "$TOUR_DAY 09:41:00" "+%Y-%m-%dT%H:%M:%S.000%z")
   xcrun simctl status_bar "$ID" override --batteryState charged --batteryLevel 100 \
     --wifiBars 3 --cellularBars 4 >/dev/null 2>&1 || true
@@ -284,6 +297,7 @@ run_pass() {
   TEST_RUNNER_KENET_SCREEN_TOUR_LANG="${SCREEN_TOUR_LANG:-}" \
   TEST_RUNNER_KENET_SCREEN_TOUR_CATALOG="$ROOT/App/Resources/Localizable.xcstrings" \
   TEST_RUNNER_KENET_SCREEN_TOUR_PASS="$1" \
+  TEST_RUNNER_KENET_SCREEN_TOUR_VAULT="$VAULT" \
   xcodebuild test-without-building \
     -project Kenet.xcodeproj \
     -scheme Kenet_iOS \
@@ -366,8 +380,23 @@ if [ "$STORE" -eq 1 ] && [ "$PLATFORM" = pad ] && [ "$ORIENTATION" = landscape ]
     [ -f "$png" ] || continue
     w=$(sips -g pixelWidth "$png" | awk '/pixelWidth/ {print $2}')
     h=$(sips -g pixelHeight "$png" | awk '/pixelHeight/ {print $2}')
-    [ "$h" -gt "$w" ] && sips -r "${SCREEN_TOUR_ROTATE:-270}" "$png" >/dev/null
+    [ "$h" -le "$w" ] || sips -r "${SCREEN_TOUR_ROTATE:-270}" "$png" >/dev/null
   done
+  # sips EXIF döndürme etiketini korur; görüntüleyici ve App Store Connect ikinci kez döndürür.
+  python3 - "$OUT" <<'PY2'
+import glob, os, struct, sys
+for path in glob.glob(os.path.join(sys.argv[1], "[0-9][0-9]-*.png")):
+    with open(path, "rb") as handle:
+        data = handle.read()
+    kept, at = [data[:8]], 8
+    while at < len(data):
+        end = at + 12 + struct.unpack(">I", data[at : at + 4])[0]
+        if data[at + 4 : at + 8] not in (b"eXIf", b"iTXt"):  # iTXt: XMP de yönü taşır
+            kept.append(data[at:end])
+        at = end
+    with open(path, "wb") as handle:
+        handle.write(b"".join(kept))
+PY2
 fi
 # Mağaza kipi: App Store Connect'in kabul ettiği piksel boyutları (dik ve yatay). Yalnız uyarır.
 if [ "$STORE" -eq 1 ] && [ "$count" -gt 0 ]; then

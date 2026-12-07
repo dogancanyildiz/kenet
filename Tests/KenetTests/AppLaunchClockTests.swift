@@ -80,4 +80,13 @@ struct AppLaunchClockTests {
         let withoutVault = AppLaunchPolicy.calendarSource(environment: ["KENET_UITEST_CALENDAR": "sample"])
         #expect(withoutVault is EventKitCalendarSource)
     }
+
+    @Test func englishTourCalendarHasEnglishTitles() async throws {
+        let environment = ["KENET_UITEST_VAULT": "/tmp/vault", "KENET_UITEST_CALENDAR": "sample-en"]
+        let memory = try #require(AppLaunchPolicy.calendarSource(environment: environment) as? InMemoryCalendarSource)
+        let day = Calendar.current.startOfDay(for: Date())
+        let events = try await memory.events(from: day, to: day.addingTimeInterval(86_400))
+        #expect(events.map(\.title) == ["Product meeting", "Lunch", "Evening run"])
+        #expect(AppLaunchPolicy.allowsCalendarLoad(environment: environment))
+    }
 }

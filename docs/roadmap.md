@@ -50,8 +50,8 @@ timeline
 
 ```mermaid
 pie title Belgede duran kutular
-    "Bitti" : 8
-    "Açık" : 12
+    "Bitti" : 9
+    "Açık" : 11
 ```
 
 | İşaret | Anlamı |
@@ -153,7 +153,7 @@ E1–E9 satırlarını inceleme okuyarak buldu; orkestratör kanıtları tek tek
 - [x] Y9 `dev` CI'ı yeşil. Kanıt: `dev` tam CI koşuları #417–#419, son koşu `45050754532`.
 - [x] Y11 Cihaz kabul turu. Kanıt: kullanıcı onayı (`2026-12-07`).
 - [ ] Y12 Görünüm ve Aşama 15 doğrulaması.
-- [ ] Y13 Sürüm PR'ı: `VERSION` `1.0.0`.
+- [x] Y13 Sürüm PR'ı: `VERSION` `1.0.0` (`2026-12-07`).
 - [ ] Y14 Mağaza gönderimi ve inceleme onayı.
 - [ ] Y29 CD: TestFlight'a otomatik gönderimin ilk koşusu. Sınıfı "İyi olur"dur.
 - [ ] Yayın öncesi cila turları: büyük yazı dalgaları, tasarım farkı turları ve test turu bulguları (#385–#415). Kalan kusurlar Y16–Y26 ve Y33–Y35 satırlarındadır.

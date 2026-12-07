@@ -50,8 +50,8 @@ final class SettingsHubUITests: XCTestCase {
         }
     }
 
-    /// Back from an About subpage lands on About. The subpage rows once pushed by destination in a
-    /// stack that pushes the sections by value, and back opened another page.
+    /// Back from an About subpage lands on About. The About card was one list row holding several
+    /// links, so a tap pushed two pages and back showed the other one.
     @MainActor
     func testBackFromAnAboutSubpageReturnsToAbout() throws {
         let app = UITestSupport.launchApp(vaultURL: vaultURL, quickEntryText: nil)

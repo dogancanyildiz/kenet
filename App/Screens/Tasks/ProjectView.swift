@@ -132,30 +132,26 @@ struct ProjectView: View {
                     count: model.relatedDays.count
                 )
                 .inkListRow()
-                InkCard(padded: false) {
-                    VStack(spacing: 0) {
-                        ForEach(Array(model.relatedDays.enumerated()), id: \.element) { index, day in
-                            NavigationLink {
-                                DayView(store: store, date: day)
-                            } label: {
-                                HStack {
-                                    Text(LocalDay.instant(for: day), format: .dateTime.day().month(.abbreviated).year())
-                                        .font(.ink.content).foregroundStyle(.ink.text)
-                                    Spacer()
-                                    Image(systemName: "chevron.right")
-                                        .font(.ink.meta).foregroundStyle(.ink.tertiaryText)
-                                        .accessibilityHidden(true)
-                                }
-                                .padding(.horizontal, InkSpacing.cardPadding)
-                                .frame(minHeight: TapTarget.minimumLength)
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            if index < model.relatedDays.count - 1 { InkCardDivider() }
+                // One list row per day (InkCardSegment): several links in one row all pushed on a tap.
+                ForEach(Array(model.relatedDays.enumerated()), id: \.element) { index, day in
+                    NavigationLink {
+                        DayView(store: store, date: day)
+                    } label: {
+                        HStack {
+                            Text(LocalDay.instant(for: day), format: .dateTime.day().month(.abbreviated).year())
+                                .font(.ink.content).foregroundStyle(.ink.text)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.ink.meta).foregroundStyle(.ink.tertiaryText)
+                                .accessibilityHidden(true)
                         }
+                        .padding(.horizontal, InkSpacing.cardPadding)
+                        .frame(minHeight: TapTarget.minimumLength)
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .inkListRow(cardSegment: .position(index, of: model.relatedDays.count))
                 }
-                .inkListRow()
             }
         }
     }

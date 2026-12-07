@@ -45,6 +45,8 @@ import SwiftUI
             guard let shield else { return }
             if lock.shouldCover {
                 if shield.isHidden { window?.endEditing(true) }
+                // The appearance can change after the shield was built; read it again on every show.
+                shield.overrideUserInterfaceStyle = AppearancePreference.stored().interfaceStyle
                 shield.isHidden = false
                 if lock.isForeground { shield.makeKey() }
             } else {

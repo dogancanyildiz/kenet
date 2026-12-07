@@ -50,8 +50,8 @@ timeline
 
 ```mermaid
 pie title Belgede duran kutular
-    "Bitti" : 5
-    "Açık" : 15
+    "Bitti" : 8
+    "Açık" : 12
 ```
 
 | İşaret | Anlamı |

@@ -14,6 +14,10 @@ enum AppLinks {
             ? URL(string: "https://www.kenet.app/en/support")! : URL(string: "https://www.kenet.app/destek")!
     }
 
+    /// The developer's site and the public repository have one address in every language.
+    static let developer = URL(string: "https://dogancanyildiz.com")!
+    static let sourceCode = URL(string: "https://github.com/dogancanyildiz/kenet")!
+
     /// Turkish is the catalog's source language; every other app language gets the English page.
     private static func isEnglish(_ locale: Locale) -> Bool {
         PresentationLocalization.resolvedLocale(locale).language.languageCode?.identifier != "tr"
@@ -86,6 +90,18 @@ struct AboutSettingsView: View {
                         }
                         InkCardDivider()
                         tourRow
+                        InkCardDivider()
+                        Link(destination: AppLinks.developer) {
+                            InkDisclosureRowLabel("Geliştirici", symbol: "arrow.up.right")
+                        }
+                        .inkDisclosureRow("Geliştirici")
+                        .accessibilityIdentifier("link.settings.about.developer")
+                        InkCardDivider()
+                        Link(destination: AppLinks.sourceCode) {
+                            InkDisclosureRowLabel("Kaynak kod", symbol: "arrow.up.right")
+                        }
+                        .inkDisclosureRow("Kaynak kod")
+                        .accessibilityIdentifier("link.settings.about.source")
                     }
                 }
                 .inkListRow()

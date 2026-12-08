@@ -9,6 +9,7 @@
 - Kasa düzeni, adlar, frontmatter, bağlantılar ve blok kimliği.
 - Gün, kişi, konum, hedef, not ve özel tip dosyaları; olay ve görev satırları.
 - Eşitleme çakışmasında birleştirme ve çakışma kopyası.
+- Hesap kuralları (tanıma, zincir, skor) [Mimari](architecture.md#yorumlama-kuralları) belgesindedir.
 
 **NOT:** Biçimi değiştirmeden önce bu belgeyi güncelle. Ayrıştırıcıyı ve yazıcıyı belgeden sonra değiştir.
 
@@ -44,11 +45,6 @@ mindmap
       Birleştirme işlevi
       Çakışma kopyası
       Varlık kopyası
-    Yorumlama kuralları
-      Otomatik tanıma
-      Hızlı giriş ve tarih ekleri
-      Yıl dönümleri
-      Zincir, skor, ısı haritası
 ```
 
 ## Kodlama ve satır sonu
@@ -337,66 +333,7 @@ Takma ad bağlantının görünen metnidir: `[[Ad|takma ad]]`. Bu yüzden bağla
 
 ## Dosya türleri
 
-**Dosya türleri, alanları ve aralarındaki bağlar.**
-
-```mermaid
-erDiagram
-  VAULT_JSON {
-    number formatVersion "dosya yoksa 1"
-  }
-  TYPES_JSON {
-    number formatVersion
-    list types "özel tip tanımları"
-  }
-  GUN_DOSYASI {
-    string type "diary"
-    date date "dosya adıyla çelişirse dosya adı geçerli"
-    map goals "hedef key alanı ve gün değeri"
-  }
-  KISI_DOSYASI {
-    string type "person"
-    string name "görünen ad"
-    list aliases "takma adlar"
-    string qualifier "ayırt edici, isteğe bağlı"
-    number cadence_days "isteğe bağlı"
-    date cadence_snoozed_until "isteğe bağlı"
-    boolean cadence_paused "isteğe bağlı"
-    list related "açık bağlar, isteğe bağlı"
-  }
-  KONUM_DOSYASI {
-    string type "place"
-    string name "görünen ad"
-    list aliases "takma adlar"
-    string qualifier "ayırt edici, isteğe bağlı"
-    list coordinates "enlem ve boylam, isteğe bağlı"
-    number radius "metre, isteğe bağlı"
-    list related "açık bağlar, isteğe bağlı"
-  }
-  HEDEF_DOSYASI {
-    string type "goal"
-    string name "görünen ad"
-    string key "gün dosyasındaki goals anahtarı"
-    string period "day, week, year"
-    string kind "boolean, number, milestone"
-    number target "milestone türünde yok"
-    string unit "isteğe bağlı"
-    string place "konum bağlantısı, isteğe bağlı"
-  }
-  OZEL_TIP_DOSYASI {
-    string type "types.json içindeki id"
-    string name "görünen ad"
-    list related "açık bağlar, isteğe bağlı"
-  }
-  SERBEST_NOT {
-    string type "yok ya da tanınmayan"
-  }
-  GUN_DOSYASI }o--o{ HEDEF_DOSYASI : "goals anahtarı key ile eşleşir"
-  HEDEF_DOSYASI }o--o| KONUM_DOSYASI : "place bağlantısı"
-  GUN_DOSYASI }o--o{ KISI_DOSYASI : "wikilink"
-  GUN_DOSYASI }o--o{ KONUM_DOSYASI : "wikilink"
-  TYPES_JSON ||--o{ OZEL_TIP_DOSYASI : "type değeri id ile eşleşir"
-  VAULT_JSON ||--|| TYPES_JSON : "aynı kasada"
-```
+**Her `type` değeri bir klasöre ve bir dosya türüne denk gelir.**
 
 | `type` değeri | Yeni dosyanın klasörü | Yol örneği | Ayrıntı |
 |---|---|---|---|
@@ -406,6 +343,8 @@ erDiagram
 | `goal` | `goals/` | `goals/Spor.md` | [Hedef dosyası](#hedef-dosyası) |
 | Yok ya da tanınmayan | `notes/` ya da kullanıcının klasörü | — | [Serbest notlar](#serbest-notlar) |
 | `.app/types.json` içindeki `id` | Tipin `folder` değeri | — | [Varlık tipleri](#varlık-tipleri) |
+
+Gün dosyasındaki `goals` anahtarı hedef dosyasının `key` alanıyla eşleşir. Hedefin `place` alanı konum dosyasına bağlanır. Alan listeleri her dosya türünün kendi bölümündedir.
 
 ## Frontmatter
 
@@ -1596,7 +1535,7 @@ flowchart TD
 | Okuma | Uygulama önce dosyanın "çözülmemiş çakışma var" bayrağına bakar. Yalnız bayraklı dosyanın sürümlerini koordineli okumayla okur. Uygulama kasaya hiçbir şey yazmaz. |
 | Çözümleme | Uygulama sürümü birleştirmez, seçmez ve silmez. Tanılama'daki cümle yalnız bunu söyler; bir çözüm yolu vaat etmez. |
 | Liste | Satırın içeriği, sıra ve yenileme: [Ayarlar — Tanılama](screens.md#ayarlar--tanılama). |
-| Çözüm yolu | **Varsayım:** Dosyalar'ın ya da Finder'ın düz bir dosya için çözüm ekranı sunduğu doğrulanmadı. Çözüm yolu iki cihaz denemesinden sonra kararlaştırılır. |
+| Çözüm yolu | Y6 iki cihaz denemesinde (2026-12-08) kullanıcı iCloud çakışma kopyasını gördü ve uygulama kopyayı düzgün gösterdi. Dosyalar'ın ya da Finder'ın düz bir dosya için çözüm ekranı sunduğu doğrulanmadı. |
 
 ### Gün kopyası adları
 
@@ -1873,267 +1812,7 @@ flowchart TD
 
 ## Yorumlama kuralları
 
-**Tablo, dosyada durmayan kuralları gösterir: uygulama sonucu girişten ya da kayıtlardan hesaplar.**
-
-| Kural | Girdi | Sonuç |
-|---|---|---|
-| [Otomatik tanıma ve belirsizlik](#otomatik-tanıma-ve-belirsizlik) | Yazılan metin, `name` ve `aliases` | Kesin, öneri, belirsiz ya da bilinmeyen anma |
-| [Hızlı girişte öncelik ve tekrar](#hızlı-girişte-öncelik-ve-tekrar) | Hızlı giriş metni | Görev alanları |
-| [Tarih ifadesindeki ekler](#tarih-ifadesindeki-ekler) | Hızlı giriş metni | Bitiş tarihi ve kalan metin |
-| [Tarihsiz görevler](#tarihsiz-görevler) | Bitiş tarihi olmayan görev | Görevin göründüğü liste |
-| [Yıl dönümleri](#yıl-dönümleri) | Tarih türündeki alan | Yıl dönümü satırı |
-| [Zincir](#zincir), [Zincir günü](#zincir-günü) | Gün dosyalarındaki `goals` kayıtları | Zincir, bakiye ve harcanan günler |
-| [İlerleme skoru](#i̇lerleme-skoru), [Isı haritası](#isı-haritası) | Gün dosyalarındaki `goals` kayıtları | Skor ve gün işaretleri |
-
-Bu bölümdeki kurallar dosyaya yeni alan ya da sözdizimi eklemez. Dosyada ne yazıldığını önceki bölümler tanımlar. Tarih ifadesinin hangi güne çözüldüğünü ve aday sıralamasının puanını [Mimari](architecture.md#tarih-ayrıştırma) taşır.
-
-### Otomatik tanıma ve belirsizlik
-
-**Bir eşleşmenin sonucu: kesin, öneri, belirsiz ya da bilinmeyen.**
-
-```mermaid
-flowchart TD
-  A["Metindeki eşleşme: name ya da aliases"] --> N{"Ad tamamı rakam ve önünde @ yok mu?"}
-  N -- Evet --> N1["Anma değil; metin aynı kalır"]
-  N -- Hayır --> B{"Aday sayısı"}
-  B -- "0, açık @ anması" --> U["Bilinmeyen anma: bildirir, bağlamaz"]
-  B -- "2 ya da daha çok" --> M["Belirsiz: adayları sıralar; kullanıcı seçmeden bağlamaz"]
-  B -- "1" --> C{"Açık @ anması mı?"}
-  C -- Evet --> K["Kesin: bağlar"]
-  C -- Hayır --> D{"Kaynak yazımın ilk harfi ad ya da takma adın ilk harfiyle aynı büyüklükte mi?"}
-  D -- Evet --> K
-  D -- Hayır --> S["Öneri: isCaseMismatch; kullanıcı seçmeden bağlamaz"]
-```
-
-**Eşleşme kuralları.**
-
-| Konu | Kural |
-|---|---|
-| Kaynak | Uygulama `name` ve `aliases` üzerinden tanır. |
-| Sınır | Eşleşme Unicode harf ve rakam sınırlarındadır. Sözcük içindeki ad eşleşmez. |
-| Karşılaştırma | [Ad karşılaştırma anahtarı](#adlar-ve-karşılaştırma). Örnek çiftler o bölümdeki tablodadır. |
-| Çok sözcüklü ad | Sözcükler arasında 1 ya da daha çok Unicode boşluk olabilir. Satır sonu olamaz. U+2028 ve U+0085 satır sonudur ve boşluğun yerine geçmez. |
-| Örtüşme | Uygulama en uzun eşleşmeyi seçer. Eşit uzunlukta ad takma addan önce gelir. Sonra metinde önce başlayan eşleşme gelir. |
-| Adaylar | Aynı yazıma uyan bütün farklı varlıklar aday kalır. |
-| Ek | Adın hemen ardından gelen ve `'` ya da `’` ile başlayan ek bağlantının dışında kalır. |
-
-**Taranmayan yazımlar.**
-
-| Yazım | Neden |
-|---|---|
-| Var olan wikilinkler ve `[metin](hedef)` Markdown bağlantılarının tamamı | Zaten bağlantı. |
-| Satır içi kod, kod çiti satırları | Kod. |
-| Belge düzeyindeki çağrıda frontmatter satırları | Yapı. |
-| `://` içeren boşluksuz parça | Adres. |
-| İçinde `@` geçen boşluksuz parça, örneğin e-posta | Adres. Sözcük başındaki açık anmanın `@` işareti bu dışlamanın istisnasıdır. |
-| Harf.harf biçiminde noktayla birleşen boşluksuz parça | Alan adı benzeri. |
-| `#` ya da `^` ile başlayan boşluksuz parça | Etiket ya da kimlik. |
-| Önünde boşluk olmadan `[`, `!`, `\`, `#`, `^` ya da `\|` bulunan anma | Kaçırılmış ya da kapanmamış bağlantı yazımı. Düz metin kalır. |
-| Hemen arkasında `]` bulunan anma | Kapanmamış bağlantı yazımı. Düz metin kalır. |
-
-**Uygulama tamamı rakam olan adı yalnız `@` ile bağlar.**
-
-| Yazım | Sonuç |
-|---|---|
-| `12 kişi`, `12 Ekim 2026`, `(12)`, `12'de`, `1. Elma`, `Tel: 0212 555 12 12`, `12:30`, `12.10.2026`, `12+5`, `34 plakalı araç` | Anma değil. Metin olduğu gibi kalır. |
-| `@12` | `[[12]]` |
-| `@12'de` | `[[12]]'de` |
-| `@12:30` | `[[12]]:30`. Uygulama yalnız adı bağlar; ardındaki `30` çıplak yazımdır. |
-| `Daire 12` | `[[Daire 12]]` |
-| `Daire 12:30` | `[[Daire 12]]:30` |
-| `[[12]]`, `[[Hedef\|12]]` | Var olan bağlantı. Uygulama okur ve değiştirmez. |
-| `[[12]]:30`, `[[Deniz]]:12` | Yeniden taramada yeni anma çıkmaz. |
-
-- Kural, tamamı rakam olan ad ya da takma ad içindir: `12`, `2026`, `34`. Böyle bir ad çıplak yazıldığında anma değildir. Yazma yolu ve çevredeki karakterler fark etmez.
-- Açık anma birden çok varlığa uyuyorsa öteki adlardaki gibi belirsizdir. Uygulama kullanıcı seçmeden bağlamaz.
-- Rakam, hangi yazıda olursa olsun Unicode ondalık rakamıdır: ASCII `12`, Arap-Hint `١٢`, tam genişlik `１２`.
-- Kesir, üst simge, Roma rakamı ve tuş emojisi rakam değildir: `½`, `²`, `Ⅻ`, `1️⃣`. Bunlardan oluşan ad bu kurala girmez.
-- Kural varlığa değil yazıma bakar. Örnek: adı `Otoyol`, takma adı `34` olan varlıkta yalnız `34` yazımı `@` ister. `Otoyol` yazımı `@` istemeden eşleşir.
-- İçinde rakamdan başka karakter bulunan adlar kurala girmez ve öteki adlar gibi eşleşir: `Daire 12`, `3. Kat`, `7/24`, `12 5`.
-- Bağlanmamış anmalar sorgusu da çıplak rakam yazımlarını listelemez. Sorgu, `@` ile yazılıp bağlanmamış olanı listeler.
-
-**Uygulama satırın yapısını taramaz.**
-
-| Satır | Taranan | Taranmayan |
-|---|---|---|
-| Görev satırı: hangi dosyada ya da bölümde olursa olsun, Diary bölümü dahil | Yalnız görevin metni | Liste işareti, kutu, tanınan alanlar, uygulamanın okumadığı `⏳` ve `➕` tarihleri, sondaki `^kimlik` |
-| Events bölümündeki olay satırı | Olay metni | Liste işareti, baştaki saat, kimlik |
-
-- Tanınan alanlar: `📅`, `🛫`, `✅` ile tarihleri, öncelik işaretleri, `#project/...`, `🔁` ile kuralı.
-- Uygulamanın okuyamadığı `🔁` kuralı da bittiği yere kadar alandır: sonraki alan, bağlantı, satır içi kod ya da satır sonu.
-  - Uygulama kuraldaki adı ve açık `@` anmasını tanımaz. Örnek: `🔁 her hafta Deniz ile` olduğu gibi kalır.
-- Obsidian Tasks'ın `⏳` ve `➕` tarihleri: işaret, tek boşluk, geçerli ISO tarih.
-- Alan gibi görünen ama alan olmayan yazım metindir. Uygulama o yazımı öteki kurallarla tarar. Örnekler: ardından geçerli tarih gelmeyen `📅`; görev olmayan satırdaki `📅 2026-10-12`.
-- Bu tanım tektir. Yazarken tanıma da bağlanmamış anmalar sorgusu da aynı tanımı kullanır.
-
-**Açık anma ve kesinlik.**
-
-| Konu | Kural |
-|---|---|
-| Açık anma | `@` yalnız önünde harf ya da rakam yokken açık anmadır. |
-| Bilinen adda `@` | Uygulama `@` işaretini kaldırır ve yalnız adı bağlar. |
-| Bilinmeyen açık anma | Uygulama `@` sonrasındaki, büyük harfle başlayan en çok 4 sözcüğü bildirir. Satır sonu, noktalama ya da küçük harfle başlayan sözcük diziyi bitirir. Kesmeyle başlayan ek dışarıda kalır. Uygulama bilinmeyen açık anmayı bağlamaz. |
-| Kesin eşleşme | Tek aday var ve kaynak yazımın ilk harfi adın ya da eşleşen takma adın ilk harfiyle aynı büyüklükte. Uygulama kesin eşleşmeyi kendiliğinden bağlar. |
-| Harf büyüklüğü farkı | Uygulama eşleşmeyi `isCaseMismatch` ile öneri olarak bildirir. Kullanıcı seçmeden bağlamaz. Açık `@` anmasında bu fark kesinliği bozmaz. |
-| Birden çok aday | Puan ne olursa olsun belirsizdir. Uygulama kullanıcı seçmeden bağlamaz. |
-| Aday sıralaması | Uygulama en olası adayı üstte önerir. Puan ve sıra: [Mimari](architecture.md#varlık-tanıma), "Bağlam puanı" ve "Sıralama" satırları. |
-| Sıralama ölçütleri | Dosyada durmaz. Uygulama ölçütleri indeksten hesaplar. |
-| Bağlanmış anma | Uygulama yeniden tanımaz. |
-| Bekleyen anmalar | Öneri, belirsiz ve bilinmeyen anmalar metinde kalır. Uygulama onları yeniden bildirir. |
-
-### Hızlı girişte öncelik ve tekrar
-
-| Yazım | Sonuç |
-|---|---|
-| Metnin başında ya da sonunda bağımsız `!` | Orta: `🔼` |
-| Metnin başında ya da sonunda bağımsız `!!` | Yüksek: `⏫` |
-| `!!!`, sözcük içi işaretler, kod ve bağlantı içindekiler | Metinde kalır. |
-| Baş ve son işaret birlikte | Uygulama yüksek olanı seçer. |
-| Açık emoji önceliği | Kalır. |
-| Düşük öncelik | Yalnız öncelik seçicisinden gelir. |
-| `her gün/hafta/ay/yıl`, `her N gün/hafta/ay/yıl`, `her pazartesi/.../pazar`, İngilizce eşdeğerleri | Tekrar alanı. |
-| `tamamlanınca`/`when done` | Tekrar alanının `when done` soneki. |
-
-- Kurallar yalnız hızlı girişin görev modunda geçerlidir.
-- Uygulama tekrar sözcüklerini tarih ayrıştırmasından önce tüketir.
-- Uygulama bilinen ve korunan bağlantıya, koda, etikete ve `🔁` alanına dokunmaz.
-
-### Tarih ifadesindeki ekler
-
-| Girdi | Bitiş | Kalan metin |
-|---|---|---|
-| `Cuma'ya kadar raporu bitir` | Cuma | `kadar raporu bitir` |
-| `5 Ekim'e` | 5 Ekim | Ek ifadeyle birlikte çıkar. |
-| `15 Mart'tan sonra` | 15 Mart | Ek ifadeyle birlikte çıkar. |
-| `Cuma'da`, `Cuma'yı`, `Cuma'nın` | Cuma | Ek metinde kalır. |
-| `yarın'a` | Yarın | Ek metinde kalır. |
-| `25.10'a` | `25.10` | Ek metinde kalır. |
-| `Friday's` | Cuma | Ek metinde kalır. |
-
-| Konu | Kural |
-|---|---|
-| İfadenin parçası olan ek | Türkçe gün ya da ay adına kesme işaretiyle bitişik yönelme ya da çıkma eki. Uygulama eki ifadeyle birlikte çıkarır. |
-| Kesme işareti | `'` ya da `’` |
-| Tanınan ekler | `'a`, `'e`, `'ya`, `'ye`, `'dan`, `'den`, `'tan`, `'ten` |
-| `kadar` | Ayrı bir ifade değildir ve metinde kalır. |
-| Başka ekler, göreli sözcükler, sayısal tarihler, İngilizce adlar | Uygulama ifadeyi eksiz çıkarır. Ek metinde kalır. |
-| İfadenin günü | Hangi ifadenin hangi güne çözüldüğü: [Mimari](architecture.md#tarih-ayrıştırma). |
-
-### Tarihsiz görevler
-
-Tarihsiz görev oluşturulduğu günün dosyasında kalır. Görevin hangi ekranda göründüğünü [Ekranlar](screens.md#tarihsiz-görevler) söyler.
-
-### Yıl dönümleri
-
-| Durum | Yıl dönümü |
-|---|---|
-| Kişi dosyasında tarih türündeki alan | Evet. Değer `YYYY-MM-DD` yazımıyla tarih okunmalıdır. |
-| Kayıtlı özel tip dosyasında tarih türündeki alan | Evet. Kişi dosyasıyla aynı yorum. |
-| Konum dosyasındaki tarih alanı | Hayır. |
-| `cadence_days`, `cadence_snoozed_until`, `cadence_paused` | Hayır, hangi dosyada olursa olsun. `cadence_snoozed_until` tarih türündedir ama yıl dönümü değildir. |
-| Kaynak yılı bu yıldan büyük | Satır yok. |
-| İlk yıl dönümü henüz gelmedi | Satır yok. |
-| Karşılaşılan gün kaynak tarihin kendisi: 0. yıl | Satır yok. |
-| 29 Şubat, artık olmayan yıl | Uygulama 28 Şubat'ta anar. |
-
-Yıl dönümünün etiketi alanın kendi adıdır. Yıl dönümü hesabı anahtar adına göre dallanmaz. Tek istisna [doğum günü alanıdır](#doğum-günü-alanı). Yıl dönümü bir yorum kuralıdır; yeni alan ya da sözdizimi eklemez.
-
-### Zincir
-
-**Günlük hedefte kaçırma affı: zincir günü kazanılmamış geçmiş örnekleri.**
-
-| Günler | Sonuç |
-|---|---|
-| Pzt yapıldı, Sal yapıldı, Çar kaçtı, Per yapıldı, Cum yapıldı | Uygulama Çar'ı affeder. Zincir 4. |
-| Yapıldı, yapıldı, kaçtı, yapıldı | Uygulama kaçırmayı affeder. Affedilen gün zinciri korur ama zincire eklenmez. Zincir 3. |
-| Yapıldı, kaçtı, yapıldı | Af yok: kaçırmanın önünde iki yapılmış gün yok. Zincir 1. |
-| Yapıldı, kaçtı, kaçtı, yapıldı | Art arda 2 kaçırma. Af yok. Kaçırmalar zinciri keser. |
-| Yapıldı, kaçtı, yapıldı, kaçtı, yapıldı | Af yok: hiçbir kaçırmanın önünde iki yapılmış gün yok. Zincir 1. En uzun zincir 1. |
-| Yapıldı, yapıldı, kaçtı, yapıldı, kaçtı, yapıldı | Uygulama ilk kaçırmayı affeder. İkinci kaçırmanın önündeki iki günden biri affedilmiş gündür ve yapılmış sayılmaz: af yok. Zincir 1. En uzun zincir 3. |
-| Kaçtı, yapıldı, yapıldı, kaçtı, yapıldı | Uygulama ikinci kaçırmayı affeder. Zincir 3. |
-| Pzt–Cum yapıldı, Cmt kaçtı, Pazar sabahı, bugün henüz yapılmadı | Zincir 5. `isPendingToday` döner. |
-| Aynı hafta, Pazar yapıldı | Uygulama Cmt'yi affeder. Zincir 6. |
-| Aynı hafta, Pazar da yapılmadı, ertesi gün | Art arda 2 kaçırma. Zincir 0. |
-| Dün ve önceki gün birlikte kaçtı, bugün henüz yapılmadı | Bekleme zinciri korumaz. Zincir 0. |
-
-| Konu | Kural |
-|---|---|
-| Zincir tanımı | Verilen günün döneminden geriye ardışık başarılı dönem sayısı. |
-| Bekleyen güncel dönem | Güncel dönem henüz başarılı değilse sayım önceki dönemden başlar. `isPendingToday` bayrağı döner. Haftalık ve yıllık hedefte bayrak, güncel dönemin henüz başarılı olmadığını söyler. |
-| Haftalık ve yıllık hedef | Başarısız ya da kayıtsız dönem zinciri keser. Af yoktur. |
-| En uzun zincir | Verilen güne kadarki en uzun ardışık başarılı dönem dizisi. |
-| Günlük hedefte başlangıç | Aynı kural: bugün henüz başarılı değilse sayım dünden başlar ve `isPendingToday` döner. |
-| Yapılmış gün | Gün katkısı ≥ `target`. Dönem kuralıyla aynı eşik. |
-| Kaçırma | Gün yapılmamış: `false`, eşik altı, `0`, kayıt yok ya da tür uyuşmazlığı. |
-| Kaçırma affı | Bir takvim günü yapılmamışsa ve önceki iki takvim günü ile sonraki takvim günü yapılmışsa uygulama o günü affeder. Affedilen gün yapılmış gün sayılmaz: başka bir kaçırmanın önceki iki gününden biri olamaz. Uygulama affedilen günü zincir sayısına eklemez. |
-| Art arda kaçırmalar | Af yoktur. Bakiye varsa her kaçırma 1 [zincir günü](#zincir-günü) harcar; bakiye yetmeyen ilk kaçırma zinciri kırar. |
-| Af zamanı | Af yalnız bugünden önceki günlere geçerlidir. |
-| Dün kaçtı, önceki iki gün yapıldı, bugün henüz yok | Dün henüz affedilmiş değildir ama zinciri de düşürmez. Bugün dünü hâlâ affettirebilir. Bu nedenle uygulama zinciri dünden önceki günden sayar ve `isPendingToday` döner. |
-| Dün kaçtı, önceki iki günden biri yapılmadı ya da affedildi, bugün henüz yok | Zincir günü varsa dünün harcaması bekler ve zincir korunur. Yoksa zincir 0. `isPendingToday` döner. |
-| Beklemenin etkisi | Bekleme yalnız güncel zinciri etkiler. En uzun zincir ve ısı haritası yalnız kesinleşmiş affı sayar. Dün haritada `none` ya da kısmi kalır. |
-| Affedilmeyen kaçırmalar | Hedefin ilk ve ikinci günü, önünde iki yapılmış gün olmayan kaçırma, baştaki kaçırma ve arkası yapılmamış sondaki kaçırma. |
-| Günlük hedefte en uzun zincir | Aynı af ve zincir günü kuralıyla (harcanan günler zinciri köprüler), ilk kayıttan verilen güne kadar. |
-| Gün tanımı | Gün `CalendarDate` değeridir. Saat dilimi bir takvim gününü bölmez ya da birleştirmez. Yaz saati geçişi de tek gündür. |
-| Dinlenme günü | Yoktur. Af kuralı her zaman açıktır ve ayar değildir. |
-
-### Zincir günü
-
-Günlük hedefte aşağıdaki kural kaçırma affından sonra uygulanır. Yukarıdaki af örnekleri zincir günü kazanılmamış geçmiş içindir.
-
-| Konu | Kural |
-|---|---|
-| Kazanım | Mevcut zincirdeki her 7 yapılmış gün 1 zincir günü kazandırır: 7., 14., 21. … yapılmış gün. Affedilen ve zincir günüyle kapatılan günler sayacı artırmaz. |
-| Tavan | Bakiye en çok 3'tür. Sayaç devam eder; tavan doluyken kazanım eşiğine gelen ödül düşer, sonraya saklanmaz. |
-| Öncelik | Önce önceki iki gün ve sonraki gün yapılmışsa ücretsiz af uygulanır. Af yoksa 1 zincir günü harcanır. |
-| Harcama | Kapatılan gün yapılmış sayılmaz; zincir ve en uzun zincir sayısını, katkıyı ve skoru artırmaz. Art arda kaçırmalar ayrı ayrı harcanır. |
-| Kırılma | Af ve bakiye yoksa zincir kırılır; bakiye ve 7'lik kazanım sayacı sıfırlanır. En uzun zincir korunur. |
-| Bekleme | Bugün yapılmamışsa bugün için harcama yoktur. Dün kaçmışsa ve af ihtimali ya da bakiye varsa dünün kararı bugün bitene kadar bekler; dün için henüz harcama kaydedilmez. Önceki kaçırmalar kesinleşir; zinciri kırmışlarsa bekleme onu geri getirmez. |
-| Türetme | Bakiye (`graceDaysAvailable`) ve kesinleşmiş harcama tarihleri (`graceSpentDays`) kayıtlardan hesaplanır. Harcama listesi eski zincirlerdeki tarihleri de içerir; kırılınca yalnız bakiye sıfırlanır. Dosyaya ya da indekse yeni alan yazılmaz. |
-| Kapsam | Haftalık, yıllık ve kilometre taşı hedeflerinde bakiye 0, harcama listesi boştur. Dönem özeti aynı hesabı dönem sonu itibarıyla kullanır; son gün bu tablonun "Bekleme" satırındaki gibi bekleyen gündür. |
-
-`✓` yapılmış, `✗` kaçırılmış, `○` bugün henüz yapılmamış; diziler soldan sağa ilerler ve son simge bugündür.
-
-| Dizi | Sonuç |
-|---|---|
-| `✓×7 ✗ ✓` | Kaçırma önce ücretsiz affedilir. Zincir 8, bakiye 1, harcama yok. |
-| `✓×14 ✗ ✗ ✓` | İki kaçırmaya 2 zincir günü harcanır. Zincir 15, bakiye 0, en uzun 15. |
-| `✓×28` | Zincir 28, bakiye 3; 28. günün ödülü düşer. |
-| `✓×28 ✗ ✗ ✓×6` | İki harcama sonrası zincir 34, bakiye 1; düşen ödül geri gelmez. |
-| `✓ ✗ ✓` | Bakiye ve af yok; zincir 1, en uzun 1. |
-| `✓×7 ✗ ○` | Zincir 7, bakiye 1; dün henüz affedilmiş ya da harcanmış değildir, `isPendingToday = true`. |
-| `✓×7 ✗ ✗ ○` | İlk kaçırma 1 hak harcar; ikinci kaçırma için bakiye ve af yoktur. Zincir 0, bakiye 0, en uzun 7. |
-
-### İlerleme skoru
-
-| Konu | Kural |
-|---|---|
-| Kapsam | Yalnız günlük hedef. Haftalık ve yıllık hedeflerde skor yoktur. |
-| Değer | Son 30 takvim gününün başarı yüzdesi: 0–100 tam sayı, `(başarılı gün × 100) / gün sayısı`. Uygulama kesri atar. |
-| Pencere sonu | Bugün başarılıysa bugün, değilse dün. Bugün henüz yapılmadıysa paydaya girmez. |
-| Pencere başı | İlk kaydın günü. Daha önceki günler paydaya girmez. Geçmiş 30 günden kısaysa payda penceredeki gün sayısıdır. |
-| Affedilen ve kısmi gün | Affedilen gün başarılı değildir ve paydaya girer. Eşik altı gün de başarılı değildir. |
-| Ölçülen gün yok | Hiç kayıt yoksa ya da ilk kayıt henüz yapılmamış bugünse skor yoktur. Arayüz skoru göstermez ve 0 yazmaz. |
-| Dönem özeti: bitmiş dönem | Pencere dönemin son günüyle biter. O gün kaçırılmış olsa da paydaya girer. Uygulama zinciri dönemin son günü itibarıyla hesaplar. |
-| Dönem özeti: süren ya da başlamamış dönem | Bugünkü skor görünür. Henüz gelmemiş günler kaçırma değildir. Uygulama zinciri bugün itibarıyla hesaplar. |
-| Zincir farkı | Bu 2 zincir sayısının farkı. |
-
-### Isı haritası
-
-| Gün katkısı | İşaret |
-|---|---|
-| Boolean `true` | Tam |
-| `false`, eksik kayıt, sayısal `0` | Yok |
-| Pozitif sayı, `target` altında | Kısmi |
-| Pozitif sayı, `target` ya da üstü | Tam |
-| Günlük hedef, bugünden önceki affedilen gün, katkı yok | `forgiven` |
-| Günlük hedef, bugünden önceki affedilen gün, katkı sıfırdan büyük ama hedefin altında | `forgivenPartial`: kısmi emek görünür kalır. |
-
-- Harita iki ucu dahil aralıktaki her gün için işaret verir.
-- Haftalık ve yıllık haritada af işareti yoktur. Başarı ayrı dönem toplamıdır; harita günlük katkıyı gösterir.
-- Açık harita aralığı gelecek kayıtlarını da gösterebilir.
-- Yıl toplamı, güncel yılın verilen güne kadarki katkılarıdır. Yıllık ilerleme bu toplamı hedef miktarla karşılaştırır.
-
-Zincir, en uzun zincir, zincir günü bakiyesi, harcanan günler ve ilerleme dosyada durmaz. Uygulama hepsini gün dosyalarındaki kayıtlardan hesaplar.
+Zincir, tanıma ve hızlı giriş gibi hesap kuralları [Mimari — Yorumlama kuralları](architecture.md#yorumlama-kuralları) bölümündedir.
 
 ## İlgili belgeler
 

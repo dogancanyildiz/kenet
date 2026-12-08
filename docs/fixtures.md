@@ -24,7 +24,7 @@ Kasa biçiminin kuralları [Kasa biçimi](vault-format.md) belgesindedir. Bu bel
 | Vaka açıklaması | Vakanın ne sınadığı kendi JSON dosyasının `description` alanında yazar; belge yinelemez. |
 | Bir kümenin açıklamaları | `grep -rn '"description"' Fixtures/<küme>` |
 | `description` taşıyan kümeler | `summaries/`, `rename/`, `import/`, `recognition/<ad>/entities.json`; `goal-chain/cases.json` içinde 1 vaka |
-| JSON dosyası olmayan ya da fazla alanı reddeden küme | Belge aileyi kümenin tablosunda anlatır: `parse/`, `write/`, `merge/` ve kasalar. |
+| `description` alanı eklenemeyen küme | `parse/`, `write/`, `merge/`: belge aileyi kümenin tablosunda anlatır. |
 
 ## Genel kurallar
 
@@ -562,7 +562,7 @@ Bayat hedefte dosya ve indeks değişmez. Kural: [Tek geçişi bağlantıya çev
 | Takvim katılımcıları | `attendees` |
 | Bağlanmamış anma sorgusu | `unlinked-mentions`, `unlinked-mentions-hostile` |
 
-Kuralların kaynağı [Otomatik tanıma ve belirsizlik](vault-format.md#otomatik-tanıma-ve-belirsizlik) ve [Bağlantı yazımı](vault-format.md#bağlantı-yazımı) bölümleridir.
+Kuralların kaynağı [Otomatik tanıma ve belirsizlik](architecture.md#otomatik-tanıma-ve-belirsizlik) ve [Bağlantı yazımı](vault-format.md#bağlantı-yazımı) bölümleridir.
 
 **Tablo, örnek dosyalarını ve alanlarını verir.**
 
@@ -801,7 +801,7 @@ Kural kaynağı: [Var olan kasayı açma ve hazırlama](vault-format.md#var-olan
 | `birthday.json` | Anahtar yazımları, harf boyu, yıllı ve yılsız biçim, artık gün, geçersiz değerler | Yok |
 | `recurrence.json` | Ay sonu, artık gün, `when done`, yıl geçişi; son 2 vaka tarih sınırını ve sayı taşmasını sınar | Yok |
 
-Kural kaynağı: [Tekrarlayan görevler](vault-format.md#tekrarlayan-görevler), [Hızlı girişte öncelik ve tekrar](vault-format.md#hızlı-girişte-öncelik-ve-tekrar), [Tarih ifadesindeki ekler](vault-format.md#tarih-ifadesindeki-ekler), [Doğum günü alanı](vault-format.md#doğum-günü-alanı).
+Kural kaynağı: [Tekrarlayan görevler](vault-format.md#tekrarlayan-görevler), [Hızlı girişte öncelik ve tekrar](architecture.md#hızlı-girişte-öncelik-ve-tekrar), [Tarih ifadesindeki ekler](architecture.md#tarih-ifadesindeki-ekler), [Doğum günü alanı](vault-format.md#doğum-günü-alanı).
 
 ## `goals/` kümesi
 
@@ -835,7 +835,7 @@ Kural kaynağı: [Tekrarlayan görevler](vault-format.md#tekrarlayan-görevler),
 |---|---|
 | `cases.json`, temel | Günlük, haftalık ve yıllık boolean ve sayı hedefleri; eşik, boşluk, bugün ve dönem bekliyor durumları; pazartesi ve pazar, yıl ve artık yıl |
 | `cases.json`, bozuk veri | Yinelenen gün, tür uyuşmazlığı, gelecek kayıtları |
-| `cases.json`, günlük af | [Zincir](vault-format.md#zincir) tablosundaki dizilerin her biri; ek olarak art arda 2 kaçırma ve baştaki ile sondaki kaçırma |
+| `cases.json`, günlük af | [Zincir](architecture.md#zincir) tablosundaki dizilerin her biri; ek olarak art arda 2 kaçırma ve baştaki ile sondaki kaçırma |
 | `cases.json`, bekleme | Dün kaçmış ve bugün bekleyen hedef; 2 gün kaçmış ve bugün bekleyen hedef |
 | `cases.json`, en uzun zincir | Gün aşırı geçmiş (en uzun 2); iki af tek koşuda (en uzun 5) |
 | `cases.json`, öteki af | Bugün yapılınca süren zincir; hedefin ilk ve ikinci günü; katkısız ve kısmi katkılı affedilen gün |
@@ -853,7 +853,7 @@ Kural kaynağı: [Tekrarlayan görevler](vault-format.md#tekrarlayan-görevler),
 | `writes/` testi | Tam çıktı baytları ve artımlı indeksin yeniden üretimle eşitliği |
 | `creation/` testi | Test her vakayı boş kasada oluşturur; tam baytları ve indeksin okuduğu tanımı sınar. |
 
-Kural kaynağı: [Hedef dosyası](vault-format.md#hedef-dosyası), [Zincir](vault-format.md#zincir), [İlerleme skoru](vault-format.md#i̇lerleme-skoru), [Isı haritası](vault-format.md#isı-haritası).
+Kural kaynağı: [Hedef dosyası](vault-format.md#hedef-dosyası), [Zincir](architecture.md#zincir), [İlerleme skoru](architecture.md#i̇lerleme-skoru), [Isı haritası](architecture.md#isı-haritası).
 
 ## `goal-chain/` kümesi
 
@@ -866,7 +866,7 @@ Kural kaynağı: [Hedef dosyası](vault-format.md#hedef-dosyası), [Zincir](vaul
 
 | Parça | İçerik |
 |---|---|
-| `cases.json` | [Zincir günü](vault-format.md#zincir-günü) kuralının elle sayılmış beklentileri. `id` vakayı adlandırır: `seventh-reward`, `cap-three`, `pending-exhausted`, `weekly-no-grace`. |
+| `cases.json` | [Zincir günü](architecture.md#zincir-günü) kuralının elle sayılmış beklentileri. `id` vakayı adlandırır: `seventh-reward`, `cap-three`, `pending-exhausted`, `weekly-no-grace`. |
 | `query/` | `two-consecutive-spends` vakasının gerçek Markdown hedefi ve gün dosyaları. İndeks sorgusu bakiyeyi ve harcama listesini döndürür. |
 | `query/` denetimi | Dosya baytları sorgudan önce ve sonra aynıdır. `sample` kasası değişmez. |
 

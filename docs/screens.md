@@ -257,7 +257,7 @@ Varsayılan boyutta hızlı giriş iki satırlı karttır: üstte kip, çipler v
 | Dokunma | Kartın tamamı tek dokunma alanıdır. Karta dokunma hedefin ayrıntı ekranını açar; değer metni de dahildir. Artı, kalem ve işaretli halka kendi işlerini yapar. |
 | Dokunma: ayrıntının yeri | Geçmiş günün kartı ayrıntıyı o günü düzenler hâlde açar. Ekran sayfanın gezinme yığınına girer: iPhone'da Bugün sekmesi, Mac'te ayrıntı sütunu. |
 | Dokunma: VoiceOver | VoiceOver kartı ad, değer ve "Ayrıntıları göster" ipucuyla okur; artı ve kalem ayrı öğedir. |
-| Zincir günü rozeti | Günlük hedefin zincir günü bakiyesi 1–3 ise adın yanında rozet durur; bakiye 0 ise rozet yoktur. VoiceOver satırın değerine "2 zincir günü" ekler. Çizim `design.md` "Zincir günü rozeti" paragrafında, kural `vault-format.md` Zincir günü bölümündedir. |
+| Zincir günü rozeti | Günlük hedefin zincir günü bakiyesi 1–3 ise adın yanında rozet durur; bakiye 0 ise rozet yoktur. VoiceOver satırın değerine "2 zincir günü" ekler. Çizim `design.md` "Zincir günü rozeti" paragrafında, kural `architecture.md` "Zincir günü" bölümündedir. |
 | Görünüm | Bekleyen hedefler belirgindir, biten hedefler soluktur. Her hedef kendi küçük kartındadır: üstte halka ve artı, altta ad ve değer. Bölüm başlığında yükleme göstergesi yoktur. |
 | Görünüm: artı yuvası | Artı yuvası her satırda yerini korur. Yazma ya da yükleme sürerken artı soluk ve devre dışıdır. Satır yüksekliği ve genişliği yazmadan önce ve sonra aynıdır. |
 | Görünüm: biten hedef | İşaretli evet/hayır hedefte artı yuvasında "✓ Tamam" durur. Sayı hedefinde artı dönem bitince de kalır: miktar hedefi aşabilir. |
@@ -1170,7 +1170,7 @@ Konumda koordinat, Alanlar kartında bir satırdır. Okuma ekranında harita yok
 | Platform farkı: sütun kartının altı | iPad ve Mac | Günlükte 7 günlük çetele ve "zincir 12", yıllıkta ilerleme çubuğu ve yüzde. Dönem çipi adın yanına sığmazsa adın altına iner. |
 | Uzun basma | Hedef satırı | Boolean hedefte Bugünü işaretle ya da İşareti kaldır; sayısal hedefte Miktar gir (ayrıntıyı miktar alanı odaklı açar); ardından Düzenle ve Sil. Kilometre taşında yalnız Düzenle ve Sil. İkincil tık aynı menüyü açar. Sil onay ister; gün kayıtları kalır. |
 
-**Zincir kuralı.** Af, zincir ve zincir günü kuralları [Kasa biçimi](vault-format.md#zincir) belgesindedir: "Zincir" ve "Zincir günü" bölümleri.
+**Zincir kuralı.** Af, zincir ve zincir günü kuralları [Mimari](architecture.md#zincir) belgesindedir: "Zincir" ve "Zincir günü" bölümleri.
 
 **Hedef ayrıntısı: tek sayfa, yukarıdan aşağı.**
 

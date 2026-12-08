@@ -185,6 +185,23 @@ class TestFlightCleanupTests(unittest.TestCase):
     def test_upload_failure_cleanup(self):
         self.run_case("upload-failure", ["--yes"], 1)
 
+    # --store: the store build comes from main and is not marked internal-only (App Store eligible).
+
+    def test_store_upload_from_main_is_store_eligible(self):
+        def inspect(result, root):
+            options = (root / "export-options").read_text()
+            self.assertIn("<key>testFlightInternalTestingOnly</key>\n\t<false/>", options)
+        self.run_case("upload", ["--store", "--yes"], 0, inspect=inspect, extra_env={"TEST_BRANCH": "main"})
+
+    def test_store_refuses_dev_and_testflight_stays_internal(self):
+        def refused(result, root):
+            self.assertIn("'main' dalından", result.stderr)
+        self.run_case("refused", ["--store", "--yes"], 1, inspect=refused, started=False)
+
+        def internal(result, root):
+            self.assertIn("<true/>", (root / "export-options").read_text().split("testFlightInternalTestingOnly")[1][:20])
+        self.run_case("upload", ["--yes"], 0, inspect=internal)
+
     # --mac: the Mac app (Kenet_macOS) goes through the same archive, check and export path.
 
     def test_mac_check_archives_mac_scheme(self):

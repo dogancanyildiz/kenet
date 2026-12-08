@@ -150,7 +150,7 @@ Ekim 2026 sektör taraması benzer ürünlerin o günkü durumunu karşılaştı
 | Gerçek kaynak | Dosya gerçek kaynaktır, dışa aktarmaya gerek yoktur ve kasa Obsidian ile aynıdır. Markdown dışa aktarması tek başına fark değildir. |
 | Vaat cümlesi önerisi | "Yaz; kim, nerede ve ne zaman kendiliğinden bağlansın. Dosyalar hep senin." |
 
-Taramada Kenet'in geride kaldığı beş alan artık kodda var: bu gün geçmişte, widget ve kilit girişleri, paylaşım uzantısı, eşitleme, görsel kimlik. Fotoğraf, sesle giriş, içe aktarma, Y30 ve Y31 yol haritasının "Yayın sonrası" bölümündedir.
+Taramada Kenet beş alanda geride kalmıştı. Beşi de artık kodda var: bu gün geçmişte, widget ve kilit girişleri, paylaşım uzantısı, eşitleme, görsel kimlik. Fotoğraf, sesle giriş, içe aktarma, Y30 ve Y31 yol haritasının "Yayın sonrası" bölümündedir.
 
 ### Kaçınılacak davranışlar
 

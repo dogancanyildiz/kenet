@@ -13,6 +13,8 @@
 #   sh .github/scripts/testflight.sh --check    imzasız arşivle ve içini denetle; yükleme yok
 #   sh .github/scripts/testflight.sh --mac      Mac uygulamasını (Kenet_macOS) arşivle ve yükle;
 #                                               --check ve --ci ile birleşir; öteki seçenekler iOS
+#   sh .github/scripts/testflight.sh --store    mağaza yapısı: `main`'den arşivle, App Store'a uygun yükle;
+#                                               --mac ve --yes ile birleşir
 #   sh .github/scripts/testflight.sh --ci --keychain <yol> --api-key <.p8> --api-key-id <kimlik> \
 #     --api-issuer <kimlik>                      CI'da (testflight.yml) onaysız arşivle ve yükle
 #
@@ -28,6 +30,9 @@
 # Info.plist, en düşük macOS sürümü, imzalı pakette App Sandbox ve iCloud kapsayıcı yetkisi.
 # App Store Connect'te uygulama kaydına macOS platformu eklenmiş olmalı (docs/development.md, "Cihaza kurulum ve TestFlight").
 #
+# --store kipi: dal `main` olmalı ve origin/main ile aynı olmalı. Yapı "yalnız dahili test" işaretini
+# taşımaz (testFlightInternalTestingOnly false); işaretli yapı App Store sürümüne bağlanamaz.
+#
 # Koşullar: dal `dev` ve origin/dev ile aynı (TestFlight `dev`'den, mağaza `main`'den çıkar),
 # Config/Local.xcconfig içinde takım kimliği var ve Xcode'da aynı Apple hesabıyla oturum açık.
 # Çalışma klasöründeki commit'lenmemiş değişiklikler arşive girmez; betik bunları listeler. Yapı numarası commit'in işlenme
@@ -37,6 +42,7 @@ set -eu
 MODE=upload
 PLATFORM=ios
 ASSUME_YES=0
+STORE=0
 CI_MODE=0
 KEYCHAIN=
 API_KEY=
@@ -51,6 +57,7 @@ while [ $# -gt 0 ]; do
     --check) MODE=check ;;
     --mac) PLATFORM=mac ;;
     --yes) ASSUME_YES=1 ;;
+    --store) STORE=1 ;;
     --ci) CI_MODE=1 ;;
     --keychain | --api-key | --api-key-id | --api-issuer)
       [ $# -ge 2 ] || usage "$1 bir değer ister."
@@ -83,6 +90,15 @@ elif [ -n "$KEYCHAIN$API_KEY$API_KEY_ID$API_ISSUER" ]; then
   usage "--keychain, --api-key, --api-key-id ve --api-issuer yalnız --ci ile kullanılır."
 fi
 
+if [ "$STORE" -eq 1 ]; then
+  [ "$MODE" = upload ] && [ "$CI_MODE" -eq 0 ] || usage "--store, --check ve --ci ile birlikte kullanılmaz."
+  BASE=main
+  INTERNAL_ONLY=false
+else
+  BASE=dev
+  INTERNAL_ONLY=true
+fi
+
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
 : "${DEVELOPER_DIR:=/Applications/Xcode.app/Contents/Developer}"
@@ -98,7 +114,7 @@ command -v xcodegen >/dev/null 2>&1 || fail "xcodegen bulunamadı (brew install 
 BRANCH=$(git rev-parse --abbrev-ref HEAD)
 TEAM=
 if [ "$MODE" = upload ]; then
-  [ "$BRANCH" = dev ] || fail "dal '$BRANCH'; TestFlight yüklemesi 'dev' dalından yapılır."
+  [ "$BRANCH" = "$BASE" ] || fail "dal '$BRANCH'; bu yükleme '$BASE' dalından yapılır (TestFlight dev, --store main)."
 fi
 if [ "$CI_MODE" -eq 1 ]; then
   [ "$(git rev-parse --is-shallow-repository)" = false ] ||
@@ -124,10 +140,10 @@ elif [ "$MODE" = upload ]; then
     echo "$DIRTY" >&2
     echo "Bunlar Xcode'un kendi yazdıkları değilse önce commit'le ve birleştir." >&2
   fi
-  git fetch -q origin dev 2>/dev/null || echo "Uyarı: origin/dev alınamadı; yerel dev kullanılıyor." >&2
-  if git rev-parse -q --verify origin/dev >/dev/null 2>&1; then
-    [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/dev)" ] ||
-      fail "yerel dev, origin/dev ile aynı değil; önce 'git pull --ff-only' (ya da push)."
+  git fetch -q origin "$BASE" 2>/dev/null || echo "Uyarı: origin/$BASE alınamadı; yerel $BASE kullanılıyor." >&2
+  if git rev-parse -q --verify "origin/$BASE" >/dev/null 2>&1; then
+    [ "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$BASE")" ] ||
+      fail "yerel $BASE, origin/$BASE ile aynı değil; önce 'git pull --ff-only' (ya da push)."
   fi
   [ -f Config/Local.xcconfig ] || fail "Config/Local.xcconfig yok (örnek: Config/Local.xcconfig.example)."
   TEAM=$(sed -n 's/^[[:space:]]*DEVELOPMENT_TEAM[[:space:]]*=[[:space:]]*\([A-Z0-9]\{10\}\)[[:space:]]*$/\1/p' Config/Local.xcconfig | head -1)
@@ -249,7 +265,8 @@ if [ "$MODE" = check ]; then
 fi
 
 if [ "$ASSUME_YES" -ne 1 ]; then
-  printf '%s' "$LABEL $VERSION ($BUILD) TestFlight'a (dahili test) yüklensin mi? [e/H] "
+  if [ "$STORE" -eq 1 ]; then TARGET="App Store Connect'e (mağaza yapısı)"; else TARGET="TestFlight'a (dahili test)"; fi
+  printf '%s' "$LABEL $VERSION ($BUILD) $TARGET yüklensin mi? [e/H] "
   read -r answer
   case "$answer" in
     e | E | evet | Evet) ;;
@@ -275,7 +292,7 @@ cat >"$OPTIONS" <<EOF
 	<key>signingStyle</key>
 	<string>automatic</string>
 	<key>testFlightInternalTestingOnly</key>
-	<true/>
+	<$INTERNAL_ONLY/>
 	<key>manageAppVersionAndBuildNumber</key>
 	<false/>
 	<key>uploadSymbols</key>

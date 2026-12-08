@@ -416,6 +416,7 @@ flowchart TD
    | `--yes` | Onay sormadan yükler |
    | `--check` | İmzasız arşivler ve yalnız denetler; yükleme yok |
    | `--mac` | Mac uygulamasını (`Kenet_macOS`) arşivler ve yükler; `--check` ya da `--ci` ile birleşir |
+   | `--store` | Mağaza yapısı: `main`'den arşivler, "yalnız dahili test" işareti olmadan yükler; `--mac` ve `--yes` ile birleşir, `--check` ve `--ci` ile birleşmez |
    | `--ci` | CI'da API anahtarıyla onaysız yükler; `--keychain`, `--api-key`, `--api-key-id`, `--api-issuer` ister; `--check` ile birleşmez; "CI'dan TestFlight (CD)" bölümü |
 
    | Konu | Bilgi |
@@ -424,7 +425,8 @@ flowchart TD
    | Paket denetimi | Kimlik, sürüm, yapı numarası ve belge paylaşımı anahtarları |
    | Koşullar | Yerel `dev`, `origin/dev` ile aynıdır; Xcode'da aynı Apple hesabıyla oturum açıktır |
    | `dev` itmesi | `.github/workflows/testflight-check.yml` aynı `--check` denetimini koşar ve yükleme yapmaz |
-   | Mağaza arşivi | İlk `1.0.0` arşivini `main`'den yerel Xcode 27.1 ile al; CI Xcode 26.6 ile derler |
+   | Mağaza arşivi | `main` dalında `sh .github/scripts/testflight.sh --store`, Mac için `--store --mac`. TestFlight yapısı dahili test işaretlidir ve App Store sürümüne bağlanamaz. CI Xcode 26.6 ile derler |
+   | Aynı commit | Yapı numarası commit zamanıdır; aynı commit'ten ikinci yükleme reddedilir. Sürüm birleşmesinin commit'i yenidir: mağaza yapısını ondan bir kez al |
    | Elle yol | `Kenet_iOS` şeması, hedef "Any iOS Device", Product → Archive, Organizer'da Distribute App → TestFlight Internal Only |
 
    **DİKKAT:** Elle yolda Xcode'un değiştirdiği dosyalar arşive girer; önce `git status` çıktısının temiz olduğunu denetle.
@@ -584,7 +586,7 @@ flowchart LR
 | `test-testflight.py` | `testflight.sh` testleri: sahte git, Xcode ve anahtar zinciri | CI "Biçim ve kurallar" |
 | `test-ui-audit-suites.sh` | `ui-audit-suites.sh` kuralını ve `ci.yml` içindeki üç denetim adımını sınar | CI "Biçim ve kurallar" |
 | `test-xcodebuild-retry.sh` | `xcodebuild-retry.sh` yeniden deneme sözleşmesini sınar | CI "Biçim ve kurallar" |
-| `testflight.sh` | Temiz kopyadan arşivler, paketi denetler ve TestFlight'a yükler | CI `testflight-check` ve `testflight` iş akışları; elle |
+| `testflight.sh` | Temiz kopyadan arşivler, paketi denetler ve TestFlight'a ya da (`--store`) mağazaya yükler | CI `testflight-check` ve `testflight` iş akışları; elle |
 | `timezone-suites.sh` | Saat dilimine duyarlı test kümelerini listeler | CI: macOS işi, PR'daki `TZ=Pacific/Auckland` koşusu |
 | `ui-audit-suites.sh` | Erişilebilirlik denetimi kümelerini listeler: kipsiz, `--iphone`, `--shared` | CI: iPhone arayüz, iPhone arayüz denetimi ve iPad işleri |
 | `xcodebuild-retry.sh` | iOS test adımını bilinen simülatör altyapı hatasında bir kez yeniden dener | CI: iPhone, iPhone arayüz, iPhone arayüz denetimi ve iPad işleri |

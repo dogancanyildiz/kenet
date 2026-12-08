@@ -203,7 +203,7 @@ Ekim 2026 sektör taraması benzer ürünlerin o günkü durumunu karşılaştı
 | Sesle giriş | "Yayın sonrası", `1.1` |
 | Başka günlük uygulamalarından içe aktarma | "Yayın sonrası", `1.2` ve sonrası: Day One ve Apple Journal |
 
-Taramanın saydığı beş alan kapandı: bu gün geçmişte, widget ve kilit ekranı girişleri, paylaşım uzantısı, cihazlar arası eşitleme, görsel kimlik.
+Taramanın saydığı beş alan kodda var: bu gün geçmişte, widget ve kilit girişleri, paylaşım uzantısı, eşitleme, görsel kimlik. Çakışan sürüm çözümleme (Y30) ve Mac widget'ları (Y31) yayın sonrasıdır.
 
 ### Kaçınılacak davranışlar
 

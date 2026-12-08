@@ -214,7 +214,7 @@ flowchart TD
 |---|---|---|
 | İlk sürüm | `v0.9.0` | 2026-10-07'de `main`'e çıktı |
 | `v0.9.0` ile `v1.0.0` arası | `0.9.<yama>` | Aşama numarası sürüme girmez; `main`'e çıkan düzeltme `v0.9.1` olur |
-| İlk mağaza yayını | `v1.0.0` | Henüz yok |
+| İlk mağaza yayını | `v1.0.0` | `main`'e çıktı 2026-12-07; App Store incelemesinde (2026-12-08) |
 | `v1.0.0` sonrası | SemVer: `1.<özellik>.<yama>` | Düzeltme `v1.0.1`; yeni özellik `v1.1.0` |
 | Ana sürüm | `<ana>.0.0` | Kasa formatı geriye uyumsuz değişirse `v2.0.0` |
 

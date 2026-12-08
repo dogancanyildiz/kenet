@@ -75,7 +75,7 @@ enum SupportDistribution: Equatable, Sendable {
 /// (``SupportSigningProfile``); it is the check that keeps local builds out.
 ///
 /// An unverified sandbox answer earns the badge as well. What TestFlight returns is not
-/// documented, and a real tester who misses the badge before 1.0.0 never gets it; a wrong badge
+/// documented, and a real tester who misses the badge before 1.1.0 never gets it; a wrong badge
 /// needs a tampered device and unlocks nothing.
 enum TesterBadgePolicy {
     static func earns(

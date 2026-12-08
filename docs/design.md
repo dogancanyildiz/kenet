@@ -9,7 +9,7 @@
 - Renk, parıltı, yazı, yarıçap, boşluk, yüzey ve gölge belirteçleri; uygulama simgesi.
 - Bileşen ailesi ve ekran başına uygulama.
 - Erişilebilirlik: Kontrastı Artır, Saydamlığı Azalt, Hareketi Azalt; büyük yazıda yerleşim.
-- Widget, rozetler, terim sözlüğü, doğrulama ve bilinen riskler.
+- Widget, rozetler ve terim sözlüğü.
 
 ## Durum
 
@@ -19,7 +19,6 @@
 | Seçim tarihi | 2026-11-09 |
 | Karar | [Kararlar](decisions.md) tablosu, 2026-11-09 satırları |
 | Uygulama | [Yol haritası](roadmap.md), Tamamlanan aşamalar: Aşama 17 |
-| Önceki yön | Mürekkep, 2026-10-05 |
 | Belirteç kodu | `App/Design/` ve `App/Resources/Assets.xcassets` |
 | Ekran içeriği | [Ekranlar](screens.md) |
 
@@ -36,6 +35,8 @@ Bu belge yönü, kuralları ve belirteçleri tutar. Ekranların içeriği `scree
 | Eylem | Tek vurgu rengi: mürdüm. Parıltı eylem değildir; yeri gösterir. |
 
 Tek cümleyle: koyu bir sabah sayfası; sol üstte doğan mürdüm ışık günü işaretler, bölümler sessiz kartlarda durur.
+
+Kart yalnız bölüm kabıdır; bento düzeni yoktur. Böylece kartlar ekranı planlayıcı uygulamasına benzetmez.
 
 Ad "Şafak"tır, çünkü parıltı günün başlangıcını gösterir. Kod adları `Ink` önekini korur.
 
@@ -115,7 +116,7 @@ Parıltının yeri ve gücü bu yüzden sayıyla tanımlıdır.
 | Gün | Saç çizgisi (`InkStroke.hairline`) |
 | Açık bağ | Düz, kalın (`InkStroke.highPriority`) |
 
-Ayrım renge dayanmaz; kalınlık anlamı taşır. Graph bir bağ çizdiğinde gösterge "Bağ" öğesini kalın düz çizgi örneğiyle gösterir, örnek çizginin kendi rengindedir (`ink.rule`); özel tip öğesi gibi, bağ yoksa öğe yoktur. "Düğüm seç ⌄" her zaman göstergenin altındadır. Açık bağ dönemden bağımsızdır, yay ağırlığı 1’dir. Birlikte geçme kenarı yoktur: iki varlık arasındaki her çizgi açık bağdır. Gösterge tekil adlarla yazar ve "Gün" öğesini her zaman gösterir: Kişi, Konum, Gün, özel tipler, Bağ.
+Ayrım renge dayanmaz; kalınlık anlamı taşır. Graph bir bağ çizdiğinde gösterge "Bağ" öğesini kalın düz çizgi örneğiyle gösterir. Örnek çizgi kendi rengindedir (`ink.rule`). Bağ yoksa öğe yoktur. "Düğüm seç ⌄" her zaman göstergenin altındadır. Açık bağ dönemden bağımsızdır, yay ağırlığı 1’dir. Birlikte geçme kenarı yoktur: iki varlık arasındaki her çizgi açık bağdır. Gösterge tekil adlarla yazar ve "Gün" öğesini her zaman gösterir: Kişi, Konum, Gün, özel tipler, Bağ.
 
 **Günün grafiği.** Düzeni ve denetimleri [Ekranlar](screens.md#günün-grafiği) belgesindedir. Gün ekranındaki giriş simgesi `point.3.connected.trianglepath.dotted`'dur; Graph kenar çubuğu girdisiyle aynı simgedir.
 
@@ -138,7 +139,7 @@ Aşağıdaki 8 kalıp tek tanımdır. Her ekran kalıpları ortak bileşenlerle 
 | Kaydırma, Mac: sheet | Sheet'te açılan sayfa da manşetini sheet'in üstünde sabit tutar: kişi, konum, bulunamayan bağlantı, gün ve not sayfası. Haftalık inceleme ve günlük yazısı sheet'leri bu kalıbı kullanmaz. |
 | Kenar çubuğu, Mac | Satırlar arama alanının altına kayınca kenar çubuğunun üstünde aynı ince çizgi belirir. |
 
-Kod karşılığı: `InkPageTitle`, `InkPageTitleRow`, `inkRootPageNavigationTitle` ve `inkPageNavigationTitle`. Sayfa manşeti bir kez tanımlar ve aynı değeri iki yere verir: kaydırılan içerikteki `InkScrolledMasthead` yuvasına ve kaydırma görünümünün üstündeki `inkPinnedMasthead` değiştiricisine. `InkMastheadPlacement` hangisinin çizeceğini platforma göre seçer. Kenar çubuğu çizgisi `inkScrollEdgeRule` değiştiricisidir.
+Kod karşılığı: `InkPageTitle`, `InkPageTitleRow`, `inkRootPageNavigationTitle` ve `inkPageNavigationTitle`. Sayfa manşeti bir kez tanımlar ve aynı değeri iki yere verir. Biri kaydırılan içerikteki `InkScrolledMasthead` yuvası, öteki kaydırma görünümünün üstündeki `inkPinnedMasthead` değiştiricisidir. `InkMastheadPlacement` hangisinin çizeceğini platforma göre seçer. Kenar çubuğu çizgisi `inkScrollEdgeRule` değiştiricisidir.
 
 ### 2. Manşet satırı simgeleri
 
@@ -233,26 +234,13 @@ Kod karşılığı: `.inkSheet`, `InkSheetScaffold` ve `InkSheetConfirmation`. `
 
 | Konu | Kural |
 |---|---|
-| Gruplar | Birincil eylemler, bağlantı, yıkıcı. Boş gruplar görünmez; gruplar `Divider` ile ayrılır. |
-| Sil | Her zaman sonda ve kırmızıdır (`role: .destructive`). |
+| Gruplar | Birincil eylemler (düzenle, işaretle ya da miktar gir), bağlantı (kopyala), yıkıcı (sil). Boş gruplar görünmez; gruplar `Divider` ile ayrılır. Sil her zaman sonda ve kırmızıdır (`role: .destructive`). |
 | Sayı | En çok 5 öğe. |
 | Açma, içerik ve erişim | [Ekranlar](screens.md#bağlam-menüsü) belgesinin "Bağlam menüsü" bölümündedir. |
 
 ### Koruma
 
-**Kalıpları koruyan testler.**
-
-| Yasak ya da şart | Test |
-|---|---|
-| Stil verilmemiş `Picker`, `.pickerStyle(.segmented)`, `.textFieldStyle(.roundedBorder)` | `ControlPatternUsageTests` |
-| iPhone ekranlarında araç çubuğuna konan arama | `ControlPatternUsageTests` |
-| Mac'te arama yalnız kenar çubuğunun tepesindeki tek alan | `ControlPatternUsageTests` |
-| Ortak bileşen dışında kurulan sheet araç çubuğu ve "Bitti" düğmesi | `ControlPatternUsageTests` |
-| `App/Design` dışında hex renk; sistem rengi izin listesi yalnız küçülür | `DesignTokenUsageTests` <!-- sır değil --> |
-| `.inkGlow()` yalnız kök ekran görünümlerinde | `DesignTokenUsageTests` <!-- sır değil --> |
-| Her kök ekranın ve her sheet türünün ekran görüntüsü | Adı `SnapshotTests` ile biten kümeler |
-
-Kaynak denetimi yasak kalıpları derlemeden önce yakalar. Ekran görüntüsü testleri kalıbın ekrandaki sonucunu yakalar.
+Kaynak denetimi (`ControlPatternUsageTests`, `DesignTokenUsageTests`) ve ekran görüntüsü testleri kalıpları korur. Yasak listesi ve adımlar [Geliştirme](development.md#tasarım-doğrulaması) belgesindedir. <!-- sır değil -->
 
 ## Renk belirteçleri
 
@@ -282,26 +270,13 @@ KA yüzeyleri değiştirmez; ön planı ve çizgileri güçlendirir. Tek istisna
 
 ### Kontrast
 
-**Ön plan belirteçlerinin kontrastı: zemin üstünde / zemin, kart ve iç alan içinde en düşük.** Vurgu üstünün kontrastı vurgu dolgusuna göredir.
+Alt sınırlar [kural 4](#her-yönde-geçerli-kurallar)'tedir: metin rolleri 4,5:1, kontrol çizgisi 3:1. Hesaplanmış oranları `InkPalette.DocumentedContrast` taşır. Vurgu üstünün kontrastı vurgu dolgusuna göredir.
 
-| Belirteç | Koyu | Açık | KA koyu | KA açık | Alt sınır |
-|---|---|---|---|---|---|
-| Metin | 17,15 / 14,19 | 16,32 / 16,05 | 19,93 / 15,86 | 18,39 / 18,08 | 4,5 |
-| İkincil metin | 8,25 / 6,82 | 6,63 / 6,52 | 12,90 / 10,26 | 9,82 / 9,65 | 4,5 |
-| Üçüncül metin | 6,08 / 5,03 | 5,60 / 5,51 | 9,92 / 7,90 | 7,63 / 7,50 | 4,5 |
-| Vurgu | 7,46 / 6,17 | 7,86 / 7,73 | 12,05 / 9,59 | 10,52 / 10,34 | 4,5 |
-| Vurgu üstü (vurgu dolgusunda) | 7,28 | 8,70 | 11,76 | 11,65 | 4,5 |
-| Uyarı | 10,35 / 8,56 | 6,50 / 6,39 | 13,31 / 10,59 | 9,11 / 8,96 | 4,5 |
-| Tehlike | 6,91 / 5,72 | 6,97 / 6,85 | 11,80 / 9,39 | 9,93 / 9,76 | 4,5 |
-| Kişi | 9,02 / 7,46 | 6,00 / 5,90 | 12,73 / 10,13 | 8,28 / 8,14 | 4,5 |
-| Konum | 10,57 / 8,74 | 5,87 / 5,77 | 14,07 / 11,19 | 8,35 / 8,21 | 4,5 |
-| Kontrol çizgisi | 4,79 / 3,96 | 3,16 / 3,11 | 8,18 / 6,51 | 5,59 / 5,50 | 3,0 |
-
-Değerler WCAG 2.x göreli parlaklık formülüyle hesaplandı: `InkPalette.contrastRatio` ile aynı formül. `PaletteContrastTests` asset catalog değerlerini `InkPalette` ile karşılaştırır ve alt sınırları denetler: metin rolleri 4,5:1, kontrol çizgisi 3:1.
+`InkPalette.contrastRatio` oranları WCAG 2.x göreli parlaklık formülüyle hesaplar. `PaletteContrastTests` asset catalog değerlerini `InkPalette` ile karşılaştırır ve alt sınırları denetler.
 
 **NOT:** Kart ile zemin arasındaki kontrast iki modda da 1,11:1'dir. `rule` ve `line` süstür ve bilgi taşımaz; ikisi için 3:1 istenmez. Kontrol çizgisi (`control`) metin dışı bir denetim sınırıdır ve alt sınırı 3:1'dir.
 
-Açık modda `tertiaryText` `#5E6168` değerindedir; önceki değer `#666972` idi. Koyulaşma `accentSoft` seçim zemininde 4,60:1 verir. `InkPalette.DocumentedContrast` bu tablodaki değerleri taşır.
+Açık modda `tertiaryText` `#5E6168` değerindedir; bu değer `accentSoft` seçim zemininde 4,60:1 verir.
 
 ### Kod adları ve kullanım
 
@@ -421,12 +396,14 @@ Kod karşılığı `InkCorner`: `xs`, `sm`, `md`, `lg`, `xl`. `InkCorner.card` b
 | `section` | 16 pt | Kartlar arası dikey boşluk |
 | Yok: `tapTarget()` değiştiricisi | 44 pt | En küçük dokunma hedefi; `InkSpacing` belirteci değildir |
 | `macPageWidth` | 680 pt | Mac okuma sütununun en çok genişliği |
-| `macSidebarMinWidth`, `macSidebarIdealWidth`, `macSidebarMaxWidth` | 180, 200, 240 pt | Mac kenar çubuğu; iOS bölünmüş kabukta iki sütunun kenar çubuğu |
-| `macListMinWidth`, `macListIdealWidth`, `macListMaxWidth` | 280, 320, 400 pt | Mac liste sütunu |
+| `macSidebarMinWidth`, `macSidebarIdealWidth`, `macSidebarMaxWidth` | 180, 200, 240 pt | Mac kenar çubuğu: en az, ideal, en çok. iOS bölünmüş kabukta iki sütunun kenar çubuğu. Karar: `decisions.md` 2026-10-08 |
+| `macListMinWidth`, `macListIdealWidth`, `macListMaxWidth` | 280, 320, 400 pt | Mac liste sütunu: en az, ideal, en çok |
 | `macWindowMinWidth`, `macWindowMinHeight` | 1000 × 560 pt | Mac ana penceresi; en dar pencerede ayrıntı sütununa 480 pt kalır |
 | `macSettingsMinWidth`, `macSettingsMinHeight` | 480 × 520 pt | Mac Ayarlar penceresi |
 | `listSelectionHorizontal`, `listSelectionVertical` | 4, 2 pt | Liste seçim dolgusunun satır kenarından içe payı |
-| `ShellStyle.threeColumnSidebarWidth` | 200, 240, 280 pt | iOS bölünmüş kabukta üç sütunun kenar çubuğu (iPad, 1000 pt ve üstü) |
+| `ShellStyle.threeColumnSidebarWidth` | 200, 240, 280 pt | iOS bölünmüş kabukta üç sütunun kenar çubuğu: ideal 240 pt. Karar: `decisions.md` 2026-10-16 |
+| Üç sütun eşiği | 1000 pt | iOS bölünmüş kabuk bu genişlikte ve üstünde üç sütun açar; altında iki sütun |
+| `ShellStyle.todayPanelWidth` | 300 pt | Mac Bugün sağ paneli; sütun 680 + 300 = 980 pt'den darsa panel kapanır |
 | `ShellStyle.accessibilitySidebarWidth` | 240, 280, 320 pt | iOS bölünmüş kabukta erişilebilirlik boyutunda kenar çubuğu: üç sütunda ve iki sütunun yüzen kenar çubuğunda |
 | `SearchSheetChrome.idealWidth`, `idealHeight` | 580 × 480 pt | iOS bölünmüş kabukta Ara sheet'i; form üst payıyla yükseklik yaklaşık 490 pt |
 
@@ -503,57 +480,6 @@ Gölge yalnız yüzen öğeyi zeminden ayırır. Doku ve kart zemininde gradyan 
 
 ## Bileşen ailesi
 
-**Bütün ekranları kuran ortak bileşenler, ailelerine göre.**
-
-```mermaid
-mindmap
-  root((Şafak bileşenleri))
-    Sayfa
-      InkPageTitle
-      InkPageHeader
-      PageHeadline
-      InkDayHeader
-      InkWeekStrip
-      InkSummaryLine
-      SectionHeader
-      InkGlow
-    Satır
-      MarginRow
-      InkTaskRow
-      InkGoalRow
-      InkEventRow
-      InkCalendarRow
-      TaskBox
-      GoalRing
-      GraceDayBadge
-      InkLinkedText
-    Seçim ve eylem
-      InkHeaderAction
-      InkTabs
-      InkLabeledMenu
-      InkFilterField
-      Düğme stilleri
-    Kap
-      inkSheet
-      InkCard
-      InkKanbanCard
-      InkTimelineCard
-    Durum ve veri
-      InfoBand
-      EmptyState
-      InkProgress
-      HeatmapCell
-      LargeNumberText
-      TagChip
-      RhythmStrip
-      InkSegmentBar
-    Hızlı giriş
-      QuickEntryCapsule
-    Mac
-      InkListSelection
-      MacSidebarRow
-```
-
 Şafak kuralları bileşenlere şu belirteçlerle girer. Kod adları `Ink` önekini korur; toplu yeniden adlandırma onay ister.
 
 | Bileşen | Kural |
@@ -592,7 +518,7 @@ Kutu `@ScaledMetric` ile büyür; dokunma alanı en az 44 pt kalır. Öncelik i�
 | Zincir günüyle korunan gün, katkısız | `graceSpent` | Yok; ortada vurgu noktası | 2 pt kesik vurgu | "Zincir günüyle korundu" |
 | Zincir günüyle korunan gün, hedefin altında katkı | `graceSpentPartial` | `well`, alttan %45 vurgu; boş kısmın ortasında vurgu noktası | 2 pt kesik vurgu | "Kısmi katkı, zincir günüyle korundu" |
 
-Af ve zincir kuralı [Kasa biçimi](vault-format.md#zincir) belgesindedir. Kesik çizgi af işaretini bugünün kesiksiz çerçevesinden renge bağlı olmadan ayırır. Kesik desen hücre boyuyla büyür: kenar başına 3 çizgi; hücre köşesi sabit 2 pt'dir.
+Af ve zincir kuralı [Mimari](architecture.md#zincir) belgesindedir. Kesik çizgi af işaretini bugünün kesiksiz çerçevesinden renge bağlı olmadan ayırır. Kesik desen hücre boyuyla büyür: kenar başına 3 çizgi; hücre köşesi sabit 2 pt'dir.
 
 **Hedef ısı haritasının etiketleri ve göstergesi.**
 
@@ -619,7 +545,7 @@ Zincir günüyle korunan gün de zinciri koruyan bir kaçırmadır; bu yüzden a
 | Haftalık / aylık toplam | 12 dolu çubuk, sıfır toplamda iz yok | Vurgu | Aralık, toplam, en yüksek dönem ve değeri |
 | Eksen ve özet | `ink.meta`, sayılarda eş aralıklı rakamlar; ızgara yok | İkincil metin; eksen işareti kontrol çizgisi | Görsel özet yinelenmez |
 
-Grafik hedef ayrıntısında kendi kartındadır ve 160 pt yüksekliğindedir. Y ekseninde hedef etiketi her zaman vardır; 0 ve tepe etiketi hedefe bir etiket satırından (en az eksenin %15'i) yakınsa çizilmez. Günlük grafikte ay başları etiketlidir; toplam çubuklarında üç dönemde bir etiket vardır.
+Grafik hedef ayrıntısında kendi kartındadır ve 160 pt yüksekliğindedir. Y ekseninde hedef etiketi her zaman vardır. 0 ve tepe etiketi hedefe bir etiket satırından yakınsa grafik onları çizmez. Bu yakınlık en az eksenin %15'idir. Günlük grafikte ay başları etiketlidir; toplam çubuklarında üç dönemde bir etiket vardır.
 
 Hareketi Azalt açıkken animasyon yoktur. VoiceOver atlanan etiket dahil her ayın tam adını okur.
 
@@ -763,7 +689,7 @@ Kod karşılığı: `InkListSelectionBackground` ve `inkListRow(columnSelected:)
 
 | Ekran | Görünüm |
 |---|---|
-| Bugün | Parıltı; her bölüm kart. İlk olay kaydırmadan görünür kalır. |
+| Bugün | Parıltı; her bölüm kart. Gün halkası, hafta şeridi ve künye ilk ekranı uzatsa da ilk olay kaydırmadan görünür. `TodayScreenSnapshotTests` bunu korur. |
 | Gün ekranı | Alt sayfa olduğu için parıltı yok. Saatli programda simge kutulu kartlar durur; seçili kart `accentSoft` zeminlidir. |
 | Gün ekranı, geniş düzen | Program satırının solunda renkli çubuk durur: kişi bağı kişi rengi, konum bağı konum rengi, görev vurgu rengi. Tamamlanan görev kesik çizgili ve zeminsizdir. Başlıkta gün adı gri, sayılar koyudur. |
 | Günü kapat | Sheet, `elevated`; adımlar kart. |
@@ -771,11 +697,11 @@ Kod karşılığı: `InkListSelectionBackground` ve `inkListRow(columnSelected:)
 | Anma şeridi | Kendi `surface` kartıdır; sayfanın üstüne saydam binmez. Aday kapsüldür. |
 | Günlük | Parıltı; ay takvimi kartta. Özetler ve Haftalık inceleme içerik genişliğinde, 44 pt yüksekliğinde iki kapsül çiptir. Gün satırında bugünün rakamı vurgu rengindedir. |
 | Günlük: ay takvimi | Haftalar arasında ek boşluk yoktur; 44 pt dokunma hedefleri satırları ayırır. Bugünün rakamı ile halkası arasında boşluk kalır. |
-| Özetler | Sayı kartları ve grafikler kart içinde. Grafik biçimleri "Bileşen ailesi" bölümündedir. |
+| Özetler | Sayı kartları ve grafikler kart içinde. Grafik biçimleri [Bileşen ailesi](#bileşen-ailesi) bölümündedir. |
 | Haftalık inceleme | Sheet; soru kartları. |
 | Görevler | Parıltı; bölümler kart içinde. Künyede sayı kalın, devreden parça uyarı rengindedir; devreden satırın alt satırı da bütünüyle uyarı rengindedir. İlerleme çubuğu haftalık özet kartında vurgu, proje kartında proje rengindedir. |
 | Görev ayrıntısı | Öncelik altı çizili sözcük seçimidir. "Bitti" birincil dolu düğmedir. Devreden bitiş tarihi uyarı rengindedir. |
-| Kanban | Kart `surface`, gölgesiz, 12 pt köşe; sol çubuk projeyi gösterir. Bitti sütunu soluk; proje çipi renkli noktalı dolu kapsüldür. Erişilebilirlik boyutunda davranış [Büyük yazı](#büyük-yazı) tablosundadır. |
+| Kanban | Kart `surface`, gölgesiz, 12 pt köşe; sol çubuk projeyi gösterir. Bitti sütunu soluk; proje çipi renkli noktalı dolu kapsüldür. Erişilebilirlik boyutunda davranış [Ekranlar](screens.md#büyük-yazıda-yerleşim) belgesindedir. |
 | Kanban, iPhone | Sütun kutusu yok; kartlar sayfanın üstündedir. Sütun başlığındaki sayaç çerçeveli kapsüldür. |
 | Zaman çizelgesi | Kesik çizgili saat çizgileri, zaman kartları, "şimdi" çizgisi ve saat rozeti; Çeyrek'te kartlı Gantt. Çubuk ve eksen biçimi "Zaman kartı" bölümündedir. |
 | Kişiler ve Konumlar | Parıltı. Graph ve Harita kartında parıltı tonu vardır, ok yoktur. Liste satırında baş harf rozeti renklidir. |
@@ -851,46 +777,7 @@ Parıltı bilgi taşımaz. Bu yüzden kalktığında hiçbir bilgi kaybolmaz.
 | Bölünmüş kabuk kenar çubuğu | Sığmazsa | Tek satırlık ad önce %90'a küçülür, sonra sonda "…" ile kısalır. |
 | Isı haritası göstergesi | AX1–AX5 | Her tür ayrı satırdadır ve adı sarar. |
 
-**Ekrana özgü yerleşim.**
-
-| Ekran | Öğe | Eşik | Davranış |
-|---|---|---|---|
-| Bugün | Gün başlığı, iPhone | AX1–AX5 | Gün halkası ve düğmeler üst satırdadır; gün rakamı ve gün adı alt satırdadır. Halka ile düğmeler yan yana sığmazsa düğmeler kendi satırına çıkar. |
-| Bugün | Gün başlığı, iPhone | Sığmazsa | Gün rakamı düğmelerin yanına sığmazsa başlık aynı düzene geçer. |
-| Bugün | Hedef kartları | AX1–AX5 | Üç kart sığmazsa kartlar yana kayar. |
-| Gün ekranı | Ay seçici | AX1–AX5 | Ay tek satıra sığmazsa yıl ve ok ayın altına iner. |
-| Gün ekranı | Gün başlığının sayıları | AX1–AX5 | Tarihin altında sarar, kırpılmaz. |
-| Gün ekranı | Saatli program kartı | AX1–AX5 | Simge kutusu ve "›" metnin üstündeki satıra çıkar; metin kartın tüm genişliğini alır. |
-| Günlük | Özetler ve Haftalık inceleme çipleri | AX1–AX5 | Alt alta durur. |
-| Özetler | Sayı kartları | AX1–AX5 | Alt alta durur. |
-| Özetler | Ritim şeridi | AX1–AX5 | Sütunlar satıra döner. Kısa ritim şeridinde her satır sayıyı yazar. |
-| Özetler | Yazılan günler haritası | AX1–AX5 | Hücreler büyür ve pazartesi haftalarına dizilir. Harita yatay kayar ve son ölçülen haftayla açılır. |
-| Özetler | Haftanın günleri | AX1–AX5 | Gün adı ve sayaç üst satıra çıkar; çubuk altta tam genişlik alır. |
-| Özetler | Açık görev eğrisi | AX1–AX5 | Grafik yerine birim adı ve sayı listesi durur; VoiceOver özeti aynıdır. |
-| Görevler | Proje kartları | AX1–AX5 | Alt alta durur; nokta sayı satırının başına geçer. |
-| Görevler | Proje kartının adı | Sığmazsa | Ad tek satırdır; karta sığmayan ad önce küçülür. |
-| Görevler | Görev satırı | AX1–AX5 | Başlık ve devreden satır sarar; "›" kutunun satırında, sağda durur. |
-| Kanban | Kart | AX1–AX5 | Görev kutusu metnin üstüne çıkar. |
-| Kişiler ve Konumlar | Graph ve Harita kartları | AX1–AX5 | Alt alta durur. |
-| Kişiler ve Konumlar | Liste satırı | AX1–AX5 | Rozet, ad, alt satır ve sayı ya da çubuk alt alta durur; ad sözcük aralarından sarar. |
-| Kişiler ve Konumlar | Eylem satırı | AX1–AX5 | "…" menüsü "+ Yeni kişi" ile yan yana sığmazsa onun altına iner. |
-| Varlık ekranı | Takma adlar satırı | AX1–AX5 | Adlar başlığın altına iner. |
-| Varlık ekranı | Son geçiş | AX1–AX5 | Başlığın altına iner. |
-| Varlık ekranı | 12 aylık geçiş çubuğu | AX1–AX5 | Sütunlar satıra döner. 90 günlük şerit her boyutta iki satır kalır. |
-| Hedefler | Hedef kartı | AX1–AX5 | "+" ya da kalem metnin altına, sağa iner. |
-| Hedefler | Dönem çipi | xxL ve üstü | Adın yanına sığmazsa adın altına iner; kural her genişlikte geçerlidir. |
-| Hedefler | Sütun kartı | AX1–AX5 | Halka metnin üstüne çıkar. |
-| Hedef ayrıntısı | Dönem çipi | AX1–AX5 | Miktar dönemin altına iner ve sarar. |
-| Hedef ayrıntısı | Halka | AX1–AX5 | Sayı hedefinin halkası değerin altına iner. |
-| Hedef ayrıntısı | İstatistik şeridi | AX1–AX5 | Değer ve etiket sarar. |
-| Hedef ayrıntısı | Değer grafiği | AX1–AX5 | Günlük grafik son 30 günü çizer. X ekseni etiket taşımaz; ilk ve son dönemde birer çentik durur. Altındaki tek satır aralığı yazar ve sözcük arasından sarar: "12 Eyl – 11 Eki". |
-| Hedef ayrıntısı | Son kayıtlar | AX1–AX5 | "Dokun, düzelt" başlığın altına, satırın değeri tarihin altına iner. |
-| Kenet'i destekle | Destek satırı | AX1–AX5 | Fiyat adın altına iner; rozet satırın başında kalır. |
-| İlk açılış | Ekran | AX1–AX5 | Ekran kayar. |
-| Zincir widget'ı | Satırlar | AX1–AX5 | Küçük widget 1, orta widget 2 hedef gösterir. |
-| Zincir widget'ı | Yazı | AX1–AX5 | Yazı AX3 boyutundan sonra büyümez (`GoalChainWidgetView`). |
-
-Değer grafiğinin nedeni: eksendeki iki uç etiketi 320 pt ekranda üst üste biner. Ekrana özgü içerik farkı [Ekranlar](screens.md) belgesindedir.
+Ekrana özgü yerleşim [Ekranlar](screens.md#büyük-yazıda-yerleşim) belgesindedir.
 
 ## Widget
 
@@ -903,14 +790,6 @@ Değer grafiğinin nedeni: eksendeki iki uç etiketi 320 pt ekranda üst üste b
 | Daire | Büyük sayı ve altında küçük görev simgesi vardır; VoiceOver görev sayısını okur. |
 | Satır | Saat ve görev sayısı orta noktayla ayrılır; boş durum tek kısa metindir. |
 
-## Bilinen riskler
-
-| Risk | Açıklama |
-|---|---|
-| Kart ailesi | Kartlar ekranı planlayıcı uygulamasına benzetebilir. Şafak bunu sınırlar: kart yalnız bölüm kabıdır, bento yoktur. |
-| İlk ekran yüksekliği | Gün halkası, hafta şeridi ve künye cümlesi ilk ekranı uzatır. İlk olay kaydırmadan görünmelidir; `TodayScreenSnapshotTests` bunu korur. |
-| Parıltı ve fotoğraf | Parıltı kart zemini değildir; kart opak kalır. Kartın altında renk kayması olmaz. |
-
 ## Rozetler
 
 **Rozet uygulama simgesindeki geçme halkadan türer; SwiftUI şekliyle çizilir, görsel dosyası yoktur.**
@@ -922,17 +801,7 @@ Değer grafiğinin nedeni: eksendeki iki uç etiketi 320 pt ekranda üst üste b
 | Destekçi, büyük | Orta rozet, çevresinde dairesel çerçeve; çerçevenin dışında çok hafif parıltı. Dolu zemin yoktur; iki temada aynı çizim | Halkalar `text` ve `accent`; çerçeve ve parıltı `accent` |
 | Test ekibi | Kesik çizgili tek halka | `accent` |
 
-| Ölçü | Kenara oranı |
-|---|---|
-| Halka boyu | `1` |
-| Halka eni | `0,58` |
-| Çizgi kalınlığı, içe doğru | `0,11` |
-| 45 derece dönmüş halkanın sınır kutusu, yarı kenar | `0,4385` |
-| Büyük rozetin çerçeve kalınlığı | `0,055` |
-| Büyük rozette halkaların ölçeği | `0,72` |
-| Halka ucu ile çerçevenin iç kenarı arası | `0,085` |
-
-Halkanın uçları tam yarım dairedir: `Capsule(style: .circular)`. Oranlar `SupportBadgeGeometry` içindedir; birim testi halkanın karenin ve çerçevenin içinde kaldığını her boyutta ölçer. Önceki çizim `Capsule()` varsayılanını kullanıyordu; sürekli köşe uçları basık gösteriyordu.
+Halkanın uçları tam yarım dairedir: `Capsule(style: .circular)`. Oranlar `SupportBadgeGeometry` içindedir; birim testi halkanın karenin ve çerçevenin içinde kaldığını her boyutta ölçer.
 
 | Yer | Kenar | Tavan |
 |---|---|---|
@@ -978,7 +847,7 @@ Teşekkür anında rozet yaylanır ve `accent` ile `accentSoft` halkası açıl�
 | miktar çipi | hızlı ekleme hapı | (çipin kendi metni) | Hedef ayrıntısında günün değerine miktar ekleyen çip: "+500" |
 | rozet | çip (dokunulmayan işaret için) | (arayüzde yok) | Sayı, harf ya da simge taşıyan küçük işaret: zincir günü rozeti, baş harf rozeti, saat rozeti |
 | sekme kabuğu | telefon düzeni | (arayüzde yok) | Alt sekme çubuklu gezinme: iPhone; iPad'de Split View ve Slide Over |
-| bölünmüş kabuk | Mac düzeni (iPad için) | (arayüzde yok) | iPad'de ve iPhone Duo iç ekranında kenar çubuklu sütun düzeni: 1000 pt altında iki, üstünde üç sütun |
+| bölünmüş kabuk | Mac düzeni (iPad için) | (arayüzde yok) | iPad'de ve iPhone Duo iç ekranında kenar çubuklu sütun düzeni; sütun eşiği boşluk tablosundadır |
 | bağ | ilişki | Relation | Kullanıcının iki varlık arasında kurduğu açık bağlantı; Graph'ta kalın kenar |
 | anma | bahis | Mention | Varlık adının bir olayda ya da günlük yazısında geçmesi |
 | geçiş | ziyaret (kişi için) | Mentions | Varlığın anıldığı gün; geçiş çubuğu ve 90 gün şeridi geçişleri sayar |

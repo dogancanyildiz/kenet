@@ -9,7 +9,7 @@
 - Her ekranın öğeleri, yerleri ve davranışı.
 - Ekranlar arası geçişler, hızlı giriş akışı ve Ayarlar.
 
-Bu belge neyin nerede olduğunu söyler. Görsel kurallar [Tasarım dili](design.md) belgesindedir. Büyük yazıdaki yerleşim o belgenin [Büyük yazı](design.md#büyük-yazı) tablosundadır.
+Bu belge neyin nerede olduğunu söyler. Görsel kurallar [Tasarım dili](design.md) belgesindedir. Büyük yazıda ekranların yerleşimi [Büyük yazıda yerleşim](#büyük-yazıda-yerleşim) bölümündedir.
 
 ## Tasarım ilkeleri
 
@@ -59,36 +59,6 @@ flowchart TD
 Arama bir sekme değildir. iPhone'da arama simgesi her kök ekranın manşet satırındadır: Bugün dışında en sağda, Bugün'de Ayarlar'ın solunda. Ayarlar'ı yalnız Bugün gün başlığındaki düğme açar. Ekran üstü, seçici, sıralama ve sheet kalıpları [Tasarım dili](design.md) belgesinin "Denetim kalıpları" bölümündedir.
 
 **Mac'te kenar çubuğu girdisi pencerenin düzenini seçer: üç sütun ya da iki sütun.**
-
-```mermaid
-flowchart LR
-    Kenar[Kenar çubuğu] --> Bugun[Bugün]
-    Kenar --> Gunluk[Günlük]
-    Kenar --> Gorevler[Görevler]
-    Gorevler --> Kanban[Kanban]
-    Gorevler --> Cizelge[Zaman çizelgesi]
-    Gorevler --> Projeler[Proje adları]
-    Kenar --> Kisiler[Kişiler]
-    Kenar --> Konumlar[Konumlar]
-    Kenar --> Hedefler[Hedefler]
-    Kenar --> Ozetler[Özetler]
-    Kenar --> Graph[Graph]
-    Kenar --> Harita[Harita]
-    Bugun --> Uc[Üç sütun: kenar, liste, ayrıntı]
-    Gunluk --> Uc
-    Gorevler --> Uc
-    Projeler --> Uc
-    Kisiler --> Uc
-    Konumlar --> Uc
-    Hedefler --> Uc
-    Kanban --> Iki[İki sütun: kenar, tam genişlik]
-    Cizelge --> Iki
-    Ozetler --> Iki
-    Graph --> Iki
-    Harita --> Iki
-```
-
-**Her kenar çubuğu girdisinin liste ve ayrıntı sütunu.**
 
 | Kenar çubuğu girdisi | Düzen | Liste sütunu | Ayrıntı sütunu |
 |---|---|---|---|
@@ -171,27 +141,7 @@ Her ekran önce iPhone sekme kabuğundaki düzeniyle anlatılır. Mac ve bölün
 
 ### Bugün
 
-**Uygulama Bugün ekranını yukarıdan aşağıya bu sırayla çizer.**
-
-```mermaid
-flowchart TD
-    P[Parıltı: sol üst] -.-> A
-    A[1 Gün başlığı: gün halkası, gün rakamı, gün adı, arama ve Ayarlar] --> W[Hafta şeridi: 7 gün]
-    W --> K[Künye cümlesi ve 3 çip]
-    K --> B[2 Hedefler kartı]
-    B --> C[3 Görevler kartı]
-    C --> D[4 Takvim kartı]
-    D --> E[5 Olaylar kartı]
-    E --> F[6 Bağlam kartı]
-    F --> G[7 Günlük yazısı kartı]
-    G --> H[8 Bu güne bağlananlar kartı]
-    H --> I[9 Günü kapat kartı]
-    I --> J[Altta sabit hızlı giriş kapsülü]
-```
-
-Uygulama açılışta Bugün ekranını gösterir. Bölüm 2–9 kartlarda durur; bölüm başlığı ve sayaç kartın üstündedir. Geçmiş günün düzeni [Gün ekranı](#gün-ekranı) bölümündedir.
-
-**Bugün ekranında nerede ne var.**
+**Bugün ekranında yukarıdan aşağıya nerede ne var.**
 
 | Sıra | Öğe | İçerik | Ne zaman görünür |
 |---|---|---|---|
@@ -206,6 +156,8 @@ Uygulama açılışta Bugün ekranını gösterir. Bölüm 2–9 kartlarda durur
 | 9 | Günü kapat | Tek satırlık kart. | Yalnız Bugün'de, kalan bir şey varken. |
 | — | Hızlı giriş kapsülü | En altta sabit kapsül; içeriğin üstüne binmez. Yüzen "+" düğmesi yoktur. iPhone'da iki satır, iPad ve Mac'te tek satırdır: kip, saat, alan, gönder. | Her zaman. |
 | — | Boş gün metni | Bugün'de "Gününden bir an yaz; @ ile kişi ekle". | Gün tümüyle boşken. |
+
+Uygulama açılışta Bugün ekranını gösterir. Bölüm 2–9 kartlarda durur; bölüm başlığı ve sayaç kartın üstündedir. Geçmiş günün düzeni [Gün ekranı](#gün-ekranı) bölümündedir.
 
 **Bölüm başlıklarındaki sayaçlar.**
 
@@ -225,8 +177,8 @@ Varsayılan boyutta hızlı giriş iki satırlı karttır: üstte kip, çipler v
 | Mac: ayrıntı sütunu | Üstte gün başlığı ve künye cümlesi durur. Altında saat sütunlu gün zaman çizelgesi gelir: olaylar ve saatli görevler zaman kartlarında, "şimdi" çizgisiyle. En altta günlük yazısı kartı durur. |
 | Mac: saatli görev kartı | Kartta tamamlama kutusu vardır. Kutuya tıklama görevi gün ekranındaki görev satırı gibi tamamlar; kartın geri kalanı düzenleyiciyi açar. Bugün tamamlanan görev çizelgede tamamlanmış görünümle kalır. |
 | Mac: saatsiz kayıtlar | Saatsiz görevler ve olaylar çizelgenin altında, gün ekranının Görevler ve Olaylar bölümlerindedir. Saatli kayıtlar yalnız çizelgede durur. |
-| Mac: Bugün sağ paneli | Ayrıntı sütununun sağında "Bugün" paneli durur: sıradaki olay büyük saatle, Hedefler, en çok 2 devreden görev ve "N devreden daha" satırı, Bu gün geçmişte ve "Günü kapat". Hedefler, bağlam ve bağlananlar bu paneldedir. |
-| Mac: dar ayrıntı sütunu | Sütun 980 pt'den (680 sayfa + 300 panel) darsa panel kapanır. Bölümler zaman çizelgesinin altına iner. |
+| Mac: Bugün sağ paneli | Ayrıntı sütununun sağında "Bugün" paneli durur. İçinde sıradaki olay büyük saatle, Hedefler ve en çok 2 devreden görev durur. Ardından "N devreden daha", Bu gün geçmişte ve "Günü kapat" gelir. Bağlananlar da bu paneldedir. |
+| Mac: dar ayrıntı sütunu | Sayfa ve panel sütuna sığmazsa panel kapanır; bölümler zaman çizelgesinin altına iner. Eşik `design.md` boşluk tablosundadır. |
 
 #### Gün başlığı
 
@@ -243,8 +195,8 @@ Varsayılan boyutta hızlı giriş iki satırlı karttır: üstte kip, çipler v
 | Arama ve Ayarlar | iPhone'da gün başlığının sağında önce arama, sonra Ayarlar durur. iPad'de sıra Günün grafiği, Ayarlar, aramadır; simgeler çerçevesizdir. Kimlik `button.settings`. |
 | Günün grafiği | Gün başlığında Graph simgesi durur: arama ve Ayarlar'ın solunda. Simge yalnız gün dosyası en az bir kişi, konum ya da özel tip varlığına çözülen bağlantı içerirken görünür. Dokunma o günün grafiğini açar: [Günün grafiği](#günün-grafiği); kimlik `button.dayGraph`. |
 | Günün grafiği: platform farkı | iPad Bugün manşetinde simge hep yerindedir; bağlantı yokken soluk ve kapalıdır. Mac'te sabit manşet şeridindedir. |
-| Büyük yazı | Kaydırılmış tek satır sığana göre kısalır: "19 Eyl Cumartesi", "19 Eyl", "19". iPad'de başlık tek satırda kalır ve sığana göre kısalır: "20 Eyl Pazar", "20 Eyl Paz", "20 Eyl". Yerleşim [Büyük yazı](design.md#büyük-yazı) tablosundadır. |
-| VoiceOver | Künye cümlesi tek öğedir. Hafta şeridi her günü "20 Eylül Pazar, bugün, 3 olay" biçiminde okur. `navigationTitle` VoiceOver ve geçmiş için tarih metnidir. |
+| Büyük yazı | Kaydırılmış tek satır sığana göre kısalır: "19 Eyl Cumartesi", "19 Eyl", "19". iPad'de başlık tek satırda kalır ve sığana göre kısalır: "20 Eyl Pazar", "20 Eyl Paz", "20 Eyl". Yerleşim [Büyük yazıda yerleşim](#büyük-yazıda-yerleşim) tablosundadır. |
+| VoiceOver | Okuma metinleri `design.md` [Erişilebilirlik](design.md#erişilebilirlik) tablosundadır. `navigationTitle` VoiceOver ve geçmiş için tarih metnidir. |
 
 #### Hedefler bölümü
 
@@ -253,11 +205,12 @@ Varsayılan boyutta hızlı giriş iki satırlı karttır: üstte kip, çipler v
 | Liste | Önce sayılan hedefler (günlük, sonra haftalık) durur, sonra yıllık hedefler. Haftalık ve yıllık hedeflerin meta satırında dönem ilerleme metni vardır. |
 | Sıra | Uygulama sırayı günün ilk yüklemesinde kurar: önce açık hedefler, sonra dönemi biten hedefler; her grup ada göre. Gün ekranda kaldıkça sıra değişmez. Biten hedef yerinde kalır. Yeni hedef sona eklenir. Gün ya da kasa değişince sıra yeniden kurulur. |
 | İşaretleme | Tek dokunuşluk artı hedefi işaretler ya da sayısal değeri 1 artırır. Sayı hedefinde artı yalnız hedef `20` ya da altındayken durur. |
+| İşaretleme: çizim | Ekran işareti yazmayı beklemeden hemen çizer. İkinci dokunuş ekrandaki duruma göre işler. Yazma hiçbir şey kaydetmezse ekran işareti geri alır. |
 | Miktar girişi | Hedefi `20`'den büyük sayı hedefinde artı yerine kalem durur. Kalem ayrıntıyı miktar alanı odaklı açar. Basılı tutma menüsündeki "Miktar gir" de aynısını yapar. Ayrı miktar sayfası yoktur. |
 | Dokunma | Kartın tamamı tek dokunma alanıdır. Karta dokunma hedefin ayrıntı ekranını açar; değer metni de dahildir. Artı, kalem ve işaretli halka kendi işlerini yapar. |
 | Dokunma: ayrıntının yeri | Geçmiş günün kartı ayrıntıyı o günü düzenler hâlde açar. Ekran sayfanın gezinme yığınına girer: iPhone'da Bugün sekmesi, Mac'te ayrıntı sütunu. |
 | Dokunma: VoiceOver | VoiceOver kartı ad, değer ve "Ayrıntıları göster" ipucuyla okur; artı ve kalem ayrı öğedir. |
-| Zincir günü rozeti | Günlük hedefin zincir günü bakiyesi 1–3 ise adın yanında rozet durur; bakiye 0 ise rozet yoktur. VoiceOver satırın değerine "2 zincir günü" ekler. Çizim `design.md` "Zincir günü rozeti" paragrafında, kural `vault-format.md` Zincir günü bölümündedir. |
+| Zincir günü rozeti | Günlük hedefin zincir günü bakiyesi 1–3 ise adın yanında rozet durur; bakiye 0 ise rozet yoktur. VoiceOver satırın değerine "2 zincir günü" ekler. Çizim `design.md` "Zincir günü rozeti" paragrafında, kural `architecture.md` "Zincir günü" bölümündedir. |
 | Görünüm | Bekleyen hedefler belirgindir, biten hedefler soluktur. Her hedef kendi küçük kartındadır: üstte halka ve artı, altta ad ve değer. Bölüm başlığında yükleme göstergesi yoktur. |
 | Görünüm: artı yuvası | Artı yuvası her satırda yerini korur. Yazma ya da yükleme sürerken artı soluk ve devre dışıdır. Satır yüksekliği ve genişliği yazmadan önce ve sonra aynıdır. |
 | Görünüm: biten hedef | İşaretli evet/hayır hedefte artı yuvasında "✓ Tamam" durur. Sayı hedefinde artı dönem bitince de kalır: miktar hedefi aşabilir. |
@@ -414,8 +367,8 @@ stateDiagram-v2
 | Adım | İçerik | Eylemler ve yazma |
 |---|---|---|
 | 1 Görevler | Bugün'deki açık görevler: devredenler katlanmadan, bugünün görevleri, bugün yazılan tarihsizler. Bugün yazılıp bitişi ileride olan görev Bugün'de görünür ama bu adıma girmez: bitiş tarihi zaten seçilmiştir, Yarına onu geri çekerdi. | Her görevin altında "Karar" menüsü durur: Kalsın (varsayılan), Bitti, Yarına, Haftaya. VoiceOver her görevi tek öğe okur: ad görev metni, değer seçimdir. |
-| 1 Görevler: Uygula | "Uygula" seçimleri birlikte yazar. Bitti görevi bugünün tarihiyle tamamlar. Yarına ve Haftaya yalnız bitiş tarihini değiştirir. Kalsın hiçbir şey yazmaz. | Taşıma kuralı ve yazma yolu Bugün'deki taşıma ile aynıdır. |
-| 1 Görevler: sonuç | Uygulama her görevi yazmadan hemen önce dosyadan yeniden okur. Değişmiş görevi atlar, kalanı yazar. | Bilgi bandı sayıları gösterir: tamamlanan, taşınan, değişmiş olduğu için yazılmayan, yazılamayan. Yazılan görev listeden çıkar. |
+| 1 Görevler: Uygula | "Uygula" seçimleri birlikte yazar. Bitti görevi bugünün tarihiyle tamamlar. Yarına ve Haftaya yalnız bitiş tarihini değiştirir. Kalsın hiçbir şey yazmaz. | Taşıma kuralı ve yazma yolu Bugün'deki [toplu yazma](#görevler-bölümü) ile aynıdır. |
+| 1 Görevler: sonuç | Bilgi bandı sayıları gösterir: tamamlanan, taşınan, değişmiş olduğu için yazılmayan, yazılamayan. | Yazılan görev listeden çıkar. |
 | 1 Görevler: tekrar | Tekrarlayan görev tamamlanınca yeni örnek doğar. Bitişi bugün ya da öncesiyse yeni örnek Bugün'deki gibi listeye açık görev olarak girer. | Seçim yoksa "Uygula" kapalıdır. "Atla" sonraki adıma geçer. Uygulamadan sonra düğmenin adı "İleri" olur. |
 | 2 Hedefler | Akış açıldığında bugün hedefine ulaşmamış günlük hedefler. Satır Bugün'deki hedef satırıdır. | Artı hedefi işaretler ya da 1 artırır; hedefi `20`'den büyük sayı hedefinde artı yoktur. Uygulama her dokunuşu Bugün'deki gibi hemen yazar. |
 | 2 Hedefler: miktar | Sayısal değere dokunma satırın altında miktar alanını açar. | Alan hedef ayrıntısındaki miktar alanıyla aynıdır. Akış zaten sheet olduğu için ayrıntıya geçilmez. |
@@ -1161,16 +1114,16 @@ Konumda koordinat, Alanlar kartında bir satırdır. Okuma ekranında harita yok
 | Hedef kartı: işaretleme | Kartın sağı | "+" hedefi işaretler ya da 1 artırır. Hedefi `20`'den büyük sayı hedefinde "+" yerine kalem durur; kalem ayrıntıyı miktar alanı odaklı açar. |
 | Hedef kartı: çetele | Değer satırının altı | 7 günlük çetele: her gün için dolu ya da boş kare, bugün çerçeveli. Hücre en çok `30` pt olur. |
 | Skor | Günlük hedef satırı | Değer satırının sonunda: "30/20 sayfa · Son 30 gün %87". Ölçülen gün yoksa (yeni hedef) skor yoktur. Haftalık ve yıllık satırda skor yerine kalan miktar durur: "7 kitap kaldı". |
-| Zincir günü rozeti | Günlük hedef satırı | Bakiye 1–3 ise "Güncel zincir" metninin yanında Bugün'deki rozetin aynısı durur; bakiye 0 ise rozet yoktur. Skor alt satırda kalır. Zincir metniyle rozet tek satıra sığmazsa rozet zincir metninin altına iner. |
-| Zincir günü rozeti: kapsam | Günlük hedef satırı | Haftalık, yıllık ve kilometre taşı satırında rozet yoktur. VoiceOver satırı okurken "2 zincir günü" der. |
+| Zincir günü rozeti | Günlük hedef satırı | Bugün'deki [rozetle](#hedefler-bölümü) aynıdır; "Güncel zincir" metninin yanında durur. Sığmazsa zincir metninin altına iner. Öteki dönemlerde rozet yoktur. |
 | Haftalık hedef | Kart | Çetele yoktur; değer satırı "0/3 · 3 kaldı" yazar. |
 | Yıllık hedef | Kart | Çetele yerine 12 aylık mini çubuk: her ayın katkısı. |
 | Kilometre taşı | Kart | Yıllık, miktarsız kart: yapıldı ya da yapılmadı ve tarih. Dokunma bugünü işaretler ya da bugünkü kaydı kaldırır. Önceki gün tamamlanmış satır salt okunurdur. Zincir ve ısı haritası yoktur. |
+| Platform farkı: yükleme | Mac | Sütun ilk yanıta kadar boştur. Listede olmayan hedef seçiliyse ayrıntı "Bir hedef seç" gösterir. |
 | Platform farkı: sütun kartı | iPad ve Mac | Özet kartı ve "Tüm hedefler" başlığı yoktur. Her hedef kompakt kart: küçük halka, ad, dönem çipi, sağda "**30** / 20 sayfa". "+" yoktur; işaret ve miktar bağlam menüsündedir. |
 | Platform farkı: sütun kartının altı | iPad ve Mac | Günlükte 7 günlük çetele ve "zincir 12", yıllıkta ilerleme çubuğu ve yüzde. Dönem çipi adın yanına sığmazsa adın altına iner. |
 | Uzun basma | Hedef satırı | Boolean hedefte Bugünü işaretle ya da İşareti kaldır; sayısal hedefte Miktar gir (ayrıntıyı miktar alanı odaklı açar); ardından Düzenle ve Sil. Kilometre taşında yalnız Düzenle ve Sil. İkincil tık aynı menüyü açar. Sil onay ister; gün kayıtları kalır. |
 
-**Zincir kuralı.** Af, zincir ve zincir günü kuralları [Kasa biçimi](vault-format.md#zincir) belgesindedir: "Zincir" ve "Zincir günü" bölümleri.
+**Zincir kuralı.** Af, zincir ve zincir günü kuralları [Mimari](architecture.md#zincir) belgesindedir: "Zincir" ve "Zincir günü" bölümleri.
 
 **Hedef ayrıntısı: tek sayfa, yukarıdan aşağı.**
 
@@ -1183,7 +1136,7 @@ Konumda koordinat, Alanlar kartında bir satırdır. Okuma ekranında harita yok
 | Halka | Halka dönemin bütün günlerini sayar. |
 | Değerin altı | Miktar çipleri ve "Hedefe tamamla" durur. En altta küçük "Kaydı kaldır" onay ister; kayıt yoksa bu bağlantı görünmez. Hedef ve birim alanın yanına sığmazsa alt satıra iner. |
 | Öteki türler | Evet/hayır hedefte büyük değerin altında "Bugünü işaretle" durur. Kilometre taşında yapıldı ya da yapılmadı ve tarih durur. |
-| Miktar çipleri | En çok 3 çip, küçükten büyüğe: "+500 +1000 +2500". Değerlerin hesabı [Mimari](architecture.md#hedef-hesapları) belgesindedir. |
+| Miktar çipleri | En çok 3 çip, küçükten büyüğe: "+500 +1000 +2500". Değerlerin hesabı aşağıdaki [Miktar çipleri](#miktar-çipleri) tablosundadır. |
 | Hedefe tamamla | Dönemin eksiğini günün değerine ekler. Eksik dönemin bütün günleriyle hesaplanır; geçmiş Pazartesi Çarşamba'nın kaydını da sayar. |
 | Düzenlenen gün | Panel bugünden başka bir günü düzenliyorsa üstünde günün satırı durur: "11 Eyl Cuma düzenleniyor"; bugün için satır yoktur. Isı haritası hücresi ya da son kayıt satırı o günü panele getirir; satıra "Bugüne dön" eklenir. Ayrı düzeltme sayfası yoktur. |
 | Düzenlenen gün: yükleme | Gün yüklenene dek alan kapalıdır; yükleme hatası bantta yazar. |
@@ -1204,10 +1157,21 @@ Konumda koordinat, Alanlar kartında bir satırdır. Okuma ekranında harita yok
 | Hedefi sil: sonuç | Ayrıntı kapanır ve Hedefler listesi görünür. Mac'te ayrıntı sütunu "Bir hedef seç" durumuna döner. Silme başarısız olursa ayrıntı açık kalır ve nedeni yazar. |
 | Tanım formu | Sheet; ortak kalıp: solda "Vazgeç", sağda "Kaydet". Alanlar: ad, anahtar (salt okunur), dönem (sekme), tür (sekme: İşaret \| Sayı), hedef miktar, birim. Birim sayı türünde ya da dosyada birim varsa görünür. |
 | Tanım formu: kilometre taşı | Dönem ve tür salt okunur satırdır. Altında "Kilometre taşının dönemi ve türü değişmez." yazar. Hedef miktar yoktur. |
-| Formda kaydetme | "Kaydet" yalnız değişen alanları yazar; öteki satırlar ve tanınmayan alanlar bayt düzeyinde kalır. Ad değişse de dosya adı değişmez. Değişen alanlardan biri geçersizse hiçbir alan yazılmaz. Hata alanın altında yazar: boş ad, kullanılan ad, sıfır ya da sayı olmayan miktar. Hiçbir alan değişmediyse "Kaydet" kapalıdır. |
+| Formda kaydetme | "Kaydet" yalnız değişen alanları yazar; öteki satırlar ve tanınmayan alanlar bayt düzeyinde kalır. Ad değişse de dosya adı değişmez. Değişen alanlardan biri geçersizse hiçbir alan yazılmaz. Hata alanın altında yazar: boş ad, kullanılan ad, sıfır ya da sayı olmayan miktar. Hiçbir alan değişmediyse "Kaydet" kapalıdır. Kasadaki adlar yüklenene kadar da kapalıdır. |
 | Formdan çıkma | Kaydedilmemiş değişiklik varsa "Vazgeç" ve aşağı kaydırma soru sorar: "Değişiklikleri at" ya da "Düzenlemeye devam et". Değişiklik yoksa sheet hemen kapanır. |
 
 Grafiğin ortalama, sayı ve çizgi hesabı [Mimari](architecture.md#hedef-hesapları) belgesindedir.
+
+#### Miktar çipleri
+
+**Hedef ayrıntısındaki miktar çiplerinin hesabı: `GoalAmountPanel`.**
+
+| Konu | Kural |
+|---|---|
+| Paylar | Hedefin 1/15, 2/15 ve 1/3'ü |
+| Yuvarlama | Her pay aşağı doğru 1, 2, 2,5 ya da 5 × 10ⁿ değerine iner. 2,5 yalnız sonuç tam sayıysa kullanılır |
+| Sınır | Değer tam sayıdır, en az 1'dir ve tekrar etmez |
+| Örnek | `7500` → +500 +1000 +2500; `20` → +1 +2 +5; `8` → +1 +2 |
 
 **Yeni hedef sheet'i.**
 
@@ -1251,11 +1215,54 @@ Mac'te serbest not düzenleme yol haritasının "Yayın sonrası" bölümündedi
 | Konu | Davranış |
 |---|---|
 | Açma | iPhone ve iPad'de satıra uzun basma; iPad ve Mac'te ikincil tık aynı menüyü açar. Satıra normal dokunma seçimi ve gezinmeyi korur. |
-| İçerik | Birincil eylemler (düzenle, işaretle ya da miktar gir), bağlantı (kopyala), yıkıcı (sil). Her ekranın menüsü o ekranın tablosundadır. |
+| İçerik | Her ekranın menüsü o ekranın tablosundadır. |
 | Sil | Varlık ve hedef dosyasını silmeden önce kayıtların kalacağını açıklayan onay ister. |
 | Erişim | Düzenle, Sil, işaretleme ve Miktar gir ana arayüzde de bulunur; menü onlara kestirme yoldur. Bağlantıyı kopyala yalnız menüdedir: bağlantı yazarken ad yazılarak da kurulur. |
 
 Menünün grupları, sırası ve öğe sınırı [Tasarım dili](design.md#8-bağlam-menüsü) belgesindedir.
+
+## Büyük yazıda yerleşim
+
+**Büyük yazıda her ekranın kendine özgü yerleşimi.** Eşikler ve ortak bileşenler [Büyük yazı](design.md#büyük-yazı) tablosundadır.
+
+| Ekran | Öğe | Eşik | Davranış |
+|---|---|---|---|
+| Bugün | Gün başlığı, iPhone | AX1–AX5 | Gün halkası ve düğmeler üst satırdadır; gün rakamı ve gün adı alt satırdadır. Halka ile düğmeler yan yana sığmazsa düğmeler kendi satırına çıkar. |
+| Bugün | Gün başlığı, iPhone | Sığmazsa | Gün rakamı düğmelerin yanına sığmazsa başlık aynı düzene geçer. |
+| Bugün | Hedef kartları | AX1–AX5 | Üç kart sığmazsa kartlar yana kayar. |
+| Gün ekranı | Ay seçici | AX1–AX5 | Ay tek satıra sığmazsa yıl ve ok ayın altına iner. |
+| Gün ekranı | Gün başlığının sayıları | AX1–AX5 | Tarihin altında sarar, kırpılmaz. |
+| Gün ekranı | Saatli program kartı | AX1–AX5 | Simge kutusu ve "›" metnin üstündeki satıra çıkar; metin kartın tüm genişliğini alır. |
+| Günlük | Özetler ve Haftalık inceleme çipleri | AX1–AX5 | Alt alta durur. |
+| Özetler | Sayı kartları | AX1–AX5 | Alt alta durur. |
+| Özetler | Ritim şeridi | AX1–AX5 | Sütunlar satıra döner. Kısa ritim şeridinde her satır sayıyı yazar. |
+| Özetler | Yazılan günler haritası | AX1–AX5 | Hücreler büyür ve pazartesi haftalarına dizilir. Harita yatay kayar ve son ölçülen haftayla açılır. |
+| Özetler | Haftanın günleri | AX1–AX5 | Gün adı ve sayaç üst satıra çıkar; çubuk altta tam genişlik alır. |
+| Özetler | Açık görev eğrisi | AX1–AX5 | Grafik yerine birim adı ve sayı listesi durur; VoiceOver özeti aynıdır. |
+| Görevler | Proje kartları | AX1–AX5 | Alt alta durur; nokta sayı satırının başına geçer. |
+| Görevler | Proje kartının adı | Sığmazsa | Ad tek satırdır; karta sığmayan ad önce küçülür. |
+| Görevler | Görev satırı | AX1–AX5 | Başlık ve devreden satır sarar; "›" kutunun satırında, sağda durur. |
+| Kanban | Kart | AX1–AX5 | Görev kutusu metnin üstüne çıkar. |
+| Kişiler ve Konumlar | Graph ve Harita kartları | AX1–AX5 | Alt alta durur. |
+| Kişiler ve Konumlar | Liste satırı | AX1–AX5 | Rozet, ad, alt satır ve sayı ya da çubuk alt alta durur; ad sözcük aralarından sarar. |
+| Kişiler ve Konumlar | Eylem satırı | AX1–AX5 | "…" menüsü "+ Yeni kişi" ile yan yana sığmazsa onun altına iner. |
+| Varlık ekranı | Takma adlar satırı | AX1–AX5 | Adlar başlığın altına iner. |
+| Varlık ekranı | Son geçiş | AX1–AX5 | Başlığın altına iner. |
+| Varlık ekranı | 12 aylık geçiş çubuğu | AX1–AX5 | Sütunlar satıra döner. 90 günlük şerit her boyutta iki satır kalır. |
+| Hedefler | Hedef kartı | AX1–AX5 | "+" ya da kalem metnin altına, sağa iner. |
+| Hedefler | Dönem çipi | xxL ve üstü | Adın yanına sığmazsa adın altına iner; kural her genişlikte geçerlidir. |
+| Hedefler | Sütun kartı | AX1–AX5 | Halka metnin üstüne çıkar. |
+| Hedef ayrıntısı | Dönem çipi | AX1–AX5 | Miktar dönemin altına iner ve sarar. |
+| Hedef ayrıntısı | Halka | AX1–AX5 | Sayı hedefinin halkası değerin altına iner. |
+| Hedef ayrıntısı | İstatistik şeridi | AX1–AX5 | Değer ve etiket sarar. |
+| Hedef ayrıntısı | Değer grafiği | AX1–AX5 | Günlük grafik son 30 günü çizer. X ekseni etiket taşımaz; ilk ve son dönemde birer çentik durur. Altındaki tek satır aralığı yazar ve sözcük arasından sarar: "12 Eyl – 11 Eki". |
+| Hedef ayrıntısı | Son kayıtlar | AX1–AX5 | "Dokun, düzelt" başlığın altına, satırın değeri tarihin altına iner. |
+| Kenet'i destekle | Destek satırı | AX1–AX5 | Fiyat adın altına iner; rozet satırın başında kalır. |
+| İlk açılış | Ekran | AX1–AX5 | Ekran kayar. |
+| Zincir widget'ı | Satırlar | AX1–AX5 | Küçük widget 1, orta widget 2 hedef gösterir. |
+| Zincir widget'ı | Yazı | AX1–AX5 | Yazı AX3 boyutundan sonra büyümez (`GoalChainWidgetView`). |
+
+Değer grafiğinin nedeni: eksendeki iki uç etiketi 320 pt ekranda üst üste biner.
 
 ## Geniş düzen
 
@@ -1297,7 +1304,7 @@ Kabuk cihaz türüne bakmaz; yalnız boyut sınıflarına ve genişliğe bakar. 
 
 | Öğe | Düzen | Davranış |
 |---|---|---|
-| Kenar çubuğu | Mac, bölünmüş kabuk | Bugün, Günlük, Görevler, Kişiler, Konumlar, Hedefler, Özetler, Graph, Harita. Görevler'in altında ayrı satırlar: Kanban, Zaman çizelgesi ve proje adları. Bölünmüş kabukta sistem sekme kenar çubuğu değildir. |
+| Kenar çubuğu | Mac, bölünmüş kabuk | Girdiler [Gezinme haritası](#gezinme-haritası) tablosundadır. Görevler'in altında Kanban, Zaman çizelgesi ve proje adları ayrı satırdır. Bölünmüş kabukta sistem sekme kenar çubuğu değildir. |
 | Kenar çubuğu çizimi ve genişliği | Mac, bölünmüş kabuk | `design.md` kural 12, "Mac kenar çubuğu satırı" bölümü ve boşluk tablosu. |
 | Kenar çubuğu seçimi | Mac | Kenar çubuğu yalnız seçili girdiyi vurgular. Ok tuşları alt girdiler dahil bütün satırları gezer. |
 | Kenar çubuğu seçimi | Bölünmüş kabuk, iki sütun | Bir girdi seçilince kenar çubuğu gizlenir; liste ve ayrıntı yeniden yan yana durur. Seçili Görevler'e yeniden dokunmak listeyi ilk bölümüne döndürür. |
@@ -1319,7 +1326,7 @@ Kabuk cihaz türüne bakmaz; yalnız boyut sınıflarına ve genişliğe bakar. 
 | Ayarlar | Bölünmüş kabuk | Bugün manşetindeki dişli Ayarlar sheet'ini açar. |
 | Sekme ve bölüm | Bölünmüş kabuk | Her sekme bir bölümü açar: Kişiler ve Konumlar sekmesi Kişiler bölümünü açar. Sekmesi olmayan bölüm onu barındıran sekmeye düşer: Özetler Günlük'e; Konumlar, Graph ve Harita Kişiler ve Konumlar'a. |
 
-**NOT:** Seçim, Ayarlar ve günlük editörü sheet'leri, hızlı giriş ve günlük taslakları iki kabuk arasında taşınır: kabuk üstünde tek bir `ShellNavigationState` nesnesi durur. Taslaklar yalnız bellektedir ve o kasaya aittir; başka kasa seçilince düşer.
+**NOT:** Seçim, Ayarlar ve günlük editörü sheet'leri, hızlı giriş ve günlük taslakları iki kabuk arasında taşınır. Kabuk üstünde tek bir `ShellNavigationState` nesnesi durur. Taslaklar yalnız bellektedir ve o kasaya aittir; başka kasa seçilince düşer.
 
 ### Hızlı giriş penceresi ve kısayollar
 
@@ -1549,11 +1556,9 @@ Adresler tek sabittedir: `AppLinks`. Karar: `docs/decisions.md` 2026-10-21 alan 
 | Başarı | Rozet canlanarak gelir; canlandırma `design.md` "Rozetler" bölümündedir. iPhone ve iPad hafif dokunsal geri bildirim verir. Rozetin altında teşekkür yazar; uygulama başka hiçbir şeyi değiştirmez. |
 | İptal | Ekran ilk hâline döner; bant çıkmaz. |
 | Onay bekleyen | Bilgi bandı satın almanın onay beklediğini söyler. Onay gelince bant kalkar ve rozet teşekkürle gelir. Sayfa yeniden açılınca bant kalkar; sonradan gelen onay yine teşekkür gösterir. |
-| Hata | Mağaza satın almayı ödeme almadan reddetti. Hata bandı satın almanın tamamlanamadığını söyler; kullanıcı satıra yeniden dokunur. Sayfa yeniden açılınca bant kalkar. |
-| Hata: türler | Dört hata bu durumu verir: işlev bu mağaza ayarındaki cihazlarda yok (`notAvailableInStorefront`), uygulamanın yetkisi yok (`notEntitled`), ürün satışta değil (`productUnavailable`), kullanıcı satın alamıyor (`purchaseNotAllowed`). **Varsayım:** bu hatalarda mağaza ödeme almaz; cihazda ölçülmedi. |
-| Sonucu belirsiz | Satın alma ağ, sistem ya da bilinmeyen bir hatayla bitti; ödemenin alınıp alınmadığı bilinmez. Uyarı bandı çıkar: "Satın almanın sonucu belli değil. Ödeme alındıysa teşekkür burada görünür; yeniden satın alman gerekmez." Bant yeniden ödemeye çağırmaz; satırlar açık kalır. |
-| Sonucu belirsiz: sonrası | Ödeme alındıysa işlem sonradan gelir; bant kalkar ve rozet teşekkürle gelir. Sayfa yeniden açılınca bant kalmaya devam eder; uygulama kapanınca kalkar. |
-| Sonucu belirsiz: varsayım | **Varsayım:** hatadan sonra tamamlanan işlem uygulama açıkken `Transaction.updates` ile gelir; cihazda ölçülmedi. Bitmemiş işlemin sonraki açılışta geldiğini Apple belgesi söyler. |
+| Hata | Mağaza satın almayı ödeme almadan reddetti. Hata bandı satın almanın tamamlanamadığını söyler; kullanıcı satıra yeniden dokunur. Sayfa yeniden açılınca bant kalkar. Hangi hatanın bu duruma gittiği: [Mimari](architecture.md#gönüllü-destek). |
+| Sonucu belirsiz | Ödemenin alınıp alınmadığı bilinmez. Uyarı bandı: "Satın almanın sonucu belli değil. Ödeme alındıysa teşekkür burada görünür; yeniden satın alman gerekmez." Satırlar açık kalır. |
+| Sonucu belirsiz: sonrası | Ödeme alındıysa işlem sonradan gelir; bant kalkar ve rozet teşekkürle gelir. Bant uygulama kapanınca kalkar. **Varsayım:** işlem uygulama açıkken `Transaction.updates` ile gelir; cihazda ölçülmedi. |
 | Doğrulanamadı | Mağaza ödemeyi aldı ama cihaz imzayı doğrulayamadı. Uyarı bandı ödemenin alındığını ve yeniden satın almanın gerekmediğini söyler. Uygulama teşekkür göstermez. |
 | Ürünler yüklenemedi | Kartın yerinde uyarı bandı ve "Yeniden dene" düğmesi durur. Çevrimdışı cihaz ve satışta olmayan ürün bu durumu verir. |
 | Dipnot | Satırların altında tek paragraf: "Her destek bir destekçi rozeti kazandırır. Rozet hiçbir özelliği açmaz. Ödemeyi App Store alır. Destek tek seferliktir ve yenilenmez." |
@@ -1564,17 +1569,6 @@ Tüketilebilir ürün geri yüklenmez; bu yüzden geri yükleme düğmesi yoktur
 ### Ayarlar — Konuma girince (iOS)
 
 **Bölgeye girişte hedefin işlenmesi.**
-
-```mermaid
-flowchart TD
-    Giris[Bölgeye giriş] --> Gun{Bugünün kaydı zaten true mu}
-    Gun -->|evet| Son[Dokunma]
-    Gun -->|hayır| Mod{Seçilen mod}
-    Mod -->|kapalı| Son
-    Mod -->|bildir| Bildirim[Bildirim: İşaretle, Şimdi değil]
-    Mod -->|otomatik işaretle| Isaret[Dosyaya yazar ve kısa bildirim]
-    Bildirim -->|İşaretle| Yaz[Uygulamayı öne getirmeden dosyaya yazar]
-```
 
 | Konu | Davranış |
 |---|---|
@@ -1599,7 +1593,7 @@ flowchart TD
 | Hedefi işaretle | Seçim listesi güncel tanımları gösterir. Boolean hedefe true yazar. Sayısal hedefe miktarı bugünün toplam kaydı olarak yazar; artırma değildir. |
 | Bugünü aç | Uygulamayı öne getirir ve Bugün sekmesini ya da bölümünü seçer. Ayrıntı, arama ve telefondaki Ayarlar kapanır. Ana gezinme değişmez. |
 
-"Kenet ile" başlayan cümleler Türkçe ve İngilizce App Shortcuts olarak gelir. Kasa eksikse ya da erişilemiyorsa kısayol uygulamadan kasayı açmasını isteyen hata verir. Yazma işlemleri uygulamayı öne getirmez ve kısa onay metni döndürür. Uygulama kesin anmaları hızlı girişteki gibi bağlar. Belirsiz ya da bilinmeyen `@` anmasında kısayol soru soramaz. Uygulama `@` işaretini kaldırır, metin düz kalır ve yeni varlık oluşmaz.
+"Kenet ile" başlayan cümleler Türkçe ve İngilizce App Shortcuts olarak gelir. Kasa eksikse ya da erişilemiyorsa kısayol uygulamadan kasayı açmasını isteyen hata verir. Yazma işlemleri uygulamayı öne getirmez ve kısa onay metni döndürür. Uygulama kesin anmaları hızlı girişteki gibi bağlar. Belirsiz ya da bilinmeyen `@` anmasında soru yoktur: `@` kalkar, metin düz kalır, varlık oluşmaz.
 
 ## Giriş noktaları
 
@@ -1615,7 +1609,7 @@ flowchart LR
     Bildirim[Akşam günlük hatırlatması] --> GunuKapat[Günü kapat: günlük adımı]
 ```
 
-Kısayollar ve Siri arayüz göstermez, ama anmaları hızlı girişteki kuralla bağlar. Akşam günlük hatırlatmasının kuralı [Günü kapat](#günü-kapat) bölümündedir. Hızlı giriş widget'ı ve kontrolü Bugün'deki hızlı giriş alanını odaklar: [Widget'lar](#widgetlar) bölümüne bak.
+Kısayollar ve Siri arayüz göstermez; anma kuralı [Kısayollar ve Siri](#kısayollar-ve-siri) bölümündedir. Akşam günlük hatırlatmasının kuralı [Günü kapat](#günü-kapat) bölümündedir. Hızlı giriş widget'ı ve kontrolü Bugün'deki hızlı giriş alanını odaklar: [Widget'lar](#widgetlar) bölümüne bak.
 
 Bu yolların Ayarlar'daki açıklaması [Ayarlar — Hızlı giriş](#ayarlar--hızlı-giriş) bölümündedir. Paylaşım formu: [Paylaşım formu](#paylaşım-formu-ios).
 
@@ -1637,15 +1631,15 @@ Kullanıcı Safari'de bir sayfayı, başka bir uygulamada seçili metni paylaş�
 | Hata | Kuyruk da yazılamazsa (App Group yok) alanın altında kırmızı "Paylaşım eklenemedi. Yeniden dene."; form açık kalır. |
 
 - "Kenet'e ekle" metni tek satır olarak ekler: satır sonları boşluk olur. Boş alanda düğme kapalıdır.
-- Kasa iCloud'daysa ve uygulama kilidi kapalıysa satır hemen gün dosyasına girer. Öteki durumlarda (yerel kasa, seçili klasör, uygulama kilidi açık, iCloud'a ulaşılamıyor) metin kuyrukta bekler; uygulama açılıp kasa açılınca ve kilit çözülünce satır kendi gününe ve saatine eklenir.
-- Uygulama kuyruğu ya da uzantının yazdığı satırları işleyince ana ekranın üstünde kapatılabilir bant görünür: "1 paylaşım eklendi." Okunamayan ya da yazılamayan kayıt ayrı cümleyle sayılır; yazılamayan kayıt kuyrukta kalır.
+- Kasa iCloud'daysa ve uygulama kilidi kapalıysa satır hemen gün dosyasına girer. Öteki durumlarda metin kuyrukta bekler: yerel kasa, seçili klasör, açık kilit, ulaşılamayan iCloud. Uygulama kasayı açıp kilidi çözünce satırı kendi gününe ve saatine ekler.
+- Uygulama kuyruğu ya da uzantının satırlarını işleyince ana ekranın üstünde kapatılabilir bant çıkar. Örnek metin: "1 paylaşım eklendi." Bant okunamayan ya da yazılamayan kaydı ayrı cümleyle sayar; yazılamayan kayıt kuyrukta kalır.
 - Formda ad tanıma yoktur. Kuyruktaki metindeki kesin adlar uygulama eklerken bağlanır, Kısayollar'daki gibi.
 
 ## Widget'lar
 
 **Görünüm:** [Tasarım dili](design.md#widget) belgesinin "Widget" bölümündedir.
 
-**Kapsam:** iOS ana ekran zincir widget'ı, kilit ekranı widget'ı, hızlı giriş widget'ı ve kontrolü. Veri yolu: `architecture.md`, Widget'lar. Mac widget'ları: `roadmap.md`, Aşama 11.
+**Kapsam:** iOS ana ekran zincir widget'ı, kilit ekranı widget'ı, hızlı giriş widget'ı ve kontrolü. Veri yolu: `architecture.md`, Widget'lar. Mac widget'ları: `roadmap.md`, Y31.
 
 | Widget | Yer | İçerik |
 |---|---|---|
@@ -1661,12 +1655,12 @@ Denetim Merkezi’ndeki “Kenet’e yaz” kontrolü aynı alanı odaklar. Dest
 
 ### Kilit ekranı widget'ı
 
-- Galeride “Bugün”: dikdörtgen (`accessoryRectangular`) sıradaki etkinliği ve görev sayısını, daire (`accessoryCircular`) sayıyı ve küçük görev simgesini, satır (`accessoryInline`) saat ile görev sayısını gösterir. Tamamına dokunma Bugün'ü açar.
+- Galerideki adı “Bugün”dür. Dikdörtgen (`accessoryRectangular`) sıradaki etkinliği ve görev sayısını gösterir. Daire (`accessoryCircular`) sayıyı ve küçük görev simgesini, satır (`accessoryInline`) saat ile görev sayısını gösterir. Tamamına dokunma Bugün'ü açar.
 - “Bildirimde içeriği göster” kapalıyken (varsayılan) yalnız etkinlik saati ve görev sayısı görünür; başlık anlık görüntüye boş yazılır. Açıkken başlık da görünür. Görev metni hiçbir zaman yazılmaz. Tüm gün etkinliği saat yerine “Tüm gün” der. İçerik `privacySensitive` taşır.
 - Görev sayısı bildirimdeki “N görev bugün” ile aynıdır: o güne vadesi gelen açık görevler. Gecikmişler bildirimde ayrı sayılır, bu sayıya girmez; tarihsiz görevler de girmez.
 - Takvim izni yokken yalnız görev sayısı görünür. Widget EventKit'e erişmez; uygulamanın son yazdığı veriyi okur. Uygulama çalışmadan eklenen takvim etkinliği yansımaz.
 - Bugünün girişi hemen başlar; her etkinliğin bitişinde sıradakine ilerler. Gece yarısı yarının kaydına geçer; yarından sonra “Kenet’i aç” gösterir. Gün başına başlangıca göre sıralı en çok 5 etkinlik saklanır.
-- Anlık görüntü yoksa, eski dosyada bu alanlar yoksa veya kilit süresi dolmuşsa “Kenet’i aç”; etkinlik yok ve görev sayısı sıfırsa “Bugün boş” görünür. Tek hedef seçimi bu dilimde yoktur.
+- Anlık görüntü yoksa, eski dosyada bu alanlar yoksa ya da kilit süresi dolmuşsa widget “Kenet’i aç” gösterir. Etkinlik yok ve görev sayısı sıfırsa “Bugün boş” görünür.
 
 ### Zincir widget'ı
 
@@ -1693,11 +1687,24 @@ Widget galeride "Zincir" adıyla görünür. Widget yalnız günlük evet/hayır
 - Bekleyen hedefler önce gelir. Bekleyen hedefin adı metin rengindedir, halkası vurgu rengindedir. Sayı hedefinin halkası günün ilerlemesini yay olarak çizer.
 - Yapılmış hedefler sona iner. Adları ikincil metin rengindedir, halkaları doludur (Şafak kuralı 6). Durumu renk tek başına anlatmaz: dolu halka ve sıra da anlatır.
 - Zincir günü rozeti Bugün'deki rozetle aynıdır; bakiye 0 iken rozet yoktur.
-- Gece yarısı widget kendiliğinden yeni güne geçer: bütün hedefler bekleyen olur, zincir Core'un yeni gün için hesapladığı değeri gösterir.
+- Gece yarısı widget kendiliğinden yeni güne geçer ve bütün hedefler bekleyen olur.
 - iCloud kasasında widget içinde işaretlenen hedef hemen yapılmış görünür: halka dolar, satır sona iner, zincir bir artar. Zincir 7'nin katına varırsa zincir günü rozeti de bir artar, en çok 3. Uygulama sonraki açılışta günü yeniden okur ve kendi hesabını yazar. İşaretleme yazılamazsa (iCloud kapalı, gün dosyası henüz inmedi) widget değişmez. Cihaz kilitliyken düğme önce cihaz kilidinin açılmasını ister.
-- Uygulama kilitliyse ve dokunma uygulamayı açtıysa işaretleme kilit açılınca yapılır. Kilit gecikmesi "Hemen" iken uygulamadan çıkınca widget "Kenet'i aç" gösterir. Daha uzun gecikmede widget gecikme dolana kadar son durumu gösterir ve işaretler. Gecikme dolunca widget "Kenet'i aç" gösterir ve işaretlemez.
-- Boş durum "Hedeflerini görmek için Kenet'i aç." metnidir: veri yok, kasa erişilemez, uygulama çıkarken kilitlendi, kilit gecikmesi doldu ya da gösterilecek gün kalmamış. Günlük hedef yoksa widget "Günlük hedef yok" der.
-- Kilitli cihazda (StandBy, iPad kilit ekranı) sistem widget içeriğini gizler.
+- Uygulama kilitliyse ve dokunma uygulamayı açtıysa uygulama hedefi kilit açılınca işaretler. Kilit gecikmesi dolunca widget "Kenet'i aç" gösterir ve işaretlemez. Kilit ve gün değişimi mekaniği: [Mimari](architecture.md#widgetlar).
+- Boş durum metni: "Hedeflerini görmek için Kenet'i aç." Veri yoksa, kasa erişilemezse ya da kilit gecikmesi dolduysa görünür. Günlük hedef yoksa widget "Günlük hedef yok" der.
+
+## Yükleme durumları
+
+**Ekranların sorgu yanıtı beklerken ve okuma hatasında ne çizdiği.**
+
+| Durum | Ekran davranışı |
+|---|---|
+| İlk yanıt gelmedi | Ekran kendi bölümlerini ve boş durumu çizmez. Hedefler listesi ve gün ekranının takvim günleri de buna uyar. |
+| Yeniden yükleme sürüyor | Ekran eski yanıtı tutar; gece yarısı yeniden kurulumda da. |
+| Okuma hata verdi | Ekran son yanıtı tutar ve "Kasa okunamadı" bandını gösterir. Bant sonraki yanıtta kalkar. |
+| Gün ekranı ve Günü kapat | Gün ekranı bölümleri gün ve görev yanıtı gelince çizer. Akşam hatırlatması akışı görev yanıtı gelmeden açmaz. |
+| Proje adları | Mac kenar çubuğu yeni yanıt gelene kadar eski listeyi tutar. Kanban ve zaman çizelgesinde sütun görevlerinden önce görünmez. |
+
+Sorgu kalıbı [Mimari](architecture.md#sorgu-kalıbı) belgesindedir.
 
 ## Boş durumlar
 
@@ -1728,36 +1735,21 @@ flowchart TD
 | İlk açılış: iCloud varsa | İlk ve birincil seçenek “iCloud’da sakla” düğmesidir; altında “iPhone, iPad ve Mac aynı klasörü paylaşır.” açıklaması durur. Sonra “Bu cihazda” ve metin bağlantısı “Var olan klasörü seç” gelir. |
 | İlk açılış: iCloud yoksa | İlk seçenek ve açıklaması görünmez; “Bu cihazda” birincil düğme olur. |
 | İlk açılış: inen kasa | Kapsayıcıdaki kasa başka cihazdan iniyorsa “iCloud’daki kasa açılıyor…” ilerlemesi görünür ve ekran bekler. Süre dolarsa hata satırı yeniden denemeyi söyler. |
-| Yerel kasayı iCloud’a taşıma | Güncellemeden sonraki açılışta varsayılan yerel kasa önce açılıp indekslenir; sonra iCloud varsa ana ekranın üstünde bir kez sorulur. Onboarding yalnız kasa yokken görünür. |
-| iCloud’a taşıma: sheet | “Kasayı iCloud’a taşı?” sheet’i `.inkSheet` kullanır; araç çubuğunda tek eylem çifti “Taşı” ve “Vazgeç” bulunur. Gövdedeki açıklama Vazgeç’in kasayı bu cihazda tuttuğunu ve daha sonra Ayarlar’dan taşınabileceğini söyler. Taşırken düğmeler ve kapatma devre dışıdır. |
-| iCloud’a taşıma: sonuç | Hata aynı sheet’te görünür; tekrar denenebilir. Başka cihazın kasası varsa açılan kasa ve yerel kopyanın ayrı yolu bildirilir. |
+| Yerel kasayı iCloud’a taşıma | Uygulama önce yerel kasayı açar ve indeksler. iCloud varsa ana ekranın üstünde bir kez sorar. Sheet ve sonucu [Ayarlar — Kasa](#ayarlar--kasa) bölümündeki taşımayla aynıdır. |
 | iCloud kapalı | Kayıtlı tür iCloud ise “iCloud kapalı” ve erişim açıklaması gösterilir. Önce birincil “Yeniden dene”, sonra “Bu cihazda devam et”, ardından “Başka klasör seç” gelir. Sessizce yerel kasaya geçilmez; veri silinmez. iCloud yanıt verir ama Kenet klasörü yoksa ya da açılmıyorsa başlık “iCloud’daki kasaya erişilemiyor.” olur; düğmeler aynıdır. |
 | İlk kasa | Kullanıcı kasayı açınca boş Bugün ekranında ipucu görünür: "Gününden bir an yaz; @ ile kişi ekle". İlk kişi ve konum yazarken oluşur. |
 | Kayıtlı kasaya erişilemiyor | Yer imi var ama klasör açılmıyorsa ya da yer imi bozuksa sekmelerin yerine durum ekranı gelir. "Yeniden dene" ve "Başka klasör seç" düğmeleri durur. Yerel kasaya sessiz geçiş yoktur. |
 | Boş gün | Kartta simge, suçlayıcı olmayan kısa metin. Hızlı giriş hazırdır. |
-| Eski gün klasörü | 2026-11-13 öncesi kasada, yazılabilir kasa açıkken ana pencerenin üstünde bilgi bandı durur: “Bu kasa gün dosyalarını eski journal klasöründe tutuyor.” Bantta “Taşı…” ve kapatma vardır. |
-| Eski gün klasörü: erteleme | Kullanıcı bandı kapatırsa ya da onayda “Sonra” derse öneri kasa yeniden açılana kadar gelmez. |
-| Eski gün klasörü: onay | “Taşı…” onay uyarısı açar: başlık “Gün dosyaları taşınsın mı?”; düğmeler “Taşı” ve “Sonra”. |
-| Eski gün klasörü: onay metni | Metin dört şey söyler. Önce Kenet'i bütün cihazlarda güncelle. Dosyalar `journal/` klasöründen `diary/` klasörüne taşınır. Başlık ve `type` yeni adı alır. `[[journal/…]]` yol bağlantıları çalışmaz. |
-| Eski gün klasörü: sonuç | Taşıma bitince kapatılabilir bant sonucu söyler: “12 gün dosyası diary klasörüne taşındı.” Taşınamayan dosya varsa bant uyarı tonundadır, kalan dosyaları sayar ve ilk 5 adı yazar. Öneri yeniden gelir. Kural: [Eski adlar ve geçiş](vault-format.md#eski-adlar-ve-geçiş). |
+| Eski gün klasörü | Yazılabilir kasa `journal/` klasörünü kullanıyorsa ana pencerenin üstünde bilgi bandı durur: “Bu kasa gün dosyalarını eski journal klasöründe tutuyor.” Bantta “Taşı…” ve kapatma vardır. Kapatma ya da “Sonra” öneriyi kasa yeniden açılana kadar erteler. |
+| Eski gün klasörü: onay | “Taşı…” onay uyarısı açar: “Gün dosyaları taşınsın mı?”, “Taşı” ve “Sonra”. Metin önce Kenet'i bütün cihazlarda güncellemeyi ister. Sonra `diary/` taşımasını, başlık ve `type` değişimini ve kırılan `[[journal/…]]` bağlantılarını söyler. |
+| Eski gün klasörü: sonuç | Kapatılabilir bant taşınan sayıyı söyler: “12 gün dosyası diary klasörüne taşındı.” Kalan dosya varsa bant uyarı tonundadır, kalanı sayar ve ilk 5 adı yazar. Kural: [Eski adlar ve geçiş](vault-format.md#eski-adlar-ve-geçiş). |
 | Kasa eşitlenirken | Eldeki içerik görünür. Yalnız iCloud kasasında ana pencerenin üstünde, içeriği aşağı iterek küçük ve sessiz bir gösterge eşitleme durumunu söyler: “3 dosya iCloud’dan iniyor.” ya da “2 gün kopyası birleştiriliyor.” Eşitleme bitince gösterge kalkar. |
-| Kasa eşitlenirken: gösterge | Gösterge eşitlenen klasör bandının biçimindedir: bilgi tonunda `InfoBand`, kapatma düğmesi yok. İstek reddedilir ya da düşerse uygulama ön plana her dönüşte bekleyen dosyaları yeniden ister. |
+| Kasa eşitlenirken: gösterge | Gösterge eşitlenen klasör bandının biçimindedir: bilgi tonunda `InfoBand`, kapatma düğmesi yok. Sistem isteği reddederse ya da düşürürse uygulama ön plana her dönüşte bekleyen dosyaları yeniden ister. |
 | Kasa eşitlenirken: birleştirme sonucu | Gün kopyası birleştirmesi bitince aynı yerde kapatılabilir bant sonucu söyler: “7 gün kopyası birleştirildi.” Birleşmeyen kopya varsa bant uyarı tonundadır ve kopyanın Tanılama’da durduğunu söyler. |
 
 ## Var olan klasörü seçme
 
 **Kasa hazırlığı akışı.**
-
-```mermaid
-flowchart TD
-    Sec[Klasör seç] --> Tara[Uygulama klasörü tarar ve raporlar]
-    Tara --> Surum{Kasa sürümü destekleniyor mu}
-    Surum -->|hayır| SaltOkunur[Hazırlama kapalı, uygulama kasayı salt okunur açar]
-    Surum -->|evet| Teklif[Onay kutuları]
-    Teklif -->|Uygula| Sonuc[Oluşan ve değişen dosya sayıları]
-    Sonuc -->|Kasayı aç| Indeks[İndeks hazırlanır]
-    Teklif -->|Atla| Indeks
-```
 
 | Konu | Davranış |
 |---|---|
@@ -1769,25 +1761,14 @@ flowchart TD
 | Uygula | Sonrasında oluşan ve değişen dosya sayıları, atlanan ve hatalı yollar görünür. "Kasayı aç" indeksi hazırlar. |
 | Atla | Dosyalara yazmadan indeksi açar. |
 | Desteklenmeyen sürüm | Desteklenmeyen ya da okunamayan kasa sürümünde hazırlama kapalıdır. Uygulama kasayı salt okunur açar. |
-| Eşitlenen klasör | Seçilen klasör eşitlenen bir klasördeyse Kasa hazırlığı raporu yolun altında bilgi bandı gösterir. İlk açılış ekranı da kasa açılırken aynı bandı gösterir. Ayrıntı: [Eşitlenen klasör bandı](#eşitlenen-klasör-bandı). |
-| İlk indeksleme | Toplam dosya sayısıyla ilerleme göstergesi görünür. İndeks API'si dosya başına bildirim üretmez, bu yüzden gösterge belirsizdir. Bitince gerçek indeks sayıları Ayarlar → Tanılama'dadır. |
+| Eşitlenen klasör | Rapor yolun altında [eşitlenen klasör bandını](#eşitlenen-klasör-bandı) gösterir. |
+| İlk indeksleme | Toplam dosya sayısıyla belirsiz ilerleme göstergesi görünür; neden [Mimari](architecture.md#tam-yeniden-üretim) belgesindedir. Bitince gerçek indeks sayıları Ayarlar → Tanılama'dadır. |
 
 ### Eşitlenen klasör bandı
 
-**Bandın kaynağı ve göründüğü yerler.**
-
-```mermaid
-flowchart LR
-  Yol["Kasa klasörü"] --> Tespit["SyncedFolderKind: yol kalıbı ve isUbiquitousItemKey"]
-  Tespit -->|eşitlenen| Bant["Bilgi bandı, bilgi tonu"]
-  Tespit -->|yerel| Yok["Bant yok"]
-  Bant --> Hazirlik["Kasa hazırlığı: klasör raporu"]
-  Bant --> Ilk["İlk açılış: kasa açılırken"]
-  Bant --> Ayar["Ayarlar → Kasa: kalıcı"]
-```
-
 | Konu | Davranış |
 |---|---|
+| Yer | Kasa eşitlenen bir klasördeyse yolun altında durur: Kasa hazırlığı raporu, İlk açılış (kasa açılırken), Ayarlar → Kasa (kalıcı). Tespit: [Mimari](architecture.md#eşitleme). |
 | Metin | "Bu klasör {hizmet} ile eşitleniyor. Kenet dosyaları koordineli yazar; iki cihaz aynı günü düzenlerse gün kopyası oluşabilir ve kopya Tanılama'da görünür." |
 | Hizmet adı | iCloud Drive, Dropbox, OneDrive ya da Google Drive. Bilinmeyen dosya sağlayıcısında "bir eşitleme hizmeti". |
 | Ton | Bilgi tonu. Uyarı tonu yok, kapatma düğmesi yok, izin isteği yok. |

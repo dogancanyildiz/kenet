@@ -13,8 +13,7 @@
 |---|---|
 | Ad | Kenet. Şema, hedef ve modül adları da `Kenet` taşır. Kasa biçimi gün klasörü için `diary/`, serbest yazı için `## Diary` kullanır. |
 | Platform | iPhone, iPad ve Mac, SwiftUI |
-| Temel iş | Kullanıcı gün içinde kısa olaylar yazar. Uygulama metindeki kişi ve konumları tanır. Uygulama tanıdığı adları olaya kendiliğinden bağlar. |
-| Ek özellikler | Görevler, hedefler ve zincir, widget'lar, kanban, zaman çizelgesi |
+| Ürün | Kişi ve konumları kendiliğinden bağlayan kısa olay günlüğü; görevler ve hedefler de içinde. Ayrıntı: `docs/product.md` |
 | Gerçek kaynak | Obsidian uyumlu Markdown dosyaları |
 | İndeks | SQLite |
 | Kimlikler | Bundle `com.dogancanyildiz.kenet`, iCloud kapsayıcısı `iCloud.com.dogancanyildiz.kenet`, App Group `group.com.dogancanyildiz.kenet`. Üçü de kalıcıdır. |
@@ -214,7 +213,7 @@ flowchart TD
 |---|---|---|
 | İlk sürüm | `v0.9.0` | 2026-10-07'de `main`'e çıktı |
 | `v0.9.0` ile `v1.0.0` arası | `0.9.<yama>` | Aşama numarası sürüme girmez; `main`'e çıkan düzeltme `v0.9.1` olur |
-| İlk mağaza yayını | `v1.0.0` | Henüz yok |
+| İlk mağaza yayını | `v1.0.0` | `main`'e çıktı 2026-12-07; App Store incelemesinde (2026-12-08) |
 | `v1.0.0` sonrası | SemVer: `1.<özellik>.<yama>` | Düzeltme `v1.0.1`; yeni özellik `v1.1.0` |
 | Ana sürüm | `<ana>.0.0` | Kasa formatı geriye uyumsuz değişirse `v2.0.0` |
 

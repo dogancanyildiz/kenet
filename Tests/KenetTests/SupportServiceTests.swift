@@ -460,6 +460,11 @@ extension SupportProductsState {
     }
 }
 
+@MainActor private final class FakeTesterBadgeKeychain: TesterBadgeKeeping {
+    private(set) var isKept = false
+    func keep() { isKept = true }
+}
+
 @MainActor private final class TesterProbe {
     var earns = false
     private(set) var asked = 0
@@ -607,7 +612,7 @@ extension SupportProductsState {
     @Test func testerBadgeIsNotGivenToALocallySignedBuildWithAnUnverifiedAppTransaction() {
         #expect(!earns(.sandboxUnverified, local: true))
         #expect(!earns(.sandboxUnverified, simulator: true))
-        #expect(!earns(.sandboxUnverified, version: "1.0.0"))
+        #expect(!earns(.sandboxUnverified, version: "1.1.0"))
     }
 
     @Test func testerBadgeIsNotGivenToALocallySignedBuild() {
@@ -618,9 +623,18 @@ extension SupportProductsState {
         #expect(!earns(simulator: true))
     }
 
-    @Test func testerBadgeIsNotGivenFromLaunchOn() {
-        #expect(!earns(version: "1.0.0"))
-        #expect(!earns(version: "2.3"))
+    /// 1.0.x TestFlight builds still earn it: a tester who reinstalled after launch gets it back.
+    @Test func testerBadgeIsGivenUpTo1_1() {
+        #expect(earns(version: "1.0.0"))
+        #expect(earns(version: "1.0.12"))
+        #expect(earns(version: "1"))
+    }
+
+    @Test func testerBadgeIsNotGivenFrom1_1On() {
+        #expect(!earns(version: "1.1.0"))
+        #expect(!earns(version: "1.1"))
+        #expect(!earns(version: "2.0.0"))
+        #expect(!earns(version: "1.x"))
         #expect(!earns(version: ""))
     }
 
@@ -740,6 +754,37 @@ extension SupportProductsState {
         #expect(later.isTester)
         await later.refreshBadges()
         #expect(probe.asked == 2)
+    }
+
+    /// The Keychain copy outlives a reinstall (UserDefaults cleared): it alone shows the badge.
+    @Test func testerBadgeIsKeptInTheKeychainAndSurvivesClearedDefaults() async throws {
+        let suite = "SupportBadgeTests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let keychain = FakeTesterBadgeKeychain()
+        let earning = SupportService(storefront: store, defaults: defaults, keychain: keychain, testerProbe: { true })
+        await earning.refreshBadges()
+        #expect(keychain.isKept)
+
+        defaults.removePersistentDomain(forName: suite)
+        let probe = TesterProbe()
+        let reinstalled = SupportService(
+            storefront: store, defaults: defaults, keychain: keychain, testerProbe: { probe.ask() })
+        #expect(reinstalled.isTester)
+        await reinstalled.refreshBadges()
+        #expect(probe.asked == 0)
+    }
+
+    /// A badge earned before the Keychain kept it is copied there on the next launch.
+    @Test func aBadgeKeptOnlyInDefaultsIsCopiedToTheKeychain() throws {
+        let suite = "SupportBadgeTests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(true, forKey: SupportService.testerBadgeKey)
+        let keychain = FakeTesterBadgeKeychain()
+        let service = SupportService(storefront: store, defaults: defaults, keychain: keychain)
+        #expect(service.isTester)
+        #expect(keychain.isKept)
     }
 
     @Test func withoutDefaultsNothingIsKeptAndTheDefaultProbeNeverEarns() async {

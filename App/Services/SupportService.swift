@@ -68,20 +68,20 @@ enum SupportDistribution: Equatable, Sendable {
     case sandboxUnverified
 }
 
-/// The test team badge: anyone who ran a TestFlight build before 1.0.0. Once earned it stays.
+/// The test team badge: anyone who ran a TestFlight build before 1.1.0. Once earned it stays.
 ///
 /// The sandbox environment alone does not say TestFlight: a development-signed copy built on a
 /// developer's machine runs in the sandbox too. `isLocalBuild` tells the two apart
 /// (``SupportSigningProfile``); it is the check that keeps local builds out.
 ///
 /// An unverified sandbox answer earns the badge as well. What TestFlight returns is not
-/// documented, and a real tester who misses the badge before 1.0.0 never gets it; a wrong badge
+/// documented, and a real tester who misses the badge before 1.1.0 never gets it; a wrong badge
 /// needs a tampered device and unlocks nothing.
 enum TesterBadgePolicy {
     static func earns(
         distribution: SupportDistribution, isLocalBuild: Bool, isSimulator: Bool, version: String
     ) -> Bool {
-        isSandbox(distribution) && !isLocalBuild && !isSimulator && isPrerelease(version)
+        isSandbox(distribution) && !isLocalBuild && !isSimulator && isInTesterWindow(version)
     }
 
     static func isSandbox(_ distribution: SupportDistribution) -> Bool {
@@ -91,10 +91,16 @@ enum TesterBadgePolicy {
         }
     }
 
-    /// "0.17.2" is before launch; "1.0.0" and an unreadable version are not.
-    static func isPrerelease(_ version: String) -> Bool {
-        guard let first = version.split(separator: ".").first, let major = Int(first) else { return false }
-        return major < 1
+    /// "0.17.2" and "1.0.3" are in the window; "1.1.0" and an unreadable version are not. The
+    /// window runs to 1.1.0, not 1.0.0: Apple takes no new 1.0.0 build once 1.0.0 is approved,
+    /// and testers who reinstalled after launch earn the badge again on a 1.0.x TestFlight build.
+    static func isInTesterWindow(_ version: String) -> Bool {
+        let parts = version.split(separator: ".", omittingEmptySubsequences: false)
+        guard let first = parts.first, let major = Int(first) else { return false }
+        if major != 1 { return major < 1 }
+        guard parts.count > 1 else { return true }
+        guard let minor = Int(parts[1]) else { return false }
+        return minor < 1
     }
 }
 
@@ -219,19 +225,26 @@ enum SupportPurchaseState: Equatable, Sendable {
     @ObservationIgnored private var hasDeferredThanks = false
 
     @ObservationIgnored private let defaults: UserDefaults?
+    @ObservationIgnored private let keychain: (any TesterBadgeKeeping)?
     @ObservationIgnored private let testerProbe: @MainActor () async -> Bool
     @ObservationIgnored private var hasProbedTester = false
 
-    /// `defaults` keeps the test team badge (nil: nothing is kept, for tests and UI test
-    /// launches). `testerProbe` says whether this run earns it; the default never does.
+    /// `defaults` and `keychain` keep the test team badge (nil: nothing is kept, for tests and UI
+    /// test launches); either one shows it. `testerProbe` says whether this run earns it; the
+    /// default never does.
     init(
         storefront: any SupportStorefront, defaults: UserDefaults? = nil,
+        keychain: (any TesterBadgeKeeping)? = nil,
         testerProbe: @escaping @MainActor () async -> Bool = { false }
     ) {
         self.storefront = storefront
         self.defaults = defaults
+        self.keychain = keychain
         self.testerProbe = testerProbe
-        isTester = defaults?.bool(forKey: Self.testerBadgeKey) ?? false
+        let inDefaults = defaults?.bool(forKey: Self.testerBadgeKey) ?? false
+        isTester = inDefaults || (keychain?.isKept ?? false)
+        // Earned before the Keychain kept it: copied there so a reinstall keeps it too.
+        if inDefaults { keychain?.keep() }
     }
 
     /// Reads the supporter level from the purchase history and, once per run and only until it
@@ -249,6 +262,7 @@ enum SupportPurchaseState: Equatable, Sendable {
         if await testerProbe() {
             isTester = true
             defaults?.set(true, forKey: Self.testerBadgeKey)
+            keychain?.keep()
         }
     }
 

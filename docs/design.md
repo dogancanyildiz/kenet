@@ -836,7 +836,7 @@ Teşekkür anında rozet yaylanır ve `accent` ile `accentSoft` halkası açıl�
 | gün ekranı | gün sayfası | (başlık tarih) | Geçmiş günün saatli programı |
 | gönüllü destek | bağış, bahşiş, premium | Tip | Hiçbir özelliği açmayan, tek seferlik uygulama içi satın alma |
 | destekçi rozeti | premium rozeti, üyelik | Supporter badge | Gönüllü destek verenin teşekkür rozeti; üç seviye, hiçbir özelliği açmaz |
-| test ekibi rozeti | beta rozeti | Test team badge | v1.0.0 öncesi TestFlight yapısını çalıştıranın rozeti; kesik çizgili halka |
+| test ekibi rozeti | beta rozeti | Test team badge | v1.1.0 öncesi TestFlight yapısını çalıştıranın rozeti; kesik çizgili halka |
 | yardım | destek (web bağlantısı için) | Help | Hakkında'daki yardım sayfası bağlantısı; "destek" yalnız gönüllü destek içindir |
 | erişilebilirlik boyutu | büyük metin, erişilebilirlik yazı boyutu, AX boyutları | (arayüzde yok) | Dynamic Type'ın AX1–AX5 boyutları; kodda `isAccessibilitySize`. xxL ve xxxL bu kümede değildir. |
 | büyük yazı | erişilebilirlik boyutu (xL–xxxL'yi de kapsayan kural için) | (arayüzde yok) | Varsayılandan büyük her Dynamic Type boyutu: xL–xxxL ve AX1–AX5. Eşikler "Büyük yazı" bölümündedir. |

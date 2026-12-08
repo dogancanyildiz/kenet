@@ -1662,7 +1662,7 @@ Uzantı `AddEventIntent` çağırmaz: intent uygulamanın `IndexStore` nesnesine
 | `StoreKitSupportStorefront` | StoreKit 2 uygulaması: `Product.products(for:)`, `Product.purchase()`, `Transaction.updates` |
 | `SupportService` | Durum makinesi. Ürün durumu: yükleniyor, yüklü, yüklenemedi. Satın alma durumu: boşta, sürüyor, teşekkür, iptal, onay bekliyor, doğrulanamadı, hata, sonucu belirsiz |
 | `SupporterLevel` | Destekçi rozetinin seviyesi: geçmişteki doğrulanmış, iade edilmemiş en yüksek katman. Saf işlev |
-| `TesterBadgePolicy` | Test ekibi rozetinin koşulu: mağaza ortamı `sandbox`, yapı yerel imzalı değil, simülatör değil, sürüm `1.0.0` öncesi. Saf işlev |
+| `TesterBadgePolicy` | Test ekibi rozetinin koşulu: mağaza ortamı `sandbox`, yapı yerel imzalı değil, simülatör değil, sürüm `1.1.0` öncesi. Saf işlev |
 | `SupportSigningProfile` | Gömülü profilden yapının yerel imzalı olup olmadığını söyler. Saf işlev; kuralı aşağıdaki tablo verir |
 | `SystemTesterProbe` | Koşulun girdilerini okur: `AppTransaction.shared` sonucu ve gömülü profil. DEBUG yapı ve simülatör mağazaya sormaz |
 | `SupportSettingsView` | Ayarlar → Hakkında → Kenet'i destekle alt ekranı |
@@ -1694,7 +1694,7 @@ stateDiagram-v2
     Suruyor --> Tesekkur: iptal, onay bekliyor, hata ya da sonucu belirsiz; o sırada gelen onay bekliyordu
 ```
 
-Uygulama satın almayı hiçbir yere yazmaz: dosyaya, indekse ve UserDefaults'a dokunmaz. Destekçi seviyesi her okumada App Store geçmişinden gelir: `Transaction.all`. Info.plist anahtarı `SKIncludeConsumableInAppPurchaseHistory` bitmiş tüketilebilirleri geçmişe katar; anahtar iOS 18 ve macOS 15 ister, dağıtım hedefi `26.0`. Geçmiş okuması seviyeyi yalnız yükseltir; seviyeyi yalnız iade düşürür. Satın almadan bağımsız tek kayıt test ekibi rozetidir: UserDefaults `support.testerBadge`; uygulama anahtarı bir kez yazar ve silmez. `SupportService` destek ürünlerinin her işlemini `finish()` ile kapatır; kapanmayan işlemi mağaza her açılışta yeniden yollar. Dinleme uygulama açılışında başlar (`KenetApp`); kapalıyken onaylanan satın alma böyle kapanır.
+Uygulama satın almayı hiçbir yere yazmaz: dosyaya, indekse ve UserDefaults'a dokunmaz. Destekçi seviyesi her okumada App Store geçmişinden gelir: `Transaction.all`. Info.plist anahtarı `SKIncludeConsumableInAppPurchaseHistory` bitmiş tüketilebilirleri geçmişe katar; anahtar iOS 18 ve macOS 15 ister, dağıtım hedefi `26.0`. Geçmiş okuması seviyeyi yalnız yükseltir; seviyeyi yalnız iade düşürür. Satın almadan bağımsız tek kayıt test ekibi rozetidir. Rozet iki yerde durur: UserDefaults `support.testerBadge` ve Keychain öğesi `com.dogancanyildiz.kenet.support` / `testerBadge`. Biri varsa rozet görünür. Uygulama ikisini bir kez yazar ve silmez. iOS'ta Keychain öğesi uygulama silinince de kalır. `SupportService` destek ürünlerinin her işlemini `finish()` ile kapatır; kapanmayan işlemi mağaza her açılışta yeniden yollar. Dinleme uygulama açılışında başlar (`KenetApp`); kapalıyken onaylanan satın alma böyle kapanır.
 
 **Tablo test ekibi rozetinin şartlarını gösterir. Bir şart tutmazsa rozet yoktur.**
 
@@ -1707,11 +1707,11 @@ Uygulama satın almayı hiçbir yere yazmaz: dosyaya, indekse ve UserDefaults'a 
 | Mac: profilde `ProvisionedDevices` yok | Profil | Geliştirme imzalı yapı: `install-mac.sh` |
 | Mac: profilde `ProvisionsAllDevices` doğru değil | Profil | Developer ID yapısı |
 | Mac: profilde `get-task-allow` doğru değil | Profil | Hata ayıklamaya açık yapı |
-| Sürüm `1.0.0` öncesi | `CFBundleShortVersionString` | `1.0.0` ve sonraki her yapı |
+| Sürüm `1.1.0` öncesi | `CFBundleShortVersionString` | `1.1.0` ve sonraki her yapı |
 
 Geliştirme imzalı yapı da `sandbox` ortamında çalışır; yerel yapıyı profil şartları eler. Doğrulanmamış `sandbox` yanıtı ayrı değerdir (`SupportDistribution.sandboxUnverified`) ve rozeti engellemez. Gerekçe: [Kararlar](decisions.md), 2026-11-16 satırları.
 
-`v1.0.0` 2026-12-08'de `main`'dedir: yeni yapılar rozet almaz. Rozet yalnız `1.0.0` öncesi TestFlight yapısını çalıştıranlarda kalır (`support.testerBadge`). TestFlight'ın `.verified` sonucu ve Mac profil yükü hiç ölçülmedi; rozet kapandığı için ölçüm artık gerekmez.
+`1.0.x` TestFlight yapıları da rozeti verir. Böylece yayından sonra uygulamayı silip yeniden kuran test kullanıcısı rozeti geri alır. **Varsayım:** TestFlight'ın `.verified` sonucu ve Mac profil yükü ölçülmedi.
 
 **Tablo satın alma çağrısının attığı hatanın hangi duruma gittiğini gösterir.**
 

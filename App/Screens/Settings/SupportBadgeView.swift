@@ -16,7 +16,7 @@ enum SupportBadgeKind: Hashable, Sendable {
     var message: LocalizedStringKey {
         switch self {
         case .supporter: "Kenet'i destekledin. Teşekkürler."
-        case .tester: "Kenet'i yayından önce denedin. Teşekkürler."
+        case .tester: "Kenet'i TestFlight'ta denedin. Teşekkürler."
         }
     }
 

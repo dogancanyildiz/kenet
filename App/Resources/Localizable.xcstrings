@@ -12482,18 +12482,18 @@
         }
       }
     },
-    "Kenet'i yayından önce denedin. Teşekkürler." : {
+    "Kenet'i TestFlight'ta denedin. Teşekkürler." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You tried Kenet before launch. Thank you."
+            "value" : "You tried Kenet on TestFlight. Thank you."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kenet'i yayından önce denedin. Teşekkürler."
+            "value" : "Kenet'i TestFlight'ta denedin. Teşekkürler."
           }
         }
       }

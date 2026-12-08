@@ -124,7 +124,8 @@ Ayrı kimliğin gerekçesi [Kararlar](decisions.md) belgesinin 2026-10-08 test k
 | Adım | Kapsam |
 |---|---|
 | Palet testi | `PaletteContrastTests` palet değerlerini, 4 varyantı ve parıltı karışım noktalarını denetler. |
-| Kaynak denetimi | `DesignTokenUsageTests`: hex yalnız `App/Design` içinde; `.inkGlow()` yalnız kök ekran görünümlerinde. <!-- sır değil --> |
+| Kaynak denetimi | `DesignTokenUsageTests`: hex yalnız `App/Design` içinde, sistem rengi izin listesi yalnız küçülür; `.inkGlow()` yalnız kök ekran görünümlerinde. <!-- sır değil --> |
+| Kalıp denetimi | `ControlPatternUsageTests` yasaklar: stilsiz `Picker`, `.pickerStyle(.segmented)`, `.textFieldStyle(.roundedBorder)`, iPhone araç çubuğunda arama. Mac'te arama yalnız kenar çubuğundaki alandır. Sheet araç çubuğunu yalnız ortak bileşen kurar; "Bitti" düğmesi yoktur. |
 | Ekran görüntüsü | Her kök ekranın ve her sheet türünün referansı vardır. Referansların kaydı ve tavanı [Ekran görüntüsü testleri](#ekran-görüntüsü-testleri) bölümündedir. |
 | Gerçek cihaz | Koyu ve açık, KA, AX3, Hareketi Azalt; iPhone, iPad ve Mac. |
 

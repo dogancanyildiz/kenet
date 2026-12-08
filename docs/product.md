@@ -5,7 +5,7 @@
 **Kapsam:**
 
 - Ürün tanımı, ürün vaatleri, ilkeler ve kullanıcı günü akışı
-- Özellik ağacı ve modüller
+- Modüller ve ana özellikleri
 - Konumlanma, kapsam dışı işler, dağıtım ve riskler
 
 Modüllerin durumunu [yol haritası](roadmap.md) izler; bu belge durum tutmaz.
@@ -110,61 +110,16 @@ Uygulama satırı önce gün dosyasına yazar, sonra indeksi günceller. Siri ve
 
 Gerçek kullanım ölçütü iki uygulamanın telefondan silinmesidir: alışkanlık uygulaması ve Lockday.
 
-## Özellik ağacı
+## Modüller
 
-**Şema, ürünün modüllerini ve her modülün ana özelliklerini gösterir.**
-
-```mermaid
-mindmap
-  root((Kenet))
-    Günlük
-      Saatli ve saatsiz olaylar
-      Serbest günlük yazısı
-      Hızlı giriş ve Mac hızlı giriş penceresi
-      Tam metin arama
-    Kişiler ve konumlar
-      Şablonlu varlık sayfaları
-      Zaman akışı ve son görüşme
-      Özel varlık tipleri
-      Rehberden içe aktarma
-    Görevler
-      Doğal dille tarih
-      Tekrar ve öncelik
-      Kanban ve zaman çizelgesi
-      Proje sayfaları
-    Hedefler
-      Gün, hafta ve yıl dönemi
-      Zincir, ısı haritası, zincir affı
-    Otomasyon
-      Bildirimler
-      GPS konum önerisi
-      Konuma girince hedef işaretleme
-      Siri ve Kısayollar
-    Geri dönüş
-      Haftalık, aylık ve yıllık özet
-      Graph ve harita
-      Bu gün geçmişte
-      Haftalık inceleme ve günü kapat
-      Görüşme ritmi ve önemli tarihler
-    Kasa ve güvenlik
-      İlk kullanım
-      Obsidian kasasını hazırlama
-      Uygulama kilidi
-      Eşitleme güvenliği
-    Widget'lar ve uzantılar
-      Ana ekran zinciri
-      Kilit ekranı
-      Hızlı giriş widget'ı
-      Mac widget'ları: planlı
-      Paylaşım uzantısı
-```
+**Ürünün modülleri ve her modülün ana özellikleri.**
 
 | Modül | İçerik |
 |---|---|
 | Günlük | Saat damgalı kısa olaylar ve aynı güne ait serbest uzun yazı; günler arasında gezinme, tam metin arama, Mac hızlı giriş penceresi |
 | Kişiler ve konumlar | Düzenlenebilir şablonlu varlık sayfaları, serbest ek alanlar, varlığın geçtiği her şeyin zaman akışı, varlık adını değiştirme |
 | Görevler | Bugüne ya da ileri tarihe atanan, kişi ve konumlara bağlanabilen görevler; doğal dille tarih; cihaz takvimini okuma ve takvime etkinlik ekleme |
-| Hedefler | Günlük, haftalık ve yıllık hedefler; zincir ve ilerleme takibi. Alışkanlık hedefin günlük biçimidir. |
+| Hedefler | Günlük, haftalık ve yıllık hedefler; zincir, ısı haritası ve ilerleme takibi. Alışkanlık hedefin günlük biçimidir. |
 | Otomasyon | Görev ve hedef bildirimleri, akşam günlük hatırlatması, GPS konum önerisi, konuma girince hedef işaretleme, Siri ve Kısayollar |
 | Proje görünümleri | Kanban, zaman çizelgesi, proje sayfaları, tekrarlayan görevler, öncelik |
 | Özetler | Haftalık, aylık ve yıllık örüntüler, sayılara dayalı; kişi sayfasında son görüşme özeti; graph ve harita |
@@ -195,21 +150,13 @@ Ekim 2026 sektör taraması benzer ürünlerin o günkü durumunu karşılaştı
 | Gerçek kaynak | Dosya gerçek kaynaktır, dışa aktarmaya gerek yoktur ve kasa Obsidian ile aynıdır. Markdown dışa aktarması tek başına fark değildir. |
 | Vaat cümlesi önerisi | "Yaz; kim, nerede ve ne zaman kendiliğinden bağlansın. Dosyalar hep senin." |
 
-### Geride kalınan alanlar
-
-| Alan | Yol haritasındaki yer |
-|---|---|
-| Fotoğraf | "Yayın sonrası", `1.2` ve sonrası |
-| Sesle giriş | "Yayın sonrası", `1.1` |
-| Başka günlük uygulamalarından içe aktarma | "Yayın sonrası", `1.2` ve sonrası: Day One ve Apple Journal |
-
-Taramanın saydığı beş alan kodda var: bu gün geçmişte, widget ve kilit girişleri, paylaşım uzantısı, eşitleme, görsel kimlik. Çakışan sürüm çözümleme (Y30) ve Mac widget'ları (Y31) yayın sonrasıdır.
+Taramada Kenet'in geride kaldığı beş alan artık kodda var: bu gün geçmişte, widget ve kilit girişleri, paylaşım uzantısı, eşitleme, görsel kimlik. Fotoğraf, sesle giriş, içe aktarma, Y30 ve Y31 yol haritasının "Yayın sonrası" bölümündedir.
 
 ### Kaçınılacak davranışlar
 
 | Davranış | İlgili kural ya da özellik |
 |---|---|
-| Veriyi ya da var olan özelliği sonradan kilitlemek | Veri kullanıcınındır vaadi. Yazılı "veri kilidi yok" taahhüdü yol haritasındadır. |
+| Veriyi ya da var olan özelliği sonradan kilitlemek | Veri kullanıcınındır vaadi. Yazılı "veri kilidi yok" taahhüdü planlıdır: yol haritası Y15. |
 | Zorunlu hesap ve sunucu denetimi | Hesap sistemi kapsam dışıdır. |
 | Suçlayan zincirler | Zincir affı ve suçlamasız taşıma. |
 | Sormadan kişi oluşturmak | İlke 6. |
@@ -240,7 +187,7 @@ Taramanın saydığı beş alan kodda var: bu gün geçmişte, widget ve kilit g
 |---|---|
 | Sıra | Önce yalnız kişisel kullanım, sonra mağaza yayını. |
 | Lisans | Tüm hakları saklıdır. Depo herkese açıktır. |
-| Gelir modeli | Gönüllü destek: üç tüketilebilir uygulama içi satın alma. Uygulama hiçbir özelliği kilitlemez. |
+| Gelir modeli | Gönüllü destek; uygulama hiçbir özelliği kilitlemez. Ayrıntı: [Ekranlar](screens.md#ayarlar--keneti-destekle), karar 2026-11-13. |
 
 Gerekçeler [karar günlüğündedir](decisions.md#karar-günlüğü). Sürüm ve kimlik bilgisi [ajan kurallarındadır](../AGENTS.md).
 

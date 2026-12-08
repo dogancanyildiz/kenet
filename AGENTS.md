@@ -13,8 +13,7 @@
 |---|---|
 | Ad | Kenet. Şema, hedef ve modül adları da `Kenet` taşır. Kasa biçimi gün klasörü için `diary/`, serbest yazı için `## Diary` kullanır. |
 | Platform | iPhone, iPad ve Mac, SwiftUI |
-| Temel iş | Kullanıcı gün içinde kısa olaylar yazar. Uygulama metindeki kişi ve konumları tanır. Uygulama tanıdığı adları olaya kendiliğinden bağlar. |
-| Ek özellikler | Görevler, hedefler ve zincir, widget'lar, kanban, zaman çizelgesi |
+| Ürün | Kişi ve konumları kendiliğinden bağlayan kısa olay günlüğü; görevler ve hedefler de içinde. Ayrıntı: `docs/product.md` |
 | Gerçek kaynak | Obsidian uyumlu Markdown dosyaları |
 | İndeks | SQLite |
 | Kimlikler | Bundle `com.dogancanyildiz.kenet`, iCloud kapsayıcısı `iCloud.com.dogancanyildiz.kenet`, App Group `group.com.dogancanyildiz.kenet`. Üçü de kalıcıdır. |

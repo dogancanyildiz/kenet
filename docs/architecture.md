@@ -397,15 +397,7 @@ Her istek üzerine okuma tek bir yardımcıdan geçer: `IndexStore.answer(seam:_
 
 Ekran tarafında `QueryOutcome` okumanın nasıl bittiğini ayırır: yanıt, iptal, bayat yanıt ya da hata. `QueryState` bir sorgunun son yanıtını ve son hatasını tutar. İptal ve bayat yanıt ekranı değiştirmez ve hata göstermez. Hata ekranın son yanıtını tutar ve "Kasa okunamadı" bandını gösterir. Sonraki yanıt bandı kaldırır. Bu ayrımı Görevler listesi, "Bir süredir görüşmediklerin" bölümü ve varlık sayfasının görüşme ritmi satırları kullanır. App Intents de aynı ayrımı kullanır: sistemin iptal ettiği kısayol iptal olarak biter, "kasaya erişilemiyor" hatası vermez.
 
-**Tablo ekranların yanıt beklerken ne çizdiğini gösterir.**
-
-| Durum | Ekran davranışı |
-|---|---|
-| İlk yanıt gelmedi | Ekran kendi bölümlerini ve boş durumu çizmez. Hedefler listesi ve gün ekranının takvim günleri de buna uyar |
-| Yeniden yükleme sürüyor | Ekran eski yanıtı tutar; gece yarısı yeniden kurulumda da |
-| Eski görev ya da eski kasa | `.task(id:)` iptali ve kasa kuşağı eski yanıtı attırır |
-| Okuma hata verdi | Ekran son yanıtı tutar ve hata bandı gösterir; bant sonraki yanıtta kalkar |
-| Gün ekranı ve "Günü kapat" | Gün ekranı bölümleri gün ve görev yanıtı gelince çizer. Akşam hatırlatması akışı görev yanıtı gelmeden açmaz |
+Eski görevin ve eski kasanın yanıtını `.task(id:)` iptali ve kasa kuşağı atar. Ekranların yanıt beklerken ne çizdiği [Ekranlar](screens.md#yükleme-durumları) belgesindedir.
 
 ### Graph
 
@@ -454,8 +446,8 @@ Kişi ve proje süzgeci sorguya gider: `TaskScope`. Sorgu projeyi anahtarla kar�
 
 | Yer | Kaynak | Yükleme davranışı |
 |---|---|---|
-| Mac kenar çubuğu | `computeProjects()` | Kenar çubuğu yeni yanıt gelene kadar eski listeyi tutar |
-| Kanban ve zaman çizelgesi proje sütunları | `computeProjects()` | Model adları satırlarla birlikte atar. Bir sütun görevlerinden önce görünmez |
+| Mac kenar çubuğu | `computeProjects()` | Ekranda: [Yükleme durumları](screens.md#yükleme-durumları) |
+| Kanban ve zaman çizelgesi proje sütunları | `computeProjects()` | Model adları satırlarla birlikte atar. Ekranda: [Yükleme durumları](screens.md#yükleme-durumları) |
 | Süzgeç menüsü, Görevler › Projeler | `computeProjects()` | Liste yüklemesi adları da getirir |
 | Hızlı giriş `#project/` önerileri | `computeProjects()` | Giriş çubuğu her yayımda adları yeniden okur |
 | Varlık sayfasının açık işleri | `computeTaskGroups(today:scope:)`, varlığa bağlı kapsam | Sayfa açık işleri zaman akışıyla aynı görevde sorgular |
@@ -497,7 +489,7 @@ sequenceDiagram
   Note over E: Ekran sorgunun değerini çizer
 ```
 
-Kullanıcı hedefi işaretleyince ekran işareti düzenleme modelinden hemen çizer: `GoalDayModel`. İkinci dokunuş ekranda görünen duruma göre işler. Yazma hiçbir şey kaydetmezse ekran işareti geri alır.
+Kullanıcı hedefi işaretleyince ekran işareti düzenleme modelinden hemen çizer: `GoalDayModel`. Ekrandaki davranış [Ekranlar](screens.md#hedefler-bölümü) belgesindedir.
 
 `GoalDayModel` gün ekranının hedef şeridini, hedef sayacını, "Günü kapat" akışını ve hedef ayrıntısını sürer. İlk yükleme tanımları ve bütün geçmişi birlikte okur: `computeGoalDefinitions()` ve `goalHistory`. Aynı kasada başka güne geçince önceki modelin verisi kalır; şerit hemen çizilir. İlk açılışta ve kasa değişince model boştur ve düzenleme almaz. Kopya anahtarlı tanımda adı önce gelen kazanır.
 
@@ -505,8 +497,8 @@ Kullanıcı hedefi işaretleyince ekran işareti düzenleme modelinden hemen çi
 
 | Yer | Kaynak | Yükleme davranışı |
 |---|---|---|
-| Mac hedef sütunu | `computeGoalDefinitions()` | İlk yanıta kadar boş. Listede olmayan kimlik "Bir hedef seç" gösterir |
-| Hedef tanım formu | `computeGoalDefinitions()`, `computeReservedGoalKeys()` | Adlar gelmeden "Kaydet" kapalıdır; kaydetme ve oluşturma diskteki adları ve anahtarları yeniden okur |
+| Mac hedef sütunu | `computeGoalDefinitions()` | Ekranda: [Hedefler](screens.md#hedefler) |
+| Hedef tanım formu | `computeGoalDefinitions()`, `computeReservedGoalKeys()` | Kaydetme ve oluşturma diskteki adları ve anahtarları yeniden okur. Ekranda: [Hedefler](screens.md#hedefler) |
 | App Intents | `computeGoalDefinitions()` | Okuma hatası kasayı açılamamış sayar |
 | Konum izleme | `computeGoalDefinitions()`, o günün `computeGoalLogs(from:through:keys:)` | Her yayımda yeniden okur; arka plan girişi okumayı bekler. Hata günlüğe ve Tanılama'ya düşer |
 | Widget anlık görüntüsü | `computeGoalStatuses(today:)`, bugün ve yarın | Uygulama sorar ve App Group'a yazar; ayrıntı [Widget'lar](#widgetlar) |
@@ -658,14 +650,7 @@ Zincir, af, zincir günü, skor ve ısı haritası kuralları [Zincir](#zincir) 
 | Hız çizgisi | Aylık çizgi yıllık hedefin on ikide biridir. Haftalık çizgi haftalık hedeftir |
 | Gelecek kayıtları | Hesaba girmez |
 
-**Tablo hedef ayrıntısındaki miktar çiplerinin hesabını gösterir: App, `GoalAmountPanel`.**
-
-| Konu | Kural |
-|---|---|
-| Paylar | Hedefin 1/15, 2/15 ve 1/3'ü |
-| Yuvarlama | Her pay aşağı doğru 1, 2, 2,5 ya da 5 × 10ⁿ değerine iner. 2,5 yalnız sonuç tam sayıysa kullanılır |
-| Sınır | Değer tam sayıdır, en az 1'dir ve tekrar etmez |
-| Örnek | `7500` → +500 +1000 +2500; `20` → +1 +2 +5; `8` → +1 +2 |
+Hedef ayrıntısındaki miktar çiplerinin hesabı (`GoalAmountPanel`) [Ekranlar](screens.md#miktar-çipleri) belgesindedir.
 
 ### Özetler
 
@@ -1353,7 +1338,7 @@ flowchart TD
   Coz --> Sonuc["RebuildResult: atlanan fiziksel yollar ve nedenleri"]
 ```
 
-Tam yeniden üretim tek GRDB işlemi içinde tarar ve doldurur; hata eski içeriği korur. İndeksleyici okuma, tarama ve veritabanı hatalarını fırlatır. Aynı NFC yola dönüşen iki dosyadan fiziksel yolu bayt sırasında önce gelen girer. İndeksleyici belgeyi bellekte tutmaz.
+Tam yeniden üretim tek GRDB işlemi içinde tarar ve doldurur; hata eski içeriği korur. `rebuild` dosya başına ilerleme bildirmez; ilk indeksleme göstergesi bu yüzden belirsizdir. İndeksleyici okuma, tarama ve veritabanı hatalarını fırlatır. Aynı NFC yola dönüşen iki dosyadan fiziksel yolu bayt sırasında önce gelen girer. İndeksleyici belgeyi bellekte tutmaz.
 
 **Tablo blok ayrıştırma kurallarını gösterir.**
 

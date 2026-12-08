@@ -22,9 +22,11 @@ Kasa biçiminin kuralları [Kasa biçimi](vault-format.md) belgesindedir. Bu bel
 | Bir kümenin vakaları | `ls Fixtures/<küme>` ya da kümenin `cases.json` dosyası |
 | Vaka listesi | Belge vakaları tek tek değil, davranış ailesine göre listeler. |
 | Vaka açıklaması | Vakanın ne sınadığı kendi JSON dosyasının `description` alanında yazar; belge yinelemez. |
-| Bir kümenin açıklamaları | `grep -rn '"description"' Fixtures/<küme>` |
+| Bir kümenin açıklamaları | `grep -rn '"description"' Fixtures/<küme>`; her kümede aynı komut geçerlidir. |
 | `description` taşıyan kümeler | `summaries/`, `rename/`, `import/`, `recognition/<ad>/entities.json`; `goal-chain/cases.json` içinde 1 vaka |
 | `description` alanı eklenemeyen küme | `parse/`, `write/`, `merge/`: belge aileyi kümenin tablosunda anlatır. |
+
+Rastgele testler (`MergeRandomTests`, `IncrementalRandomTests`, `FrontmatterRandomTests`) ve `FixtureLoaderTests` kümeye bağlı değildir; tabloda yoktur.
 
 ## Genel kurallar
 
@@ -590,8 +592,6 @@ Kuralların kaynağı [Otomatik tanıma ve belirsizlik](architecture.md#otomatik
 | `unlinked-mentions*` | `input.md` ve `entities.json` yoktur; girdi kasanın kendisidir. Kasadaki her varlığın bir sorgusu vardır. |
 | Sorgu sırası | Yeni günden eskiye; gün içinde satır ve bayt sırası. |
 
-Vaka açıklaması her vakanın `entities.json` dosyasındaki `description` alanındadır. Liste: `grep -rn '"description"' Fixtures/recognition`.
-
 **Tablo, tek cümleye sığmayan sentetik içeriği ve beklentinin kaynağını verir.**
 
 | Vaka | İçerik |
@@ -606,21 +606,14 @@ Vaka açıklaması her vakanın `entities.json` dosyasındaki `description` alan
 
 | Kasa | İçerik |
 |---|---|
-| `unlinked-mentions`, sorgunun kapsamı | Sorgu yalnız gün dosyalarındaki olay ve görev ilk satırlarının metnini tarar. Görev alt satırları, Diary paragrafı ve notlar listede yoktur. |
-| `unlinked-mentions`, listelenmeyenler | Olay saati ve görev alanları (örnek: `📅 2026-10-12` içindeki `2026`), kod, var olan bağlantı, Markdown bağlantısı, URL, çitli kod. Var olan bağlantı başka varlığa bağlı aynı yazımı da kapsar. |
-| `unlinked-mentions`, ad durumları | Türkçe ek (`Elif'le`, `İstanbul'da`), takma ad, iki varlığın ortak takma adı, yalnız harf büyüklüğüyle ayrışan yazım, aynı satırda iki geçiş, tireyle bitişik adlar |
-| `unlinked-mentions`, ek durumlar | `@` ile açık anma, ayırt edicili varlık, emoji takma ad, NFD yazım, çift boşluklu çok sözcüklü ad |
-| `unlinked-mentions`, Türkçe harf | `İSTANBUL` ve `istanbul`: ikisi de `İstanbul` okunur; `istanbul` harf boyu farkıyla öneridir. |
+| `unlinked-mentions`, kapsam | Sorgu yalnız gün dosyalarındaki olay ve görev ilk satırlarını tarar. Alt satır, Diary paragrafı ve notlar listede yoktur. |
+| `unlinked-mentions`, listelenmeyenler | Olay saati, görev alanları, kod, var olan ve Markdown bağlantısı, URL, çitli kod. |
+| `unlinked-mentions`, ad durumları | Türkçe ek, takma ad, ortak takma ad, harf boyu, `@` anması, ayırt edici, emoji, NFD, `İSTANBUL` ile `istanbul` |
 | `unlinked-mentions`, bayt | BOM, CRLF ve son satır sonu olmayan bir gün dosyası |
-| `hostile`, ad yerleşimi | Aynı adın satırda 4 geçişi; biri ötekinin içinde geçen iki ad (`Ece`, `Ece Yalın`); 2 tür kesme işareti ve ek; noktalamaya bitişik ad |
-| `hostile`, sözdizimi | Satır içi kod, köşeli parantez, takma adlı ve kapanmamış bağlantı, Markdown bağlantısı, URL, e-posta, etiket, HTML yorumu, tablo satırı, alıntı ve iç içe liste, saat biçimleri |
-| `hostile`, özel varlık ve takma ad | Adı sayı ya da alan simgesi (`📅`, `🔁`, `x`) olan varlıklar; `^kimlik` ile ad çakışması; `\|`, `^`, `\`, `` ` `` içeren takma adlar |
-| `hostile`, Unicode | Emoji ve birleşik karakter, NFC/NFD, Unicode satır ayırıcıları; `İ` ve `ı` takma adlı varlıkta `i` ve `I` yazımları |
-| `hostile`, dosya ve kasa | Aynı dosya adlı iki varlık (yol hedefi), ayırt edicili varlık, çitli kod, ikiz satırlar, karışık satır sonlu bir gün |
-| `hostile`, listelenmez | Görev alanının içi, yinelenen ikinci `📅` alanı ve `⏳ 2026-10-11` dahil. Okunamayan tekrar kuralının içi: `🔁 every week Elif ile`. Bağlantı içine yazılamayan yazım: `a]b`, `a[b`. |
-| `hostile`, listelenmez | Çıplak rakam ad ve takma ad. `people/Sayı.md` adı `12`, takma adları `2026`, `7`, `30`. `12 kişi`, `- 12`, `12.30`, `2026-10-12` içindekilerin hiçbiri listelenmez. |
-| `hostile`, listelenir | `people/Sayı.md` dosyasının rakam olmayan takma adı `09:05`; HTML yorumu içindeki olay, çünkü uygulamada da olaydır. |
-| `hostile`, test | Testler bu kasada ve tohumlu rastgele satırlarda listedeki her anmayı tek tek bağlar. Sonuç ya yalnız o bağlantının eklendiği dosyadır ya da anma listede hiç yoktur. Sorgu, yazıcının reddettiği anmayı listelemez. |
+| `hostile`, aileler | Sözdizimi koruması, ad yerleşimi, Unicode, rakam ad, özel takma ad, dosya ve kasa durumları |
+| `hostile`, listelenmez | Görev alanı içi, okunamayan tekrar kuralı, bağlantı içine yazılamayan yazım, çıplak rakam ad ve takma ad |
+| `hostile`, listelenir | Rakam olmayan takma ad `09:05`; HTML yorumu içindeki olay, çünkü uygulamada da olaydır. |
+| `hostile`, test | Test listedeki her anmayı tek tek bağlar. Sonuç ya yalnız o bağlantının eklendiği dosyadır ya da anma listede yoktur. |
 
 ### Takvim katılımcıları
 
@@ -628,12 +621,10 @@ Eşleme ad ya da takma adın tamamını [ad karşılaştırma anahtarıyla](vaul
 
 | Durum | Sonuç |
 |---|---|
-| Adla ya da takma adla (`Selin`) eşleşme; yalnız birinin takma adı (`Mert`) | Kesin |
-| Aynı adı taşıyan ayırt edicili iki varlık (`Mert Aksu`) | Belirsiz |
-| Bilinmeyen ad; noktalı küçük harfli `irmak ince`, çünkü varlığın anahtarı `ırmak ince` olur | Bilinmeyen |
-| E-posta, boş, yalnız boşluk, cihaz sahibi | Hiçbir diziye girmez |
-| NFD yazım `Baran Tunc` ve birleşen çengel; büyük harfli `IRMAK İNCE`: anahtarı `ırmak ince` | Eşleşir |
-| Baştan sona boşluklu yinelenen ad | İkinci kez listelenmez |
+| Ad ya da takma adla eşleşme; NFD ve büyük harfli yazım | Kesin |
+| Aynı adı taşıyan ayırt edicili iki varlık | Belirsiz |
+| Bilinmeyen ad; noktalı küçük harfli `irmak ince` (anahtar `ırmak ince`) | Bilinmeyen |
+| E-posta, boş, yalnız boşluk, cihaz sahibi; yinelenen ad | Dizide yok ya da bir kez |
 
 ## `index/` kümesi
 
@@ -682,13 +673,10 @@ Eşleme ad ya da takma adın tamamını [ad karşılaştırma anahtarıyla](vaul
 
 | Grup | `vaults/entity-fields/` içeriği |
 |---|---|
-| İndekslenen | Kişi: boşluklu, Türkçe karakterli ve tırnaklı anahtar, satır sonu yorumu, büyük harfli `Name` |
-| İndekslenen | BOM ve CRLF taşıyan kişi, konum, `date` alanlı özel kitap tipi |
-| Metin olarak okunan, dışarıda | Tırnaklı değer, `2026-13-40`, `2026-02-29`, `2026-1-2`, zaman damgası, `1e3`, `012`, `0x1F`, `.5`, `yes`, `off`, `tRue` |
+| İndekslenen | Kişi, konum ve `date` alanlı özel kitap tipi; boşluklu, Türkçe karakterli ve tırnaklı anahtar; BOM ve CRLF |
+| Metin olarak okunan, dışarıda | Tırnaklı değer, geçersiz tarih, zaman damgası, `1e3`, `012`, `0x1F`, `.5`, `yes`, `off`, `tRue` |
 | Dışarıda | Boş, liste, eşlem, ham ve kimlik alanları; çözülemez frontmatter; hedef, gün ve not dosyaları |
-| `changed.md` | Alan değişimi ve silme |
-| `added.md` | Alan ekleme |
-| `removed.md` | Tüm alanların silinmesi |
+| `changed.md`, `added.md`, `removed.md` | Alan değişimi ve silme, alan ekleme, tüm alanların silinmesi |
 
 Tam ve artımlı eşdeğerlik, dosya silme ve yeniden kurulum aynı kasayı kullanır. Eski sürümlü indeksin silinip doldurulması da aynı kasayı kullanır. Güncel şema sürümü `Schema.swift` içindedir.
 
@@ -722,14 +710,12 @@ Tam ve artımlı eşdeğerlik, dosya silme ve yeniden kurulum aynı kasayı kull
 | Kasa | İçerik | Denetim |
 |---|---|---|
 | `vaults/typed/` | Kitap tipi, 2 kurgusal kitap ve bir şablon. `.app/types.json` text, date, number, boolean ve link alanlarını tanımlar. | Tip tanımı kalkınca uygulama kitapları not olarak indeksler; dosya baytları değişmez. |
-| `vaults/gallery/` | Hazır tip galerisinin 10 tipi. `.app/types.json` galerinin tanımlarıdır. `templates/<id>.md` uygulamanın yeni tip için yazdığı şablondur. | Testler Core galerisini bu dosyalarla karşılaştırır. Testler her tipi boş kasada oluşturur ve aynı baytları bekler. |
+| `vaults/gallery/` | Hazır tip galerisinin tipleri. `.app/types.json` galerinin tanımlarıdır. `templates/<id>.md` uygulamanın yeni tip için yazdığı şablondur. | Testler Core galerisini bu dosyalarla karşılaştırır. Testler her tipi boş kasada oluşturur ve aynı baytları bekler. |
 | `vaults/gallery/`, `Örnek <Ad>.md` | O şablondan oluşturulan varlığın tam baytları: `type`, `name` ve tanımdaki sırayla boş alanlar. | Aynı karşılaştırma |
 
 Kural kaynağı: [Varlık tipleri](vault-format.md#varlık-tipleri).
 
 ## `rename/` kümesi
-
-Vaka açıklaması her vakanın `case.json` dosyasındaki `description` alanındadır. Liste: `grep -rn '"description"' Fixtures/rename`.
 
 **Tablo, örnek dosyalarını ve `case.json` alanlarını verir.**
 
@@ -745,8 +731,6 @@ Vaka açıklaması her vakanın `case.json` dosyasındaki `description` alanınd
 Test dosya listesini, tüm baytları ve artımlı indeksin sıfırdan üretimle eşdeğerliğini denetler. Kural kaynağı: [Yeniden adlandırma](vault-format.md#yeniden-adlandırma).
 
 ## `import/` kümesi
-
-Vaka açıklaması her vakanın `case.json` dosyasındaki `description` alanındadır. Liste: `grep -rn '"description"' Fixtures/import`.
 
 **Tablo, örnek dosyalarını, `case.json` alanlarını ve test adımını verir.**
 
@@ -839,7 +823,6 @@ Kural kaynağı: [Tekrarlayan görevler](vault-format.md#tekrarlayan-görevler),
 | `cases.json`, bekleme | Dün kaçmış ve bugün bekleyen hedef; 2 gün kaçmış ve bugün bekleyen hedef |
 | `cases.json`, en uzun zincir | Gün aşırı geçmiş (en uzun 2); iki af tek koşuda (en uzun 5) |
 | `cases.json`, öteki af | Bugün yapılınca süren zincir; hedefin ilk ve ikinci günü; katkısız ve kısmi katkılı affedilen gün |
-| `cases.json`, skor | 30 günden uzun geçmiş; paydaya girmeyen bugün; ölçüm günü olmayan hedef; skora girmeyen eşik altı gün |
 | `cases.json`, uç tarih | Çok eski tek kayıt; geçmişte kalan af almış en uzun seri; yaz saati gün sınırı; yıl ve artık gün sınırı |
 | `series.json`, `daily` | Boş, seyrek ve dolu seri; görünür aralıktan önceye uzanan 7 günlük pencere; üç kayıt eşiği; çizgi kırılması; eşit hedef; son, gelecek ve türü uymayan kayıt; negatif ve NaN; sıfır; eşit tepede en yeni gün |
 | `series.json`, `periods` | Her iki dönemde boş, süren dönem sınırı ve dolu veri; haftada pazartesi ve pazar; yılda yıl geçişi, ilk kova ve bugün; haftalıkta negatif ve NaN; özel dönem sayısı; grafik gösterilmeyen türlerde `expected: null` |
@@ -877,16 +860,13 @@ Kural kaynağı: [Hedef dosyası](vault-format.md#hedef-dosyası), [Zincir](arch
 | `weekly-review-text.json` | yok | Haftalık gözden geçirme metni |
 | `cases.json` | `vaults/sample/` | Dönem özeti |
 | `cadence.json` | `vaults/cadence/` ve satır içi | Görüşme ritmi |
-| `important-dates.json` | `vaults/anniversaries/` | Önemli tarihler |
 | `on-this-day.json` | `vaults/history/` | Bu gün geçmişte |
 | `period-rhythm.json` | `vaults/rhythm/` | Yıl dönemi, aynı tarihe kadar karşılaştırma, ritim birimleri, ilk kez geçenler, boş dönemde açık görevler |
 | `year-writing.json` | `vaults/rhythm/` ve satır içi | Özetler'in yazılan günler haritası |
-| `weekly-rhythm.json` | `vaults/rhythm/` ve satır içi | Haftalık incelemenin kısa ritmi |
 | `task-flow.json` | yok | Açık görev eğrisi: birim sonu envanteri, başlangıç, bitiş ve en yüksek birim |
 | `entity-density.json` | yok | 12 takvim ayı çubuğu ve 90 günlük şerit hesabı |
-| `weekday-distribution.json` | `vaults/rhythm/` ve satır içi | Özetler'in haftanın günleri yazma oranı |
 
-Vaka açıklaması her vakanın `description` alanındadır. Liste: `grep -rn '"description"' Fixtures/summaries`. `weekly-review-text.json` vakalarını yalnız `id` adlandırır.
+`weekly-review-text.json` vakalarını yalnız `id` adlandırır.
 
 Fixture yazarı bütün beklentileri elle saydı. Sayıların tanımı [Mimari](architecture.md#özetler) belgesindedir. `period`, `containing`, `today`, `vault` ve `days` alanları "Ortak alanlar" tablosundadır.
 
@@ -908,7 +888,7 @@ Fixture yazarı bütün beklentileri elle saydı. Sayıların tanımı [Mimari](
 | `important-dates.json` | Ortak alanlar | Tarih, `daysUntil`, `year`, `file` ve `key` satırları |
 | `on-this-day.json` | Ortak alanlar | `null` ya da `day`, `people` (en çok 2: yol kimliği ve ad), `place` (`null` olabilir), `otherYears` |
 
-**Tablo, hesap kurallarını ve ek denetimleri verir. Kurallar bu belgeye ait değildir; asıl kaynakları yazılana kadar burada durur.**
+**Tablo, her dosyanın ek denetimlerini ve vaka beklentilerini verir. Hesap kuralları [Mimari](architecture.md#özetler) ve [Yorumlama kuralları](architecture.md#yorumlama-kuralları) bölümlerindedir.**
 
 | Dosya | Kural ya da denetim |
 |---|---|
@@ -933,13 +913,12 @@ Fixture yazarı bütün beklentileri elle saydı. Sayıların tanımı [Mimari](
 
 | Kasa | İçerik |
 |---|---|
-| `vaults/rhythm/` | 3 kişi, 1 konum, 1 günlük hedef ve gün dosyaları |
+| `vaults/rhythm/` | Kişi, konum, günlük hedef ve gün dosyaları |
 | `vaults/cadence/`, kişi dosyaları | Ritim, erteleme, duraklatma ve yok sayılan yazımlar: `0`, `-4`, `7.5`, `+30`, `TRUE`, `aylık`, `yes`, `2026-13-40` |
 | `vaults/cadence/`, özel dosyalar | `people/Zeki Mor.md` 3 ritim anahtarına tarih yazar. `books/Fable.md` kayıtlı kitap tipindedir; `cadence_snoozed_until` yanında `bitirme` tutar. |
 | `vaults/cadence/`, gün dosyaları | Son görüşmeyi olay satırında kurar. `diary/2026-10-10.md` içindeki görev `[[Ada Kaya]]` anması son görüşmeyi değiştirmez. |
 | `vaults/anniversaries/` | Geçersiz, tırnaklı ve kısa yazımlar. `books/Fable.md` pencereye girer; `places/Kıyı.md` aynı gündeki tarih alanıyla dışarıdadır. |
-| `vaults/history/`, 20 Eylül | 4 yılda vardır. 2023 bağlantısızdır: not bağlantısı, çözülemeyen bağlantı ve frontmatter kişi bağlantısı. 2024 ve 2025 bağlantılıdır. 2025'te 3 kişi, 2 konum ve yinelenen kişi vardır. |
-| `vaults/history/`, öteki günler | 2026 ve 2027 "bugün ve sonrası" içindir. 21 Eylül 2025 bağlantısız, 22 Eylül 2025 yalnız konumlu, 28 Şubat 2026 yalnız kişili, 29 Şubat 2024 artık gün örneğidir. |
+| `vaults/history/` | Aynı gün birkaç yılda vardır: bağlantısız, bağlantılı, yinelenen kişili yıllar; yalnız konumlu, yalnız kişili ve artık gün örnekleri; "bugün ve sonrası" için gelecek günler. |
 
 ## `vaults/` kümesi
 
@@ -949,14 +928,7 @@ Her kasanın amacı ve testi [Fixture ve test eşlemesi](#fixture-ve-test-eşlem
 
 `vaults/sample/` tam ve tutarlı kurgusal örnek kasadır. Kasa ayrıştırıcıyı, modelleri, indeksleyiciyi, Obsidian uyumluluğunu, arayüzü ve aramayı uçtan uca sınar. Kadro "Kurgusal adlar" tablosundadır.
 
-| Klasör | İçerik |
-|---|---|
-| `diary/` | 2026-09-14 ile 2026-09-27 arası gün dosyaları |
-| `people/`, `places/`, `goals/` | Kadrodaki kişiler, konumlar ve hedefler |
-| `notes/` | `Proje Fikirleri.md`, `Okuma Listesi.md`, `Toplantı Notları.md` |
-| `templates/` | `person.md`, `place.md` |
-| `conflicts/` | 1 eşitleme çakışmasının saklanan sürümü |
-| `.app/` | `vault.json`: format sürümü |
+Kasa `diary/`, `people/`, `places/`, `goals/`, `notes/`, `templates/`, `conflicts/` ve `.app/vault.json` taşır. `conflicts/` bir eşitleme çakışmasının saklanan sürümünü tutar.
 
 **Tablo, örnek kasaya bilerek konmuş 6 özel durumu verir.**
 
@@ -971,14 +943,9 @@ Her kasanın amacı ve testi [Fixture ve test eşlemesi](#fixture-ve-test-eşlem
 
 ### `sample-en`
 
-`vaults/sample-en/` `sample` kasasının İngilizce eşidir. Dosya sayısı, tarihler ve blok kimlikleri aynıdır; adlar kurgusaldır.
+`vaults/sample-en/` `sample` kasasının İngilizce eşidir. Dosya yapısı, tarihler ve blok kimlikleri aynıdır; adlar kurgusaldır.
 
-| `sample` | `sample-en` |
-|---|---|
-| Deniz Arıkan, Selin Korkmaz, Baran Tunç, Ece Yalın | Alex Rowan, Nora Ellery, Owen Marsh, Ivy Calloway |
-| Mert Aksu ve `Mert Aksu (iş)` | Sam Porter ve `Sam Porter (work)` |
-| Liman Ofis, Çınaraltı Kafe, Tepe Spor Salonu, Ev | Harbor Office, Willow Cafe, Hilltop Gym, Home |
-| Kitap, Spor, Su | Reading, Workout, Water |
+Adlar eşlenir: Deniz Arıkan ile Alex Rowan, Mert Aksu ile Sam Porter, Liman Ofis ile Harbor Office, Kitap ile Reading.
 
 Bir kasa değişirse ötekinde aynı değişikliği yap. Turun seçtiği satırlar `ScreenTourContent` içindedir.
 
@@ -991,11 +958,8 @@ Bir kasa değişirse ötekinde aynı değişikliği yap. Turun seçtiği satırl
 | `placeholder` | Gün, kişi, hedef ve kök klasördeki not için indirilmemiş yer tutucular; bildirilmeyen `.app/.types.json.icloud`. Bir gün hem yer tutucusunu hem yerel özgün dosyasını taşır. Diğer dosyalar sıradan gizli Markdown ve kişi yeniden adlandırma kaynağıdır. | Uygulama oluşturma ya da taşıma işlemini reddedince tüm kasa ve SQLite baytları aynı kalır. |
 | `placeholder`, dosyalar | `expected.json` bekleyen ve indekslenen yolları tanımlar; bekleyen liste indirme isteğinin de beklentisidir. `names.json` düşman adlar, boşluk ve NFD baytlarını koruyan saf ad eşlemesidir. | Uygulama testleri kasayı iCloud kasası, yerel kasa ve seçilen klasör olarak açar. |
 | `nfd-names` | `people/Baran Tunç.md` ve `places/Çınaraltı Kafe.md` adı ve takma adı NFD baytlarıyla yazar. `diary/2026-10-01.md` 3 bağlantı taşır: NFD `[[Baran Tunç]]`, NFD ve küçük harfli `[[places/çınaraltı kafe]]`, NFC `[[Baran Tunç]]`. | Ayrışmış yazım indekste birleşik (NFC) karşılaştırma anahtarına döner. |
-| `nfd-names`, test | Git ayrışmış dosya adlarını birleşik biçime döndürür. Test her yol parçasını NFD biçimiyle geçici kasada oluşturur. Test baytları karşılaştırır, çünkü Swift `==` NFC ve NFD yazımını eşit sayar. | Diskteki ad NFD kalır. NFD yolla silinen ve geri eklenen kişinin gelen bağlantıları yeniden çözülür. |
-| `nfd-names`, `expected.json` | NFC yollar, varlık ve takma ad anahtarları; her bağlantının satırı, `targetKey` değeri ve çözülen dosyası | — |
-| `turkce-buyuk-harf` | `people/Deniz.md`, `people/Işık.md` (takma ad `Irmak`), `people/Ian.md`, `places/İstanbul.md`. `diary/2026-10-05.md` elle yazılmış bağlantılar ve düz yazımlar taşır. | [Ad karşılaştırma anahtarı](vault-format.md#adlar-ve-karşılaştırma) ve ad çakışması denetimi |
-| `turkce-buyuk-harf`, bağlantılar | `[[DENİZ]]`, `[[IŞIK]]`, `[[işık]]`, `[[istanbul]]`, `[[ISTANBUL]]`, `i` + U+0307 yazımlı `[[i̇stanbul]]`, `[[IAN]]`, `[[ian]]` | — |
-| `turkce-buyuk-harf`, düz yazımlar | `DENİZ`, `IŞIK`, `İSTANBUL'a`, `IRMAK`, `irmak` | — |
+| `nfd-names`, test | Git ayrışmış adları birleştirir; test her yol parçasını NFD ile geçici kasada kurar ve baytları karşılaştırır (Swift `==` NFC ile NFD'yi eşit sayar). Diskteki ad NFD kalır; silinip geri eklenen kişinin gelen bağlantıları yeniden çözülür. | Diskteki ad NFD kalır. |
+| `turkce-buyuk-harf` | `Deniz`, `Işık` (takma ad `Irmak`), `Ian` ve `İstanbul` varlıkları; `diary/2026-10-05.md` büyük ve küçük harfli elle yazılmış bağlantılar ile düz yazımlar taşır. | [Ad karşılaştırma anahtarı](vault-format.md#adlar-ve-karşılaştırma) ve ad çakışması denetimi |
 | `turkce-buyuk-harf`, test | Ad çakışması iki okumayı sınar: Türkçe anahtar (`DENİZ`, `ışık`, `istanbul`) ve varsayılan küçük harf eşlemesi (`ian`, `.SELIN KAYA.md.icloud`). Her oluşturma ve yeniden adlandırma kasanın ayrı kopyasında çalışır. | Reddedilen işlem kasanın baytlarını değiştirmez. Eski şema sürümlü, eski anahtarlı indeks açılışta silinir. |
 
 **Tablo, `turkce-buyuk-harf/expected.json` dizilerini verir.**
@@ -1019,7 +983,6 @@ Bir kasa değişirse ötekinde aynı değişikliği yap. Turun seçtiği satırl
 | `day-copies` | `source/` | Başlangıç kasası |
 | `day-copies` | `expected/` | Bildirilen bütün kopyalar sırayla birleştikten sonraki kasanın tamamı, bayt bayt |
 | `day-copies` | `cases.json` | Her dosyanın değişiklik zamanı (UTC saniyesi), beklenen `dayCopies` sırası, indekslenen yollar, her kopyanın sonucu |
-| `day-copies` | `cases.json`, sonuç | `renamed`, `identical` ya da `merged`; saklanan sürüm yolları ve `fellBack` değeri |
 | `day-copies` | `names.json` | Saf ad kuralının tablosu: yol, gün (kopya değilse `null`) ve `mergeOrder` sırası |
 | `conflict-copies` | `expected.json`, `names` | Saf ad kuralının tablosu: yol ve gün dosyası (kopya değilse `null`) |
 | `conflict-copies` | `expected.json`, `conflictCopies` | Diskteki liste: gün, addaki zaman, sonra sayı sırasıyla kopyalar. Gün dosyası olmayan `2026-09-30` kopyası da listededir. |
@@ -1030,13 +993,13 @@ Bir kasa değişirse ötekinde aynı değişikliği yap. Turun seçtiği satırl
 | Gün | Sonuç | Ayrıntı |
 |---|---|---|
 | `2026-10-01` | `merged` | Ana dosya ve kopya farklı olaylar ve farklı yönde değişmiş günlük yazısı taşır. Olaylar birleşir; eski sürüm olan ana dosya saklanır. |
-| `2026-10-01`, ad çakışması | `merged` | `conflicts/` içinde o ad başka bir nota aittir; kopya `… 20261001T090000Z 2).md` adını alır. Var olan not değişmez. |
-| `2026-10-02` | `merged`, iki kez | Kopyanın kopyası: önce `2026-10-02 2.md`, sonra `2026-10-02 3.md` birleşir. İkincisi yalnız `## Tasks` bölgesi getirir. |
-| `2026-10-03 2.md` | `renamed` | Ana dosya yok; kopya onun adını ve değişiklik zamanını alır. |
-| `2026-10-04` | `identical` | İki sürüm bayt bayt aynı; kopya silinir, `conflicts/` yazılmaz. |
-| `2026-10-05` | Saklanır | Eski kopya UTF-8 olarak çözülemez ve salt okunurdur. Ana dosya değişmez; kopya bayt bayt saklanır. |
-| `2026-10-08` | `merged` | Gün kopyadan yenidir. Kopya ayrı bir olay getirir; gün yazılır ve günün zamanı artı 1 saniyeyi alır. |
-| `three-versions/` | İki sıra, aynı gün | X/Y/Z aynı olayı değiştirir. `source/` üç sürümü, `expected.md` beklenen günü taşır. `case.json` zamanları, iki sırayı ve her sıranın beklenen `conflicts/` adlarını taşır. |
+| `2026-10-01`, ad çakışması | `merged` | `conflicts/` içinde o ad başka nota aittir; kopya `… 20261001T090000Z 2).md` adını alır. |
+| `2026-10-02` | `merged`, iki kez | Kopyanın kopyası: `2026-10-02 2.md`, sonra `2026-10-02 3.md`. İkincisi yalnız `## Tasks` getirir. |
+| `2026-10-03 2.md` | `renamed` | Ana dosya yok; kopya onun adını ve zamanını alır. |
+| `2026-10-04` | `identical` | Bayt bayt aynı; kopya silinir, `conflicts/` yazılmaz. |
+| `2026-10-05` | Saklanır | Kopya UTF-8 olarak çözülemez; ana dosya değişmez. |
+| `2026-10-08` | `merged` | Gün kopyadan yenidir; gün yazılır, zamanı artı 1 saniyeyi alır. |
+| `three-versions/` | İki sıra, aynı gün | `source/` üç sürümü, `expected.md` günü, `case.json` zamanları ve `conflicts/` adlarını taşır. |
 | Benzer adlar | Değişmez | `2026-10-02 2 2.md`, `2026-10-02-2.md`, `2026-10-02 02.md`, `2026-13-40 2.md`, `diary/eski/…`, `notes/…` sıradan not olarak indekse girer. |
 
 | Konu | Ayrıntı |

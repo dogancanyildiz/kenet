@@ -82,13 +82,9 @@ Dosyadaki yapı her dilde aynı kalır. Böylece her istemci kasayı her dilde a
 
 ## Birlikte yaşama kuralları
 
-| No | Kural | Anlamı |
-|---|---|---|
-| 1 | Tanımadığına dokunma. | Uygulama bir dosyada yalnız kullanıcının işleminin hedeflediği satırı ya da alanı değiştirir. Dosyanın geri kalanı bayt düzeyinde aynı kalır. |
-| 2 | Tanımadığını gösterebil. | Beklenmeyen dosya ya da sözdizimi hata üretmez. Uygulama onu düz not olarak gösterir. |
-| 3 | Dosyada olmayan bilgiyi tutma. | Kasa tek başına bütün veriyi geri getirmeye yeter. |
+Kasa üç kural altında bir arada durur. İlk ve son kural [AGENTS.md](../AGENTS.md) "Değişmez kurallar" tablosundadır. İkinci kural: uygulama beklenmeyen dosyayı ya da sözdizimini hata saymaz; düz not olarak gösterir.
 
-Kural 1'in ayrıntıları:
+Tanımadığına dokunmama kuralının ayrıntıları:
 
 - Hedef satır uygulamanın üretmediği bir satır da olabilir. Örnek: kullanıcının Obsidian'da yazdığı bir görevi tamamlamak. O durumda da yalnız o satır değişir.
 - Birden çok dosyaya dokunan işlemler 4 tanedir: ad değiştirme, çakışma birleştirme, eski gün klasörünün geçişi ve kasa hazırlamadaki `type` ekleme. Ad değiştirmede uygulama bağlantıları da günceller. Kasa hazırlama `type` alanını yalnız kullanıcının onayıyla ekler.
@@ -279,13 +275,7 @@ flowchart TD
 | `ISTANBUL` ve `İstanbul` | Ayrı ad | `ıstanbul` ve `istanbul` |
 | `Irmak` ve `irmak` | Ayrı ad | `ırmak` ve `irmak` |
 
-**Bilinen bedel: Türkçe olmayan adlar.**
-
-| Konu | Ayrıntı |
-|---|---|
-| Bedel | Eşleme Türkçe yazımı doğru okur, ama `I` `i` ile eşleşmez. |
-| Örnek | `[[ian]]` bağlantısı `Ian.md` dosyasına çözülmez. `[[ıan]]` ya da `[[Ian]]` çözülür. |
-| Gerekçe | Tek anahtarla `I` hem `i` hem `ı` ile eşleşemez: o zaman `ı` ile `i` de aynı harf olurdu. |
+**Bilinen bedel:** Eşleme Türkçe yazımı doğru okur, ama `I` `i` ile eşleşmez. `[[ian]]` bağlantısı `Ian.md` dosyasına çözülmez; `[[ıan]]` ya da `[[Ian]]` çözülür. Tek anahtarla `I` hem `i` hem `ı` ile eşleşemez; yoksa `ı` ile `i` de aynı harf olurdu.
 
 - Uygulama dosya adlarını ve adlarla yapılan bütün karşılaştırmaları NFC'ye normalleştirir. Gerekçe: macOS ve iCloud dosya adlarını farklı biçimde döndürebilir. Farklı biçim Türkçe karakterlerde eşleşme hatası doğurur.
 - Karşılaştırma cihazın dilinden bağımsızdır. Türkçe büyük harf eşlemesi her cihazda ve her dilde aynı uygulanır.
@@ -850,7 +840,7 @@ Bugün genel olarak verimli geçti...
 | Serbest yazı başlığı | `## Journal` | `## Diary` | İki başlık da serbest yazı bölümünü açar. | Yalnız `## Diary` |
 | Gün dosyasının `type` değeri | `journal` | `diary` | İki değer de ayrılmıştır. Gün kimliği yine yoldur. | Yalnız `diary` |
 
-Uygulama eski adları kasa geçişi bitene kadar okur. Uygulama eski adlı dosyanın ve başlığın içine yazar. Uygulama eski adı hiçbir zaman yeni üretmez. Başka cihazdaki eski sürüm de eski adlarla yazmayı sürdürebilir.
+Uygulama eski adları kasa geçişi bitene kadar okur. Uygulama eski adlı dosyanın ve başlığın içine yazar. Uygulama eski adı hiçbir zaman yeni üretmez. Başka cihazdaki eski sürüm eski adlarla yazmayı sürdürebilir.
 
 **Okuma ve yazma kuralları.**
 
@@ -886,9 +876,7 @@ Uygulama eski adları kasa geçişi bitene kadar okur. Uygulama eski adlı dosya
 | Dolu hedef, farklı baytlar | Uygulama var olan dosyanın üzerine yazmaz. Çevrilmiş baytları ilk boş gün kopyası adına yazar: `YYYY-MM-DD N.md`. Sonra kaynağı siler. Gün kopyası birleştirmesi ya da Tanılama kopyayı ele alır. |
 | Dolu ad | Yazma dışlayıcıdır. Yer tutucusu olan ad da dolu sayılır. |
 | Değişiklik zamanı | Yeni dosya kaynağın değişiklik zamanını alır. Gün kopyası birleştirmesi bu zamanı karşılaştırır. |
-| Mekanizma | Koordinasyon sınırları, partiler ve yeniden deneme: [Mimari](architecture.md#eski-gün-klasörünün-geçişi). |
-| Hata | Hata o dosyayı eski klasörde bırakır. Öteki dosyalar sürer. Öneri yeniden gelir. |
-| Klasör silme | Partiler bitince uygulama klasörü yalnız boşsa ve `rmdir` ile siler; içi dolu klasör silinmez. Son anda gelen dosya da klasörü tutar. Klasör kalırsa bant kalan dosyaları sayar. |
+| Mekanizma, hata, klasör silme | Hata dosyayı eski klasörde bırakır ve öneri yeniden gelir. Koordinasyon, partiler, yeniden deneme ve boş klasör silme: [Mimari](architecture.md#eski-gün-klasörünün-geçişi). |
 | Yalnız harfi farklı yeni klasör | `Diary/` varsa geçiş hiçbir dosyayı taşımaz. Bant kalan dosyaları sayar. |
 | Bağlantılar | Uygulama gün dosyasına bağlantı yazmaz. Adla yazılan `[[2026-10-02]]` taşımadan sonra da aynı günü bulur. Yol taşıyan `[[journal/…]]` bağlantısına uygulama dokunmaz. |
 | Format sürümü | `formatVersion` değişmez. Eski adlar okunduğu için eski kasa açılır. |
@@ -983,19 +971,15 @@ flowchart TD
 | Kod çiti: `` ``` ``, `~~~` | Başına `· ` koyar. |
 | Düz cümle, `###` alt başlık, `- ` liste öğesi, `>` alıntı, `---` | Olduğu gibi yazar. |
 
-- Eklenen metin yapı değil yazıdır. Ekleme hiçbir zaman görev, olay, hedef kaydı, bölüm ya da frontmatter üretmez. Ekleme var olan görev ve olayların satırlarını değiştirmez. Uygulama bunu sağlayamayan eklemeyi reddeder.
-- `· ` öneki içeriği korur. Satır düz yazı olur.
+- Eklenen metin yapı değil yazıdır: görev, olay, hedef kaydı, bölüm ya da frontmatter üretmez. Uygulama bunu sağlayamayan eklemeyi reddeder. Bölümün eski sondaki boş satırları bloğun ardında kalır.
 - Var olan baytların hiçbiri değişmez. Yeni baytlar tek bir yere girer.
 - Ekleme yeri: bölümün son boş olmayan satırının ardı. Boş bölümde ekleme yeri başlığın ardıdır. Ekleme yeri bölümün sondaki boş satırlarından, sonraki bölümden ve dosyanın kalanından öncedir.
 - Diary başlığı 2 kez geçiyorsa uygulama ilkine ekler.
 - `## diary` ya da `##Diary` bölüm başlığı değildir. Böyle dosyada Diary bölümü yoktur.
-- Uygulama bloktan önce tam 1 boş satır koyar. Uygulama bölümün eski sondaki boş satırlarını silmez; satırlar bloğun ardında aynen kalır.
 - Satır sonu olmayan son satıra uygulama önce satır sonu ekler. Yeni satırlar dosyanın ilk satır sonu biçimini kullanır; yoksa LF. BOM yerinde kalır.
-- Gün dosyası yoksa uygulama dosyayı normal oluşturma yoluyla `type: diary` ve `date` alanlarıyla açar. Var olan boş dosyaya uygulama frontmatter eklemez.
+- Var olan boş dosyaya uygulama frontmatter eklemez.
 - Satır bölme: uygulama her dizgiyi şu satır sonlarında böler: LF, CRLF, CR, U+000B, U+000C, U+0085, U+2028, U+2029.
 - Uygulama her satırın başındaki boşluk ve sekmeleri atar. Gerekçe: girintili satır üstündeki görevin devam satırı olurdu.
-- Uygulama bloğun başındaki ve sonundaki boş satırları atar. Aradaki boş satırlar kalır.
-- Frontmatter'ı çözülemeyen dosyada öteki bölüm eklemelerinin kuralı geçerlidir. Diary bölümü bloğun dışında okunabiliyorsa uygulama ekler. Okunamıyorsa uygulama reddeder.
 - Kapanmamış `%%` ya da `<!--` yorumu uygulama için yazıdır. Ardına eklenen metin Obsidian'da gizli görünebilir.
 
 ### Haftalık inceleme
@@ -1603,8 +1587,6 @@ Uygulama birleşmiş gün dosyasına değişiklik zamanı olarak yazma anını v
 
 Sıra 3, sonra 2 olsa da 11:00'deki düzenleme kazanır.
 
-Yakınsama iki cihazın kopyaları aynı numara sırasıyla birleştirmesine ve her sürümün kendi zamanıyla gelmesine bağlıdır. Eşit saniyeli sürümler ya da sıra dışı gelen kopya farklı gün dosyası üretebilir. İçerik `conflicts/` altında kalır; kayıp olmaz.
-
 ### Birleştirme işlevi
 
 | Özellik | Kural |
@@ -1613,7 +1595,7 @@ Yakınsama iki cihazın kopyaları aynı numara sırasıyla birleştirmesine ve 
 | Değişiklik zamanı | Tam sayı. Birimini çağıran belirler. |
 | Sıra | Sürümlerin veriliş sırası sonucu değiştirmez. |
 | Kararlılık | Sonucu sürümlerden biriyle, 2 sürümden de büyük bir zamanla yeniden birleştirmek içeriği değiştirmez. Gerekçe: birleşmiş gün dosyasının zamanı 2 sürümün zamanından büyüktür ([Gün kopyası adları](#gün-kopyası-adları)). |
-| Yakınsama | 2 cihaz aynı 2 sürümü kendi zamanlarıyla birleştirirse aynı içeriğe varır. Birden çok kopyada yukarıdaki sıra sınırı geçerlidir. |
+| Yakınsama | 2 cihaz aynı 2 sürümü kendi zamanlarıyla birleştirirse aynı içeriğe varır. Eşit saniyeli sürümler ya da sıra dışı gelen kopya farklı gün dosyası üretebilir; içerik `conflicts/` altında kalır, kayıp olmaz. |
 | Yeni sürüm | Değişiklik zamanı büyük olan. Zamanlar eşitse içeriği bayt sırasında büyük olan. Diğeri eski sürümdür. |
 | Aynı sürümler | Bayt bayt aynı 2 sürümün sonucu kendileridir. Çakışma kopyası yoktur. |
 | Yalnız satır sonu ya da BOM farkı | Sonuç yeni sürümdür. Çakışma kopyası yoktur. |
@@ -1817,6 +1799,6 @@ Zincir, tanıma ve hızlı giriş gibi hesap kuralları [Mimari — Yorumlama ku
 ## İlgili belgeler
 
 - [Mimari](architecture.md): Core katmanı, indeks ve eşitleme durumu.
-- [Fixture'lar](fixtures.md): biçim kurallarının sözleşme testleri.
+- [Örnek dosyalar](fixtures.md): biçim kurallarının sözleşme testleri.
 - [Kararlar](decisions.md): biçim kararlarının gerekçeleri ve açık sorular.
 - [Yol haritası](roadmap.md): aktif aşama ve açık maddeler.

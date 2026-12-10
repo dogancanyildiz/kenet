@@ -1528,7 +1528,7 @@ stateDiagram-v2
 | Öğe | Davranış |
 |---|---|
 | Rozetler | Kartın üstünde ayrı kart; kullanıcının rozeti yoksa kart yoktur. Her rozet bir satırdır: çizim ve ad; iki rozet alt alta durur. Rozet hiçbir özelliği açmaz. |
-| Rozet satırı | Satıra dokunma adın altında teşekkürü açar: "Kenet'i destekledin. Teşekkürler." ya da "Kenet'i yayından önce denedin. Teşekkürler." Çizim `design.md` "Rozetler" bölümündedir. |
+| Rozet satırı | Satıra dokunma adın altında teşekkürü açar: "Kenet'i destekledin. Teşekkürler." ya da "Kenet'i TestFlight'ta denedin. Teşekkürler." Çizim `design.md` "Rozetler" bölümündedir. |
 | Sürüm | Paketin sürümü ve yapı numarası: `0.9.0 (261118.145009)`. Kullanıcı metni seçip kopyalar. |
 | Gizlilik politikası | Web bağlantısı, Safari'de açılır. Adres uygulama dilini izler: `https://www.kenet.app/gizlilik` ya da `https://www.kenet.app/en/privacy`. |
 | Yardım | Web bağlantısı: `https://www.kenet.app/destek` ya da `https://www.kenet.app/en/support`. Satırın adı "Destek" değildir; "Kenet'i destekle" satırıyla karışmaz. |

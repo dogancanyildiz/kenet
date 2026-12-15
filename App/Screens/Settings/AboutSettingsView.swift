@@ -34,19 +34,16 @@ enum AppVersionText {
     }
 }
 
-/// Hakkında: version, privacy policy, support, the third-party licenses, and voluntary support. Pushed from the
-/// iPhone and iPad hub; a Settings tab on Mac (``MacAboutSettingsPage``).
+/// Hakkında: version, privacy policy, help and the third-party licenses. Pushed from the iPhone and iPad hub; a
+/// Settings tab on Mac (``MacAboutSettingsPage``). Voluntary support and the badges are a section of their own.
 struct AboutSettingsView: View {
     @Environment(\.locale) private var locale
-    /// Nil where no store is wired in (previews, snapshot hosts): the row is then left out.
-    @Environment(SupportService.self) private var support: SupportService?
     /// Fixed in snapshots: the build number follows the commit time and would change every reference.
     var versionText: String = AppVersionText.text()
     @State private var showsTour = false
     #if os(macOS)
         /// The Settings tab swaps its content; a push would shift the tab strip's highlight.
         var openLicenses: () -> Void = {}
-        var openSupport: () -> Void = {}
     #endif
 
     var body: some View {
@@ -55,10 +52,6 @@ struct AboutSettingsView: View {
                 InkPageTitleRow("Hakkında")
             #endif
             Section {
-                if let support, support.supporterLevel != nil || support.isTester {
-                    SupportBadgesCard(service: support)
-                        .inkListRow()
-                }
                 // One list row per control, the card drawn across the rows (InkCardSegment): the two
                 // links in one row's card both pushed on a tap, and "back" showed the other page.
                 LabeledContent("Sürüm") {
@@ -85,10 +78,6 @@ struct AboutSettingsView: View {
                 .inkListRow(cardSegment: .middle)
                 licensesRow
                     .inkListRow(cardSegment: .middle)
-                if let support {
-                    supportRow(support)
-                        .inkListRow(cardSegment: .middle)
-                }
                 tourRow
                     .inkListRow(cardSegment: .middle)
                 Link(destination: AppLinks.developer) {
@@ -113,7 +102,6 @@ struct AboutSettingsView: View {
         .inkPageNavigationTitle("Hakkında")
         .inkPageScrollColumn()
         .inkPage()
-        .task { await support?.refreshBadges() }
         #if os(iOS)
             .fullScreenCover(isPresented: $showsTour) {
                 TourView(onFinished: { showsTour = false })
@@ -134,25 +122,6 @@ struct AboutSettingsView: View {
         }
         .inkDisclosureRow("Tanıtımı göster")
         .accessibilityIdentifier("button.settings.about.tour")
-    }
-
-    /// Opens the support page. The purchase itself happens there, never from this row.
-    @ViewBuilder private func supportRow(_ support: SupportService) -> some View {
-        #if os(macOS)
-            Button(action: openSupport) {
-                InkDisclosureRowLabel("Kenet'i destekle")
-            }
-            .inkDisclosureRow("Kenet'i destekle")
-            .accessibilityIdentifier("button.settings.about.supportKenet")
-        #else
-            NavigationLink {
-                SupportSettingsView(service: support)
-            } label: {
-                InkDisclosureRowLabel("Kenet'i destekle")
-            }
-            .inkDisclosureRow("Kenet'i destekle")
-            .accessibilityIdentifier("button.settings.about.supportKenet")
-        #endif
     }
 
     @ViewBuilder private var licensesRow: some View {

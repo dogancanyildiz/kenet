@@ -805,7 +805,7 @@ Halkanın uçları tam yarım dairedir: `Capsule(style: .circular)`. Oranlar `Su
 
 | Yer | Kenar | Tavan |
 |---|---|---|
-| Hakkında rozet kartı | `40 pt` | `64 pt` |
+| Ayarlar rozet kartı | `40 pt` | `64 pt` |
 | Destek sayfası, kazanılmış rozet | `84 pt` | `120 pt` |
 | Destek sayfası, destek satırının başı | `28 pt` | `56 pt` |
 

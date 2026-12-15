@@ -44,8 +44,8 @@
             return service
         }
 
-        /// Hakkında with both badges on top: supporter (medium) and test team.
-        @Test func aboutWithBadges() async throws {
+        /// The Settings hub with both badges under the vault card: supporter (medium) and test team.
+        @Test func hubWithBadges() async throws {
             let context = try TaskTestContext(sample: false)
             defer { context.clean() }
             let service = SupportService(
@@ -54,10 +54,10 @@
 
             await SnapshotHost.assertView(
                 colorScheme: .light, dynamicType: .medium, increaseContrast: false, named: "badges",
-                store: context.store, testName: "about"
+                store: context.store, testName: "hub"
             ) {
                 NavigationStack {
-                    AboutSettingsView(versionText: "0.9.0 (1)")
+                    PhoneSettingsView(store: context.store)
                 }
                 .environment(service)
                 .environment(\.locale, snapshotLocale)

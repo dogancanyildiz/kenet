@@ -18,7 +18,8 @@ final class SettingsHubUITests: XCTestCase {
 
     /// `SettingsSection` raw values, in the hub's order.
     private let sections = [
-        "quickEntry", "appearance", "privacy", "notifications", "calendarAndLocation", "vault", "diagnostics", "about",
+        "quickEntry", "appearance", "privacy", "notifications", "calendarAndLocation", "vault", "diagnostics", "support",
+        "about",
     ]
 
     @MainActor
@@ -69,7 +70,7 @@ final class SettingsHubUITests: XCTestCase {
         let about = UITestSupport.element(in: app, identifier: "screen.settings.about")
         UITestSupport.waitForExistence(about)
 
-        for name in ["licenses", "supportKenet"] {
+        for name in ["licenses"] {
             let row = app.buttons.matching(identifier: "button.settings.about.\(name)").firstMatch
             UITestSupport.waitForExistence(row)
             row.tap()

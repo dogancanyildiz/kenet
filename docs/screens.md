@@ -1341,7 +1341,7 @@ Kabuk cihaz türüne bakmaz; yalnız boyut sınıflarına ve genişliğe bakar. 
 
 ## Ayarlar
 
-**Ayarlar'da 8 bölüm var; sıra iki platformda aynıdır.**
+**Ayarlar'da 9 bölüm var; sıra iki platformda aynıdır.**
 
 ```mermaid
 flowchart LR
@@ -1352,6 +1352,7 @@ flowchart LR
     Ayarlar --> TK[Takvim ve Konum]
     Ayarlar --> Kasa[Kasa]
     Ayarlar --> Tan[Tanılama]
+    Ayarlar --> Destekle[Kenet'i destekle]
     Ayarlar --> Hak[Hakkında]
     Giz --> Kilit[Uygulama kilidi]
     Giz --> KH[Kişi hatırlatmaları]
@@ -1360,15 +1361,15 @@ flowchart LR
     Kasa --> Hazirlik[Kasa hazırlığı]
     Tan --> Lisans[Üçüncü taraf lisansları]
     Hak --> Lisans
-    Hak --> Destekle[Kenet'i destekle]
 ```
 
 | Konu | Davranış |
 |---|---|
-| Giriş | iPhone'da Ayarlar, Bugün gün başlığındaki düğmenin açtığı sheet'tir. Mac'te aynı 8 bölüm Settings sekmeleridir; Hızlı giriş ilk sekmedir. |
+| Giriş | iPhone'da Ayarlar, Bugün gün başlığındaki düğmenin açtığı sheet'tir. Mac'te aynı 9 bölüm Settings sekmeleridir; Hızlı giriş ilk sekmedir. |
 | Manşet | Ekran adı ve alt ekran adları manşet olarak listenin içindedir. |
 | Kasa kartı | En üstte durur: kasa konumu (iCloud, Bu cihazda ya da Seçilen klasör) ve dosya sayısı. Karta dokunma Kasa bölümünü açar. |
-| Bölüm satırları | Kasa kartının altında 8 bölüm kart içinde satırdır. Her satırın altındaki kısa satır bölümün durumunu söyler; durumu olmayan bölümde içeriğini söyler. |
+| Rozetler | Kasa kartının altında ayrı kart; kullanıcının rozeti yoksa kart yoktur. Her rozet bir satırdır: çizim ve ad; iki rozet alt alta durur. Satıra dokunma adın altında teşekkürü açar: "Kenet'i destekledin. Teşekkürler." ya da "Kenet'i TestFlight'ta denedin. Teşekkürler." Rozet hiçbir özelliği açmaz. Çizim `design.md` "Rozetler" bölümündedir. Mac'te ana sayfa yoktur: test ekibi rozeti Kenet'i destekle sekmesindedir. |
+| Bölüm satırları | Kasa ve rozet kartlarının altında 9 bölüm kart içinde satırdır. Her satırın altındaki kısa satır bölümün durumunu söyler; durumu olmayan bölümde içeriğini söyler. |
 
 Hiçbir ayar kaybolmaz: iki platformda aynı ayarlar vardır.
 
@@ -1527,13 +1528,10 @@ stateDiagram-v2
 
 | Öğe | Davranış |
 |---|---|
-| Rozetler | Kartın üstünde ayrı kart; kullanıcının rozeti yoksa kart yoktur. Her rozet bir satırdır: çizim ve ad; iki rozet alt alta durur. Rozet hiçbir özelliği açmaz. |
-| Rozet satırı | Satıra dokunma adın altında teşekkürü açar: "Kenet'i destekledin. Teşekkürler." ya da "Kenet'i TestFlight'ta denedin. Teşekkürler." Çizim `design.md` "Rozetler" bölümündedir. |
 | Sürüm | Paketin sürümü ve yapı numarası: `0.9.0 (261118.145009)`. Kullanıcı metni seçip kopyalar. |
 | Gizlilik politikası | Web bağlantısı, Safari'de açılır. Adres uygulama dilini izler: `https://www.kenet.app/gizlilik` ya da `https://www.kenet.app/en/privacy`. |
 | Yardım | Web bağlantısı: `https://www.kenet.app/destek` ya da `https://www.kenet.app/en/support`. Satırın adı "Destek" değildir; "Kenet'i destekle" satırıyla karışmaz. |
 | Üçüncü taraf lisansları | Tanılama'daki lisans alt ekranının aynısı. Mac'te sekmenin içeriğinin yerine geçer; "Hakkında" düğmesi geri döndürür. |
-| Kenet'i destekle | Destek alt ekranını açar. Satır satın alma başlatmaz. Mac'te alt ekran sekmenin içeriğinin yerine geçer; "Hakkında" düğmesi geri döndürür. |
 | Tanıtımı göster | İlk açılış tanıtımını iOS'ta tam ekran, Mac'te sheet açar. Kapanınca Hakkında'ya döner. Bayrağı değiştirmez; her zaman açılır. |
 | Geliştirici | Web bağlantısı, Safari'de açılır: `https://dogancanyildiz.com`. Adres dilden bağımsızdır. |
 | Kaynak kod | Web bağlantısı: herkese açık depo, `https://github.com/dogancanyildiz/kenet`. |
@@ -1547,11 +1545,13 @@ Adresler tek sabittedir: `AppLinks`. Karar: `docs/decisions.md` 2026-10-21 alan 
 
 | Öğe | Davranış |
 |---|---|
+| Yer | Ayarlar'ın kendi bölümüdür: iPhone ve iPad'de ana sayfadaki satır, Mac'te sekme. Satır satın alma başlatmaz. |
 | Açıklama | Bütün özellikler ücretsizdir. Destek gönüllüdür ve hiçbir özelliği açmaz. |
 | Seçenekler | Tek kartta üç satır, bu sırayla: Küçük destek, Orta destek, Büyük destek. Sıra ürün kimliğini izler, fiyatı izlemez. |
 | Satır | Başta o desteğin kazandırdığı destekçi rozeti durur. Ardından uygulamanın kendi adı, sağda mağazanın döndürdüğü yerel fiyat gelir; uygulama fiyat yazmaz. Kullanıcının seviyesi satırlarda ek işaret taşımaz. |
 | Satır: VoiceOver | Rozet süstür: VoiceOver satırı tek öğe okur ve değerde fiyatla rozeti söyler: "₺49,00, tek halkalı destekçi rozeti". |
 | Dokunma | Mağazanın satın alma penceresini açar. Satın alma sürerken üç satır da kapalıdır; dokunulan satır ilerleme gösterir. |
+| Test ekibi rozeti | Yalnız Mac'te, destekçi rozetinin altında satır olarak. iPhone ve iPad'de Ayarlar ana sayfasındadır. |
 | Destekçi rozeti | Açıklamanın altında, ortada. Kullanıcı hiç destek vermediyse yoktur. Altında "Destekçi" yazar. Seviye alınan en yüksek katmandır: küçük tek halka, orta çift halka, büyük çerçeve içinde çift halka. |
 | Başarı | Rozet canlanarak gelir; canlandırma `design.md` "Rozetler" bölümündedir. iPhone ve iPad hafif dokunsal geri bildirim verir. Rozetin altında teşekkür yazar; uygulama başka hiçbir şeyi değiştirmez. |
 | İptal | Ekran ilk hâline döner; bant çıkmaz. |

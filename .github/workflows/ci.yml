@@ -19,7 +19,8 @@ jobs:
   # Yalnız belge değiştiren PR'da Core ve uygulama işleri atlanır; "Biçim ve kurallar" her zaman
   # koşar. Karar .github/scripts/ci-changes.py betiğindedir: dar bir belge listesi dışındaki her
   # yol koddur, emin olunamayan her durumda her şey koşar. dev'e itmede belge atlaması yoktur: art
-  # arda birleştirmelerde önceki koşu iptal edilir (concurrency), son koşu ağacın tamamını sınamalıdır.
+  # arda birleştirmelerde önceki koşu iptal edilir (concurrency), son koşu ağacın tamamını sınamalıdır
+  # (ağaç daha önce sınanmadıysa).
   # Aynı ağaç daha önce tam ve yeşil sınandıysa (ci-tree-tested.py; squash sonrası dev itmesi,
   # dev'den main'e sürüm PR'ı) ağır işler atlanır; dev itmesinde yalnız Mac işi itmeye özgü adımları
   # için koşar. Ağaç aynıysa kaynak, testler ve iş akışı da aynıdır.
@@ -586,7 +587,8 @@ jobs:
   # düşen ya da iptal olan iş hiçbir zaman; argümandaki işlerin atlanmasına hiç izin yoktur.
   # PR'da her zaman koşar: iptal edilen PR koşusu kırmızı kalır, birleşme kapısı kapanır. dev'e
   # itmede koşu iptal edildiyse (yeni birleşme önceki koşuyu concurrency ile keser) koşmaz: iptal
-  # kırmızı değil gri görünür. dev itmesini ruleset denetlemez; son koşu ağacın tamamını sınar.
+  # kırmızı değil gri görünür. dev itmesini ruleset denetlemez; son koşu ağacın tamamını sınar ya da
+  # ağacın daha önce tam sınandığını işaretten okur.
   ci:
     name: ci
     if: ${{ always() && (github.event_name == 'pull_request' || !cancelled()) }}
@@ -602,16 +604,20 @@ jobs:
           TREE_TESTED: ${{ needs.changes.outputs.tested }}
         run: python3 .github/scripts/ci-gate.py changes lint
       # Hiçbir işi atlanmamış yeşil koşu ağacını işaretler; aynı ağaç yeniden gelirse ağır işler atlanır.
+      # İşaret yüklenemezse kapı kırmızı olmaz: işaretsiz sonraki koşu yalnız tam koşar.
       - name: Sınanan ağacı işaretle
         if: needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.tested != 'true'
+        continue-on-error: true
         env:
           TREE: ${{ needs.changes.outputs.tree }}
         run: echo "$TREE" > tree.txt
       - name: Sınanan ağaç işareti
         if: needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.tested != 'true'
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: ci-tree-${{ needs.changes.outputs.tree }}
           path: tree.txt
-          retention-days: 14
+          # Kısa: runner imajı ve araç sürümleri kayarsa aynı ağaç birkaç gün içinde yeniden tam sınanır.
+          retention-days: 5
           overwrite: true

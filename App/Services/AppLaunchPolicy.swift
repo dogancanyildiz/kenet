@@ -52,7 +52,7 @@ enum AppLaunchPolicy {
             }
         #endif
         return SupportService(
-            storefront: StoreKitSupportStorefront(), defaults: .standard,
+            storefront: StoreKitSupportStorefront(), defaults: .standard, keychain: KeychainTesterBadge(),
             testerProbe: { await SystemTesterProbe.earns() })
     }
 

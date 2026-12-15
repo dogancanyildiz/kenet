@@ -27,7 +27,7 @@ Kenet, kişiler, konumlar ve olaylar üzerine kurulu bir kişisel günlük uygul
 
 | Konu | Durum |
 |---|---|
-| Son sürüm | `v1.0.0`, `main` dalında |
+| Son sürüm | `v1.0.0`, `main` dalında; App Store incelemesinde (2026-12-08) |
 | Test dağıtımı | TestFlight dahili test; iPhone, iPad ve Mac |
 | Aktif aşama | [Yol haritasına](docs/roadmap.md) bak |
 
@@ -41,7 +41,7 @@ Kenet, kişiler, konumlar ve olaylar üzerine kurulu bir kişisel günlük uygul
 | iPad | iPadOS 26.0 | Dar pencerede sekmeli; 1000 pt ve üstünde 3 sütun | TestFlight dahili test; iPhone ile aynı uygulama |
 | Mac | macOS 26.0 | Kenar çubuklu | TestFlight dahili test (`testflight.sh --mac`, Mac App Store paketi); geliştirme makinesine `.github/scripts/install-mac.sh` |
 
-**NOT:** iPad desteği 2026-10-16 kararıyla açıldı; cihaz ailesine iPad girdi ve geri alınamaz. Mağaza listesindeki iPad ekran görüntüleri sürümde gelir.
+**NOT:** iPad desteği 2026-10-16 kararıyla açıldı; cihaz ailesine iPad girdi ve geri alınamaz.
 
 ## Hızlı başlangıç
 

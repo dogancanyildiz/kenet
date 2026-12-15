@@ -7,6 +7,8 @@ struct PhoneSettingsView: View {
     @Environment(NotificationService.self) private var notifications: NotificationService?
     @Environment(CalendarService.self) private var calendar: CalendarService?
     @Environment(GeofenceService.self) private var geofences: GeofenceService?
+    /// Nil where no store is wired in (previews): the support row and the badges are then left out.
+    @Environment(SupportService.self) private var support: SupportService?
     @Environment(\.timeZone) private var timeZone
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.clockNow) private var clockNow
@@ -110,10 +112,16 @@ struct PhoneSettingsView: View {
             .navigationLinkIndicatorVisibility(.hidden)
             .inkListRow()
 
+            // The earned badges, under the vault card; no card without a badge.
+            if let support, support.supporterLevel != nil || support.isTester {
+                SupportBadgesCard(service: support)
+                    .inkListRow()
+            }
+
             // One list row per section, the card drawn across the rows (InkCardSegment). Six
             // links in one row's card made List fire the last link (Tanılama) for a tap on any of
             // them: a row takes one tap target, whatever its buttons' style.
-            let sections = SettingsSection.allCases
+            let sections = SettingsSection.allCases.filter { $0 != .support || support != nil }
             ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
                 let segment = InkCardSegment.position(index, of: sections.count)
                 NavigationLink(value: section) {
@@ -137,6 +145,7 @@ struct PhoneSettingsView: View {
         .background(Color.ink.elevated)
         .inkPageScrollColumn()
         .accessibilityIdentifier("screen.settings")
+        .task { await support?.refreshBadges() }
         .task(id: calendar?.changeCount) {
             guard let calendar, calendar.authorization.canRead else { return }
             calendarCount = await calendar.writableCalendars().count
@@ -169,7 +178,7 @@ struct PhoneSettingsView: View {
             let geofenceOn = geofences.map { !$0.regions.isEmpty } ?? false
             return geofenceOn
                 ? Text("\(calendars) · konuma girince açık") : Text("\(calendars) · konuma girince kapalı")
-        case .quickEntry, .vault, .diagnostics, .about:
+        case .quickEntry, .vault, .diagnostics, .support, .about:
             return Text(section.summary)
         }
     }
@@ -226,6 +235,8 @@ struct PhoneSettingsView: View {
             VaultSettingsView(store: store)
         case .diagnostics:
             DiagnosticsView(store: store)
+        case .support:
+            if let support { SupportSettingsView(service: support) }
         case .about:
             AboutSettingsView()
         }

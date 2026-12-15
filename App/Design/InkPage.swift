@@ -9,21 +9,17 @@ extension View {
     func inkPage() -> some View {
         modifier(InkPageBackground())
             .scrollContentBackground(.hidden)
-            .inkPaperWindowToolbar()
+            .inkBareWindowToolbar()
     }
 
-    /// Mac: the strip under the window toolbar is paper, like the page below it. Without this
-    /// the system draws its own white (dark: gray) backdrop there, only as wide as the
-    /// scrolled content.
-    @ViewBuilder
-    private func inkPaperWindowToolbar() -> some View {
-        #if os(macOS)
-            self
-                .toolbarBackground(Color.ink.paper, for: .windowToolbar)
-                .toolbarBackground(.visible, for: .windowToolbar)
-        #else
-            self
-        #endif
+    /// Mac main window: the window toolbar draws no ground of its own; each column's paper (and
+    /// every pinned strip's ground) reaches up under it, and Today's pinned strip draws its glow
+    /// there (``View/inkPinnedMasthead(_:insets:columnWidth:glow:)``). The toolbar is one strip
+    /// over every column: a paper ground set by any column covered Today's glow (measured in the
+    /// Mac screen tour, 2026-12-15). The Settings window keeps its paper toolbar
+    /// (``EnvironmentValues/inkBareWindowToolbar``): its pages scroll under the tab bar.
+    private func inkBareWindowToolbar() -> some View {
+        modifier(InkWindowToolbarGround())
     }
 
     /// Reading column: content is centered and at most ``InkSpacing/macPageWidth`` wide.
@@ -250,5 +246,33 @@ private struct InkPageBackground: ViewModifier {
         } else {
             content.background(Color.ink.paper.ignoresSafeArea())
         }
+    }
+}
+
+/// The window toolbar's ground on Mac: none in the main window, paper where a window turns
+/// ``EnvironmentValues/inkBareWindowToolbar`` off (Settings).
+private struct InkWindowToolbarGround: ViewModifier {
+    @Environment(\.inkBareWindowToolbar) private var bare
+
+    func body(content: Content) -> some View {
+        #if os(macOS)
+            content
+                .toolbarBackground(Color.ink.paper, for: .windowToolbar)
+                .toolbarBackground(bare ? .hidden : .visible, for: .windowToolbar)
+        #else
+            content
+        #endif
+    }
+}
+
+private struct InkBareWindowToolbarKey: EnvironmentKey {
+    static let defaultValue = true
+}
+
+extension EnvironmentValues {
+    /// Mac: whether ``View/inkPage()`` leaves the window toolbar without a ground of its own.
+    var inkBareWindowToolbar: Bool {
+        get { self[InkBareWindowToolbarKey.self] }
+        set { self[InkBareWindowToolbarKey.self] = newValue }
     }
 }

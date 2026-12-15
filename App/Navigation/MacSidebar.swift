@@ -222,6 +222,12 @@ struct MacSidebarList: View {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 MacSidebarQuickEntryCard()
             }
+            // The window toolbar draws no ground (`inkPage()`): rows scrolled up under it are
+            // covered by the sidebar's own ground.
+            .safeAreaInset(edge: .top, spacing: 0) {
+                Color.clear.frame(height: 0)
+                .background { Color.ink.elevated.ignoresSafeArea(.container, edges: .top) }
+            }
         #else
             // iPadOS floats the sidebar as a glass panel over the system's gray; the panel is
             // elevated like the Mac sidebar. The keyboard focus halo is not drawn over the

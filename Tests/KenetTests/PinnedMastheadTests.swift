@@ -28,6 +28,22 @@ struct PinnedMastheadTests {
         #expect(InkPinnedMastheadChrome.showsRule(offset: 300, topInset: 64))
     }
 
+    /// Today's strip continues the glow drawn in its content: at rest the content starts under
+    /// the strip, so the center sits the strip's height lower; scrolling moves both up alike.
+    @Test func stripGlowContinuesTheContentGlow() {
+        let content = InkGlowChrome.centerY(containerHeight: 1400)
+        #expect(InkPinnedMastheadChrome.glowCenterY(stripHeight: 90, contentHeight: 1400, shift: 0) == 90 + content)
+        #expect(InkPinnedMastheadChrome.glowCenterY(stripHeight: 90, contentHeight: 1400, shift: 50) == 40 + content)
+        // The strip's ground reaches up under the toolbar: the center moves down by its height.
+        #expect(
+            InkPinnedMastheadChrome.glowCenterY(toolbarHeight: 52, stripHeight: 90, contentHeight: 1400, shift: 50)
+                == 92 + content)
+        // A short day: the content's own height sets the center, as in the content glow.
+        #expect(
+            InkPinnedMastheadChrome.glowCenterY(stripHeight: 90, contentHeight: 500, shift: 0)
+                == 90 + InkGlowChrome.centerY(containerHeight: 500))
+    }
+
     /// The platform's own placement (no override): pinned in the Mac window, scrolled away on
     /// iPhone and iPad.
     @Test func manşetFollowsThePlatformPlacementWhenThePageScrolls() async throws {

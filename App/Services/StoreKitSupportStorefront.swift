@@ -160,8 +160,8 @@ enum SystemTesterProbe {
             return false
         #else
             let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
-            // Asked first: after 1.0.0 the store is never asked.
-            guard TesterBadgePolicy.isPrerelease(version) else { return false }
+            // Asked first: from 1.1.0 on the store is never asked.
+            guard TesterBadgePolicy.isInTesterWindow(version) else { return false }
             // No app transaction (no store account, offline, a copy the store never issued): no
             // badge on this run; the next launch asks again.
             guard let result = try? await AppTransaction.shared else { return false }
@@ -178,7 +178,9 @@ enum SystemTesterProbe {
         #else
             SupportSigningProfile.isLocalMacBuild(
                 profile: try? Data(
-                    contentsOf: Bundle.main.bundleURL.appendingPathComponent("Contents/embedded.provisionprofile")))
+                    contentsOf: Bundle.main.bundleURL.appendingPathComponent("Contents/embedded.provisionprofile")),
+                hasStoreReceipt: FileManager.default.fileExists(
+                    atPath: Bundle.main.bundleURL.appendingPathComponent("Contents/_MASReceipt/receipt").path))
         #endif
     }
 }

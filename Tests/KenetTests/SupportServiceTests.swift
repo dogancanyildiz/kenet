@@ -460,6 +460,11 @@ extension SupportProductsState {
     }
 }
 
+@MainActor private final class FakeTesterBadgeKeychain: TesterBadgeKeeping {
+    private(set) var isKept = false
+    func keep() { isKept = true }
+}
+
 @MainActor private final class TesterProbe {
     var earns = false
     private(set) var asked = 0
@@ -607,7 +612,7 @@ extension SupportProductsState {
     @Test func testerBadgeIsNotGivenToALocallySignedBuildWithAnUnverifiedAppTransaction() {
         #expect(!earns(.sandboxUnverified, local: true))
         #expect(!earns(.sandboxUnverified, simulator: true))
-        #expect(!earns(.sandboxUnverified, version: "1.0.0"))
+        #expect(!earns(.sandboxUnverified, version: "1.1.0"))
     }
 
     @Test func testerBadgeIsNotGivenToALocallySignedBuild() {
@@ -618,9 +623,18 @@ extension SupportProductsState {
         #expect(!earns(simulator: true))
     }
 
-    @Test func testerBadgeIsNotGivenFromLaunchOn() {
-        #expect(!earns(version: "1.0.0"))
-        #expect(!earns(version: "2.3"))
+    /// 1.0.x TestFlight builds still earn it: a tester who reinstalled after launch gets it back.
+    @Test func testerBadgeIsGivenUpTo1_1() {
+        #expect(earns(version: "1.0.0"))
+        #expect(earns(version: "1.0.12"))
+        #expect(earns(version: "1"))
+    }
+
+    @Test func testerBadgeIsNotGivenFrom1_1On() {
+        #expect(!earns(version: "1.1.0"))
+        #expect(!earns(version: "1.1"))
+        #expect(!earns(version: "2.0.0"))
+        #expect(!earns(version: "1.x"))
         #expect(!earns(version: ""))
     }
 
@@ -672,6 +686,11 @@ extension SupportProductsState {
         return Data([0x30, 0x82, 0x1F, 0x00, 0xFF]) + xml + Data([0x00, 0xA0, 0x82])
     }
 
+    /// A Mac copy that carries the store receipt: only its profile decides.
+    private func isLocalWithReceipt(_ profile: Data?) -> Bool {
+        SupportSigningProfile.isLocalMacBuild(profile: profile, hasStoreReceipt: true)
+    }
+
     @Test func aPhoneBuildIsLocalWhenItCarriesAProfile() {
         #expect(SupportSigningProfile.isLocalPhoneBuild(hasEmbeddedProfile: true))
         #expect(!SupportSigningProfile.isLocalPhoneBuild(hasEmbeddedProfile: false))
@@ -681,37 +700,43 @@ extension SupportProductsState {
         let store = try profile([
             "Platform": ["OSX"], "Entitlements": ["com.apple.application-identifier": "TEAM.app"],
         ])
-        #expect(!SupportSigningProfile.isLocalMacBuild(profile: store))
+        #expect(!isLocalWithReceipt(store))
         let explicit = try profile([
             "ProvisionsAllDevices": false, "Entitlements": ["com.apple.security.get-task-allow": false],
         ])
-        #expect(!SupportSigningProfile.isLocalMacBuild(profile: explicit))
+        #expect(!isLocalWithReceipt(explicit))
     }
 
-    @Test func aMacBuildWithoutAProfileIsLocal() {
-        #expect(SupportSigningProfile.isLocalMacBuild(profile: nil))
+    /// Developer ID without a profile: no store receipt either.
+    @Test func aMacBuildWithoutAProfileOrAStoreReceiptIsLocal() {
+        #expect(SupportSigningProfile.isLocalMacBuild(profile: nil, hasStoreReceipt: false))
+    }
+
+    /// A TestFlight or App Store copy: the store strips the profile and leaves its receipt.
+    @Test func aStoreSignedMacBuildWithoutAProfileIsNotLocal() {
+        #expect(!SupportSigningProfile.isLocalMacBuild(profile: nil, hasStoreReceipt: true))
     }
 
     @Test func aMacBuildWithAnUnreadableProfileIsLocal() throws {
-        #expect(SupportSigningProfile.isLocalMacBuild(profile: Data()))
-        #expect(SupportSigningProfile.isLocalMacBuild(profile: Data("no property list here".utf8)))
-        #expect(SupportSigningProfile.isLocalMacBuild(profile: Data("<?xml version=\"1.0\"?><plist>".utf8)))
+        #expect(isLocalWithReceipt(Data()))
+        #expect(isLocalWithReceipt(Data("no property list here".utf8)))
+        #expect(isLocalWithReceipt(Data("<?xml version=\"1.0\"?><plist>".utf8)))
         let array = try PropertyListSerialization.data(fromPropertyList: ["a"], format: .xml, options: 0)
-        #expect(SupportSigningProfile.isLocalMacBuild(profile: array))
+        #expect(isLocalWithReceipt(array))
     }
 
     @Test func aMacBuildWhoseProfileListsDevicesIsLocal() throws {
-        #expect(SupportSigningProfile.isLocalMacBuild(profile: try profile(["ProvisionedDevices": ["0001"]])))
-        #expect(SupportSigningProfile.isLocalMacBuild(profile: try profile(["ProvisionedDevices": [String]()])))
+        #expect(isLocalWithReceipt(try profile(["ProvisionedDevices": ["0001"]])))
+        #expect(isLocalWithReceipt(try profile(["ProvisionedDevices": [String]()])))
     }
 
     @Test func aMacBuildWhoseProfileCoversEveryDeviceIsLocal() throws {
-        #expect(SupportSigningProfile.isLocalMacBuild(profile: try profile(["ProvisionsAllDevices": true])))
+        #expect(isLocalWithReceipt(try profile(["ProvisionsAllDevices": true])))
     }
 
     @Test func aMacBuildWhoseProfileAllowsADebuggerIsLocal() throws {
         for key in ["com.apple.security.get-task-allow", "get-task-allow"] {
-            #expect(SupportSigningProfile.isLocalMacBuild(profile: try profile(["Entitlements": [key: true]])))
+            #expect(isLocalWithReceipt(try profile(["Entitlements": [key: true]])))
         }
     }
 
@@ -740,6 +765,37 @@ extension SupportProductsState {
         #expect(later.isTester)
         await later.refreshBadges()
         #expect(probe.asked == 2)
+    }
+
+    /// The Keychain copy outlives a reinstall (UserDefaults cleared): it alone shows the badge.
+    @Test func testerBadgeIsKeptInTheKeychainAndSurvivesClearedDefaults() async throws {
+        let suite = "SupportBadgeTests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let keychain = FakeTesterBadgeKeychain()
+        let earning = SupportService(storefront: store, defaults: defaults, keychain: keychain, testerProbe: { true })
+        await earning.refreshBadges()
+        #expect(keychain.isKept)
+
+        defaults.removePersistentDomain(forName: suite)
+        let probe = TesterProbe()
+        let reinstalled = SupportService(
+            storefront: store, defaults: defaults, keychain: keychain, testerProbe: { probe.ask() })
+        #expect(reinstalled.isTester)
+        await reinstalled.refreshBadges()
+        #expect(probe.asked == 0)
+    }
+
+    /// A badge earned before the Keychain kept it is copied there on the next launch.
+    @Test func aBadgeKeptOnlyInDefaultsIsCopiedToTheKeychain() throws {
+        let suite = "SupportBadgeTests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(true, forKey: SupportService.testerBadgeKey)
+        let keychain = FakeTesterBadgeKeychain()
+        let service = SupportService(storefront: store, defaults: defaults, keychain: keychain)
+        #expect(service.isTester)
+        #expect(keychain.isKept)
     }
 
     @Test func withoutDefaultsNothingIsKeptAndTheDefaultProbeNeverEarns() async {

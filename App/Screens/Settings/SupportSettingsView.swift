@@ -22,7 +22,7 @@ extension SupportTier {
 }
 
 /// Kenet'i destekle: three voluntary one-time purchases that unlock nothing (docs/decisions.md,
-/// 2026-11-13). Pushed from Hakkında on iPhone and iPad; replaces the tab's content on Mac.
+/// 2026-11-13). A Settings section: pushed from the hub on iPhone and iPad, a Settings tab on Mac.
 struct SupportSettingsView: View {
     let service: SupportService
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -50,6 +50,13 @@ struct SupportSettingsView: View {
                 .inkListRow()
                 .accessibilityIdentifier("text.settings.support.intro")
                 badge
+                #if os(macOS)
+                    // The Mac has no hub: the test team badge stands here. iPhone and iPad show it on the hub.
+                    if service.isTester {
+                        SupportBadgesCard(service: service, showsSupporter: false)
+                            .inkListRow()
+                    }
+                #endif
                 outcome
                 options
                 Text(

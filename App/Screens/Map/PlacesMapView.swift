@@ -16,12 +16,12 @@ struct PlacesMapView: View {
     @State private var showsUser = false
     private var pins: [PlacePin] { PlacesMapModel.pins(places: store.mapPlaces, usage: store.entityUsage) }
 
-    /// The first camera frames every pin with room around it (``framing(_:)``), so no marker
-    /// starts on the map's edge or under the Maps logo.
+    /// The first camera shows the surroundings of the place visited last (``opening(_:)``); with
+    /// location access the map then moves to the user's own surroundings once a fix arrives.
     init(store: IndexStore) {
         self.store = store
         _camera = State(
-            initialValue: Self.framing(PlacesMapModel.pins(places: store.mapPlaces, usage: store.entityUsage)))
+            initialValue: Self.opening(PlacesMapModel.pins(places: store.mapPlaces, usage: store.entityUsage)))
     }
     /// "4 konum · 12 ziyaret": the künye's numbers in semibold text colour.
     private var bylineText: Text {
@@ -58,16 +58,24 @@ struct PlacesMapView: View {
         .inkPage()
         .inkPageNavigationTitle("Harita")
         .entityListActivity(store: store, into: $activity)
-        .task { location.refreshAuthorization() }
-        .onChange(of: location.lastFix) { if showsUser { centerUser() } }
+        .task {
+            location.refreshAuthorization()
+            // Opening the map is the user's own step: with access already given, one fix is
+            // asked for and the map moves to the user's surroundings. No permission is asked.
+            guard location.isEnabled, location.authorization.canLocate else { return }
+            showsUser = true
+            location.requestLocationIfNeeded()
+            if !camera.positionedByUser { centerUser() }
+        }
+        .onChange(of: location.lastFix) { if showsUser, !camera.positionedByUser { centerUser() } }
         .onChange(of: store.vaultURL) {
             selected = nil
             focused = nil
             showsUser = false
-            camera = Self.framing(pins)
+            camera = Self.opening(pins)
         }
         .onChange(of: pins.map(\.id)) {
-            if !camera.positionedByUser, focused == nil, !showsUser { camera = Self.framing(pins) }
+            if !camera.positionedByUser, focused == nil, !showsUser { camera = Self.opening(pins) }
         }
         .sheet(item: $selected) { entity in
             NavigationStack {
@@ -212,6 +220,20 @@ struct PlacesMapView: View {
         .frame(minWidth: 44, minHeight: 44)
     }
 
+    /// How much the map shows around one point (the last place, the user): about 2 km.
+    static let nearbySpan = MKCoordinateSpan(latitudeDelta: 0.02, longitudeDelta: 0.02)
+
+    /// The surroundings of the place visited last; with no visit anywhere, every pin
+    /// (``framing(_:)``). All pins framed at once took in whole countries.
+    static func opening(_ pins: [PlacePin]) -> MapCameraPosition {
+        guard let recent = PlacesMapModel.mostRecent(pins) else { return framing(pins) }
+        return .region(
+            MKCoordinateRegion(
+                center: CLLocationCoordinate2D(
+                    latitude: recent.coordinate.latitude, longitude: recent.coordinate.longitude),
+                span: nearbySpan))
+    }
+
     /// The pins' bounding box with room around it, a little more at the bottom: every marker
     /// stays inside the rounded map, clear of its edge and of the Maps logo in the corner.
     static func framing(_ pins: [PlacePin]) -> MapCameraPosition {
@@ -244,8 +266,7 @@ struct PlacesMapView: View {
     private func centerUser() {
         if let point = location.currentCoordinate {
             camera = .region(
-                MKCoordinateRegion(
-                    center: coordinate(point), span: MKCoordinateSpan(latitudeDelta: 0.02, longitudeDelta: 0.02)))
+                MKCoordinateRegion(center: coordinate(point), span: Self.nearbySpan))
         }
     }
 }

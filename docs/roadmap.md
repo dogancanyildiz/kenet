@@ -11,40 +11,19 @@
 
 | Konu | Değer |
 |---|---|
-| Son güncelleme | `2026-11-30` |
+| Son güncelleme | `2026-12-08` |
 | Aktif aşama | 12 Yayın |
 | Aktif aşamanın işi | "Yayına kalanlar" tablosunun Şart satırları |
 | Birlikte yürüyen | Aşama 8 ve 11'in Şart kutuları Y6, Y7, Y10 kapandı (`2026-12-08`). Y8 yayın sonrası. |
 | Kod işi biten aşamalar | 0–7, 9, 10, 14–17 |
-| Sürüm | `v0.9.0` `main` dalındadır (`2026-10-07`). Hedef `v1.0.0`: ilk mağaza yayını. |
-| Kullanıcıda bekleyen | Paid Apps sözleşmesinin Apple onayı |
+| Sürüm | `v1.0.0` `main` dalındadır (`2026-12-07`). iOS, Mac ve 3 destek ürünü App Store incelemesindedir (`2026-12-08`). |
+| Kullanıcıda bekleyen | Apple'ın App Store incelemesi (Y14). Paid Apps sözleşmesi Active. |
 | Dağıtım kanalı | `main` App Store; `dev` TestFlight. Kullanıcı `2026-11-23` teyit etti. |
 | Mağaza yükleme | İlk `1.0.0` elle. CD (Y29) sonra. |
 
 Aktif aşama `2026-11-22` kullanıcı kararıyla 11'den 12'ye geçti. Bitmiş kutuların tek tek listesi git geçmişinde ve [karar günlüğünde](decisions.md) durur.
 
 ## Genel durum
-
-**Aşamaların durumu:**
-
-```mermaid
-timeline
-    title Aşamalar ve sürümler
-    section Bitti
-        Aşama 0–7 : Temel, günlük, görevler, hedefler : Otomasyon, proje görünümleri, geri bildirim, genişleme : v0.9.0
-        Aşama 9 ve 10 : Tasarım dili : Bağlam ve geri dönüş
-        Aşama 14–17 : Görselleştirme : Kullanım kolaylığı : İlişkiler ve Graph : Tasarım yenileme
-    section Açık kutusu var
-        Aşama 8 Sağlamlaştırma : Kilidin cihaz doğrulaması
-        Aşama 11 Kimlik, eşitleme ve widget'lar : İki cihaz denemesi : Mac widget'ları
-        Aşama 13 Uyarlanır düzen : CI geçişi : Duo API uyarlaması
-    section Aktif
-        Aşama 12 Yayın : Yayına kalanlar : Hedef v1.0.0
-    section Yayın sonrası
-        1.0.x : Düzeltmeler
-        1.1 : Mac ve Duo
-        1.2 ve sonrası : Karar bekleyen temalar
-```
 
 **20 kutunun durumu:**
 
@@ -59,20 +38,9 @@ pie title Belgede duran kutular
 | `[x]` | Kod `dev` dalında, testlerden ve CI'dan geçti. CI, sürekli bütünleştirme demektir. |
 | `[ ]` | Madde açık. Kalan işi "Yayına kalanlar" tablosu söyler. |
 
-Pasta yalnız bu belgede duran kutuları sayar. Biten 130 kutu "Tamamlanan aşamalar" tablosundadır. TestFlight'ta iPhone, iPad ve Mac için dahili test sürer.
+Pasta yalnız bu belgede duran kutuları sayar. Biten kutular "Tamamlanan aşamalar" tablosundadır.
 
 ## Aşama 12: Yayın
-
-**Şart satırlarının sırası:**
-
-```mermaid
-flowchart LR
-    K["Kod ve CI: Y9"] --> P["Sürüm PR'ı: Y13"]
-    S["Mağaza kaydı: Y4, Y5"] --> P
-    P --> G["Mağaza gönderimi: Y14"]
-    C["Cihaz denemeleri: Y6, Y7, Y10, Y11, Y12"] --> G
-    G --> V["v1.0.0 mağazada"]
-```
 
 ### Yayına kalanlar
 
@@ -80,16 +48,16 @@ Sınıflar `2026-11-23` kullanıcı onayıyla kilitlidir. Ayrıntı [karar günl
 
 | No | İş | Kimin işi | Ön koşul | Sınıf | Kaynak |
 |---|---|---|---|---|---|
-| Y1 | Mağazaya gönderilebilir yapı yolu. İlk `1.0.0` `main` arşivi elle App Store Connect'e yüklenir. `testflight.sh` yalnız `dev` ve iç test. `release.yml` yalnız etiket üretir. | Kod | Bitti `2026-11-23`: elle | Şart | E1 |
+| Y1 | Mağazaya gönderilebilir yapı yolu. İlk `1.0.0` `main` arşivi elle App Store Connect'e yüklenir. `testflight.sh` `dev`'den iç test yapısı yükler; `--store` `main`'den mağaza yapısı alır (#434). `release.yml` yalnız etiket üretir. | Kod | Bitti `2026-11-23`: elle | Şart | E1 |
 | Y2 | Gizlilik politikası sayfası yayında: `kenet.app/gizlilik`, `kenet.app/en/privacy` | Kullanıcı; metin taslağı kod | Bitti `2026-11-23` | Şart | E2; Aşama 12 |
 | Y3 | Destek sayfası yayında: `kenet.app/destek`, `kenet.app/en/support` | Kullanıcı | Bitti `2026-11-23` | Şart | E2 |
 | Y4 | Üç destek ürünü App Store Connect'te. Destek ekranı `1.0`'da açıktır. | Kullanıcı | App Store Connect uygulama kaydı | Şart | E3; Aşama 12 |
 | Y5 | Mağaza kaydı içeriği: metinler, iPhone, iPad ve Mac ekran görüntüleri, yaş derecelendirmesi, gizlilik etiketi yanıtları, inceleme notu. Mac aynı gün çıkar. | Kod (görüntü, metin taslağı) ve kullanıcı (giriş) | Hazır: `screen-tour.sh --store` | Şart | E4; Aşama 12 |
-| Y6 | İki cihazda eşitleme denemesi: kayıp ve kopya dosya çıkmaz. Gün kopyası birleştirmesi varsayılan açıktır. Y14 öncesi. | Kullanıcı | TestFlight yapısı; iki cihaz | Şart | E5; Aşama 11 |
-| Y7 | İndirilmemiş iCloud dosyası tespiti. Tespit yalnız `.icloud` yer tutucu adına bakar. Önce cihazda doğrula; yanlışsa düzelt. Y14 öncesi. | Kod ve kullanıcı | Y6 ile aynı deneme | Şart | E6; Aşama 11 |
+| Y6 | İki cihazda eşitleme denemesi: kayıp ve kopya dosya çıkmaz. Gün kopyası birleştirmesi varsayılan açıktır. Y14 öncesi. | Kullanıcı | Bitti `2026-12-08` | Şart | E5; Aşama 11 |
+| Y7 | İndirilmemiş iCloud dosyası tespiti. Tespit yalnız `.icloud` yer tutucu adına bakar. Önce cihazda doğrula; yanlışsa düzelt. Y14 öncesi. | Kod ve kullanıcı | Bitti `2026-12-08` | Şart | E6; Aşama 11 |
 | Y8 | iOS 27 CI kapısına girer: runner Xcode 27, referansların yeniden kaydı, `SplitShellHostedTests` | Kod | Runner imajında Xcode 27. Bugün `Xcode_26.6`. | Yayın sonrası | E7; Aşama 13 |
 | Y9 | `dev` CI'ı yeşil kalır: iPad `testTasksPassesAccessibilityAudit` ve XCUITest düşüşleri. Y13 öncesi. | Kod | Bitti `2026-11-29`: koşu `45050754532` | Şart | E8 |
-| Y10 | Kilit "Hemen" ayarının cihaz doğrulaması. Y14 öncesi; Y11 turuyla birlikte. | Kullanıcı | TestFlight yapısı | Şart | Aşama 8 |
+| Y10 | Kilit "Hemen" ayarının cihaz doğrulaması. Y14 öncesi; Y11 turuyla birlikte. | Kullanıcı | Bitti `2026-12-08` | Şart | Aşama 8 |
 | Y11 | Cihaz kabul turu: widget'ta hedef işaretleme, kilit ekranı widget'ı, Eylem düğmesi ve kilit ekranı kontrolü, günlük önerileri, takvim, Dosyalar'da kasa. Y14 öncesi. | Kullanıcı | TestFlight yapısı | Şart | Aşama 11 |
 | Y12 | Koyu, açık ve Kontrastı Artır doğrulaması; Aşama 15 davranışları. Y14 öncesi; Y11 turuyla birlikte. | Kullanıcı | TestFlight yapısı | Şart | Aşama 15 ve 17 |
 | Y13 | Sürüm PR'ı: `dev`'den `main`'e, `VERSION` `1.0.0` | Kullanıcı talimatı; hazırlık kod | Y1, Y4, Y5, Y9 | Şart | E9 |
@@ -105,7 +73,7 @@ Sınıflar `2026-11-23` kullanıcı onayıyla kilitlidir. Ayrıntı [karar günl
 | Y23 | İngilizce cilası: 22 tek biçimli çoğul anahtar; arayüzde ham kasa anahtarları | Kod | Bitti `2026-11-29` | İyi olur | İnceleme |
 | Y24 | Veri sağlamlığı: okunamayan tek dosya indeks yenilemesini düşürür; varlık silme onayı notların silineceğini söylemez | Kod | Bitti `2026-11-29` | İyi olur | İnceleme |
 | Y25 | Yükleme taraması: sağlık izni metni ve telif satırı | Kod | Bitti `2026-11-29` | İyi olur | İnceleme |
-| Y26 | Kapı kapsamı: 7 ekranda erişilebilirlik denetimi yok; görüntü referansı tavanı 330/360 dolu; iPhone'da 5 yıllık kasa ölçümü yok | Kod | - | İyi olur | İnceleme |
+| Y26 | Kapı kapsamı: 7 ekranda erişilebilirlik denetimi yok; görüntü referansı tavanı 360; iPhone'da 5 yıllık kasa ölçümü yok | Kod | - | İyi olur | İnceleme |
 | Y27 | Hata öğrenme yolu: Tanılama dışa aktarımı ya da benzeri | Kod | Bitti `2026-11-29` | İyi olur | İnceleme |
 | Y28 | İlk dış kullanıcı uygulamayı TestFlight'tan kurar ve kendi kasasını açar | Kullanıcı | Beta incelemesi | İyi olur | Aşama 12 |
 | Y29 | CD'nin ilk koşusu: `testflight.yml`. CD, sürekli dağıtım demektir. | Kullanıcı | GitHub'da App Store Connect anahtarı ve imza sertifikaları | İyi olur | Aşama 12 |
@@ -130,18 +98,7 @@ Sınıflar `2026-11-23` kullanıcı onayıyla kilitlidir. Ayrıntı [karar günl
 | Aşama N | O aşamanın açık kutusu ya da çıkış ölçütü |
 | Açık soru N | [Karar günlüğündeki](decisions.md#açık-sorular) açık soru |
 
-| Onaylanan karar (`2026-11-23`) | Etkilediği satır |
-|---|---|
-| Mağaza yükleme elle; CD sonra | Y1 bitti; Y29 İyi olur |
-| Destek ekranı `1.0`'da açık | Y4 |
-| Mac aynı gün | Y5 |
-| iCloud seçenek olarak sunulur; Y6/Y7 şart | Y6, Y7 |
-| Cihaz turları Y14 öncesi; Y13'ü bloklamaz | Y6, Y7, Y10–Y12 |
-| iOS 27 CI yayını tutmaz | Y8 Yayın sonrası |
-| `dev` CI yeşil Y13 öncesi şart | Y9 |
-| Y15–Y29 ve Y37 `1.0`'ı tutmaz | İyi olur / Yayın sonrası |
-
-E1–E9 satırlarını inceleme okuyarak buldu; orkestratör kanıtları tek tek yeniden doğrulamadı. #415 uygulama testleri PR koşusunda geçti; `dev` üzerinde tam koşu sonraki kod değişikliğinde oluşur.
+Onaylı kararların listesi [karar günlüğünde](decisions.md) durur.
 
 ### Kutular
 
@@ -159,7 +116,7 @@ E1–E9 satırlarını inceleme okuyarak buldu; orkestratör kanıtları tek tek
 - [x] Yayın öncesi cila turları: büyük yazı dalgaları, tasarım farkı turları ve test turu bulguları (#385–#415). Kalan kusurlar Y16–Y26 ve Y33–Y35 satırlarındadır. Kanıt: sürüm PR'ı #432.
 - [x] Gönüllü destek ekranı ve StoreKit katmanı: Ayarlar → Hakkında → Kenet'i destekle. Kanıt: #408, #411.
 
-Y6, Y7, Y8 ve Y10'un kutuları kendi aşamalarındadır. Y8 sınıfı Yayın sonrası'dır. Cila kutusu sürüm PR'ı açılınca kapanır; sınıfı "İyi olur"dur. Cila turlarının PR'ları hiçbir kutuya bağlı değildi; bu kutu o işi adlandırır.
+Y6, Y7, Y8 ve Y10'un kutuları kendi aşamalarındadır. Y8 sınıfı Yayın sonrası'dır.
 
 **Çıkış ölçütü:** Şart satırlarının hepsi kapandı; `v1.0.0` mağazada yayında.
 
@@ -181,7 +138,7 @@ Y6, Y7, Y8 ve Y10'un kutuları kendi aşamalarındadır. Y8 sınıfı Yayın son
 - [ ] Çakışan dosya sürümlerini çözümleme: `NSFileVersion`.
 - [ ] Mac widget'ları: hedefler ve Bugün.
 
-Önceki tek "güvenli yazma" kutusu üç kutuya bölündü. Biten parçalar "Tamamlanan aşamalar" tablosundadır. Biten maddelerin cihaz denemesi Y11 satırındadır.
+Biten parçalar "Tamamlanan aşamalar" tablosundadır. Biten maddelerin cihaz denemesi Y11 satırındadır.
 
 **Çıkış ölçütü:** İki cihazda iki haftalık kullanımda kayıp ya da kopya dosya çıkmıyor. Kullanıcı alışkanlık uygulamasını ve Lockday'i telefondan sildi.
 
@@ -209,35 +166,35 @@ Numaralama SemVer'dir; kuralı `AGENTS.md` sürüm tablosu verir. **Varsayım:**
 
 ### 1.0.x: Düzeltmeler
 
-| Tema | İçerik | Belgede tanım düzeyi | Bağımlılık |
-|---|---|---|---|
-| Saha düzeltmeleri | Y33, Y34, Y35; ilk kullanıcı geri bildirimi | Net: kusurlar tek tek sayılı | Yok |
-| Eşitleme sağlamlığı | Çakışan sürüm çözümleme (Y30); indirilmemiş dosyanın kalanı (Y7); `conflicts/` bakımı (Y39) | Taslak: tespit var, çözüm yolu kararsız | Y6 sonucu |
-| İç borç | Core'da indekssiz yazma; GRDB yükseltmesi (Y36) | Net: seçenek açık soru 13'te yazılı | Yok |
-| Hata öğrenme yolu | Yayına yetişmezse Y27 | Tanımsız: açık soru 16 | Karar |
+| Tema | İçerik | Bağımlılık |
+|---|---|---|
+| Saha düzeltmeleri | Y33, Y34, Y35; ilk kullanıcı geri bildirimi | Yok |
+| Eşitleme sağlamlığı | Çakışan sürüm çözümleme (Y30); indirilmemiş dosyanın kalanı (Y7); `conflicts/` bakımı (Y39) | Y6 sonucu |
+| İç borç | Core'da indekssiz yazma; GRDB yükseltmesi (Y36) | Yok |
+| Hata öğrenme yolu | Yayına yetişmezse Y27 | Karar |
 
 ### 1.1: Mac, Duo ve otomasyon
 
-| Tema | İçerik | Belgede tanım düzeyi | Bağımlılık |
-|---|---|---|---|
-| Mac | Mac widget'ları (Y31); yeni olay ve yeni görev kısayolu; serbest not düzenleme; Mac paylaşım uzantısı | Mac widget'ları net; ötekiler yalnız anılmış | Widget hedefinin macOS'a açılması |
-| Duo ve katlanır | Duo iOS 27.1 API uyarlaması (Y32) | Net: 5 alt iş sayılı | Y8 |
-| Otomasyon ve sistem | Kestirmeler eylemleri: haftayı metin olarak ver, özeti kaydet. Kişi ve konumları Spotlight'a açma; Siri için okuma eylemleri. | Taslak: iki eylem adlı | Yok. Kullanıcı modeli Kestirmeler'de seçer; uygulama ağ kodu taşımaz. |
-| Sesle giriş | Cihaz üstü sesle giriş | Yalnız anılmış | Yok |
-| Tanıma kalitesi | Sık geçen sözcüğün takma ad olması | Yalnız anılmış: açık soru 10 | Gerçek kasalardan örnek |
-| CI kapsamı | Yayına yetişmezse Y18 ve Y26 | Net | Yok |
+| Tema | İçerik | Bağımlılık |
+|---|---|---|
+| Mac | Mac widget'ları (Y31); yeni olay ve yeni görev kısayolu; serbest not düzenleme; Mac paylaşım uzantısı | Widget hedefinin macOS'a açılması |
+| Duo ve katlanır | Duo iOS 27.1 API uyarlaması (Y32) | Y8 |
+| Otomasyon ve sistem | Kestirmeler eylemleri: haftayı metin olarak ver, özeti kaydet. Kişi ve konumları Spotlight'a açma; Siri için okuma eylemleri. | Yok. Kullanıcı modeli Kestirmeler'de seçer; uygulama ağ kodu taşımaz. |
+| Sesle giriş | Cihaz üstü sesle giriş | Yok |
+| Tanıma kalitesi | Sık geçen sözcüğün takma ad olması | Gerçek kasalardan örnek |
+| CI kapsamı | Yayına yetişmezse Y18 ve Y26 | Yok |
 
 ### 1.2 ve sonrası: Karar bekleyen temalar
 
-| Tema | İçerik | Belgede tanım düzeyi | Bağımlılık |
-|---|---|---|---|
-| Fotoğraf | Fotoğraf ekleri: Obsidian uyumlu gömme; görsel paylaşımı | Yalnız anılmış | Biçim önce `vault-format.md` belgesine girer |
-| İçe ve dışa aktarma | Day One ve Apple Journal'dan içe aktarma; yıl özeti, paylaşım kartı ve PDF | Yalnız anılmış | Yok |
-| Yapay zeka ve içgörü | Haftalık ve aylık yazılı değerlendirme, yeni varlık önerisi, notlara soru. Değerlendirmenin kasada saklanması ve Özetler'de gösterimi. Ziyaret önerileri. | Taslak: açık soru 4 ölçüm ve yön taşır | Açık soru 4; biçim kararı. Uygulama metni yalnız kullanıcı kaydederse yazar; sürekli konum izini kasaya yazmaz. |
-| Öteki Apple yüzeyleri | Apple Watch: hızlı giriş ve hedef işaretleme. Kilit ekranında tek hedef widget'ı. | Yalnız anılmış | Widget anlık görüntüsü hazır |
-| Şirket şema paketi | Şirket yapısı, çalışanlar, sorumluluklar | Yalnız anılmış | Özel tipler bitti |
-| Android ve Windows | Ayrı istemci | Yalnız anılmış | Talep |
-| Format ve dil | Format sürümü yükseltme planı (Y38); yeni dil ve Obsidian rehberi (Y40) | Tanımsız: açık soru 17 ve 20 | Karar |
+| Tema | İçerik | Bağımlılık |
+|---|---|---|
+| Fotoğraf | Fotoğraf ekleri: Obsidian uyumlu gömme; görsel paylaşımı | Biçim önce `vault-format.md` belgesine girer |
+| İçe ve dışa aktarma | Day One ve Apple Journal'dan içe aktarma; yıl özeti, paylaşım kartı ve PDF | Yok |
+| Yapay zeka ve içgörü | Haftalık ve aylık yazılı değerlendirme, yeni varlık önerisi, notlara soru. Değerlendirmenin kasada saklanması ve Özetler'de gösterimi. Ziyaret önerileri. | Açık soru 4; biçim kararı. Uygulama metni yalnız kullanıcı kaydederse yazar; sürekli konum izini kasaya yazmaz. |
+| Öteki Apple yüzeyleri | Apple Watch: hızlı giriş ve hedef işaretleme. Kilit ekranında tek hedef widget'ı. | Widget anlık görüntüsü hazır |
+| Şirket şema paketi | Şirket yapısı, çalışanlar, sorumluluklar | Özel tipler bitti |
+| Android ve Windows | Ayrı istemci | Talep |
+| Format ve dil | Format sürümü yükseltme planı (Y38); yeni dil ve Obsidian rehberi (Y40) | Karar |
 
 **Varsayım:** Belgelerin hiç anmadığı beş konu vardır. Konuları [açık sorular](decisions.md#açık-sorular) 16–20 listeler. Kodda karşılıkları aranmadı; hiçbiri karar değildir.
 
@@ -245,17 +202,12 @@ Numaralama SemVer'dir; kuralı `AGENTS.md` sürüm tablosu verir. **Varsayım:**
 
 | Aşama | Çıkış ölçütü | Durum |
 |---|---|---|
-| 0 Temel | Uygulama örnek kasayı okuyor ve indeksliyor; değişiklikler ekrana yansıyor; testler geçiyor | Sağlandı |
 | 1 Günlük | Kullanıcı iki hafta boyunca her gün günlüğünü uygulamada tutuyor | Başlamadı |
 | 2 Görevler | Kullanıcı günlük görevlerini yalnız uygulamada izliyor | Başlamadı |
-| 3 Hedefler ve widget'lar | Ölçüt Aşama 11'e devretti | - |
 | 4 Otomasyon | İki hafta boyunca hiçbir hatırlatma kaçmıyor; uygulama konuma bağlı hedefleri kullanıcı işaretlemeden yazıyor | Başlamadı |
 | 5 Proje görünümleri | Kullanıcı Kanban ve zaman çizelgesi için Notion'u açmıyor | Başlamadı |
 | 6 Geri bildirim | Kullanıcı haftalık özeti 4 hafta üst üste okuyor | Başlamadı |
-| 7 Genişleme | Yok | - |
-| 9 Tasarım dili | Bütün ekranlar aynı bileşen kitaplığını kullanıyor; erişilebilirlik ve görüntü testleri CI'da geçiyor | Sağlandı |
 | 10 Bağlam ve geri dönüş | Kullanıcı haftalık incelemeyi 4 hafta üst üste tamamlıyor; "Bir süredir görüşmediklerin" listesinden ayda en az 1 görüşme çıkıyor | Başlamadı |
-| 14 Görselleştirme | Grafikler iPhone'da açık, koyu ve AX3'te referans görüntüyle korunur; Core hesapları fixture ile sınanır | Sağlandı |
 | 15 Kullanım kolaylığı | Davranışlar görüntü ve birim testiyle korunur; silme yolları Core testleriyle sınanır; kullanıcı TestFlight'ta doğrular | Testler sağlandı; TestFlight doğrulaması Y12 |
 | 16 İlişkiler ve Graph | Aynı gün iki ayrı olaydaki varlıklar bağlanmaz; her gün kendi grafiğini açar; elle kurulan bağ Obsidian'da da görünür | Testler sağlandı; gerçek kullanım ölçülmedi |
 | 17 Tasarım yenileme | Bütün ekranlar Şafak bileşenlerini kullanır; palet testi 4 varyantı denetler; kullanıcı koyu, açık ve KA'yı TestFlight'ta doğrular | Testler sağlandı; TestFlight doğrulaması Y12 |

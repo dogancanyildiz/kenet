@@ -16,7 +16,7 @@ enum SupportBadgeKind: Hashable, Sendable {
     var message: LocalizedStringKey {
         switch self {
         case .supporter: "Kenet'i destekledin. Teşekkürler."
-        case .tester: "Kenet'i yayından önce denedin. Teşekkürler."
+        case .tester: "Kenet'i TestFlight'ta denedin. Teşekkürler."
         }
     }
 
@@ -120,16 +120,18 @@ struct SupportBadgeView: View {
     }
 }
 
-/// The earned badges at the top of Hakkında: one row each, so both fit side by side with their
-/// names at any text size. A tap shows the badge's thanks under its name.
+/// The earned badges: under the vault card on the iPhone and iPad Settings hub; on the Mac support
+/// tab, only the test team badge (the page draws the supporter badge itself). One row each, so both
+/// fit with their names at any text size. A tap shows the badge's thanks under its name.
 struct SupportBadgesCard: View {
     let service: SupportService
+    var showsSupporter = true
     @State private var opened: SupportBadgeKind?
     @ScaledMetric(relativeTo: .body) private var badgeSide: CGFloat = 40
 
     private var kinds: [SupportBadgeKind] {
         var kinds: [SupportBadgeKind] = []
-        if let level = service.supporterLevel { kinds.append(.supporter(level)) }
+        if showsSupporter, let level = service.supporterLevel { kinds.append(.supporter(level)) }
         if service.isTester { kinds.append(.tester) }
         return kinds
     }

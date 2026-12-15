@@ -37,6 +37,13 @@ enum InkPinnedMastheadChrome {
     static func showsRule(offset: CGFloat, topInset: CGFloat) -> Bool {
         offset + topInset > 0.5
     }
+
+    /// The glow's vertical center in the strip, for a page whose glow is drawn in its scrolled
+    /// content (Today): the content starts under the strip and has moved up by `shift`, so the
+    /// strip's glow continues the content's without a seam.
+    static func glowCenterY(stripHeight: CGFloat, contentHeight: CGFloat, shift: CGFloat) -> CGFloat {
+        stripHeight + InkGlowChrome.centerY(containerHeight: contentHeight) - shift
+    }
 }
 
 /// The manşet's slot in the scrolled content: draws `masthead` where the placement is
@@ -84,13 +91,15 @@ extension View {
     }
 
     /// Pins any other manşet block (Today's header in its padded stack, the Tasks page top);
-    /// `insets` are the margins it had in the scrolled content.
+    /// `insets` are the margins it had in the scrolled content. `glow`: the scrolled content
+    /// draws the dawn glow (Today); the strip draws its top part behind the manşet.
     func inkPinnedMasthead<Masthead: View>(
-        _ masthead: Masthead, insets: EdgeInsets, columnWidth: CGFloat = InkSpacing.macPageWidth
+        _ masthead: Masthead, insets: EdgeInsets, columnWidth: CGFloat = InkSpacing.macPageWidth,
+        glow: Bool = false
     ) -> some View {
         modifier(
             InkPinnedMastheadModifier(
-                masthead: masthead.padding(insets).background(Color.ink.paper), columnWidth: columnWidth))
+                masthead: masthead.padding(insets), columnWidth: columnWidth, glow: glow))
     }
 }
 
@@ -100,8 +109,17 @@ extension View {
 private struct InkPinnedMastheadModifier<Masthead: View>: ViewModifier {
     let masthead: Masthead
     let columnWidth: CGFloat
+    var glow = false
     @Environment(\.inkMastheadPlacement) private var placement
     @State private var isScrolled = false
+    /// Read only for a glowing page: the content's height and how far it has moved up.
+    @State private var scroll = GlowScroll()
+    @State private var stripHeight: CGFloat = 0
+
+    private struct GlowScroll: Equatable {
+        var contentHeight: CGFloat = 0
+        var shift: CGFloat = 0
+    }
 
     func body(content: Content) -> some View {
         if placement == .pinned {
@@ -112,11 +130,20 @@ private struct InkPinnedMastheadModifier<Masthead: View>: ViewModifier {
                 } action: { _, scrolled in
                     isScrolled = scrolled
                 }
+                .onScrollGeometryChange(for: GlowScroll.self) { geometry in
+                    GlowScroll(
+                        contentHeight: geometry.contentSize.height,
+                        shift: InkGlowChrome.scrollShift(
+                            offset: geometry.contentOffset.y, topInset: geometry.contentInsets.top))
+                } action: { _, value in
+                    if glow { scroll = value }
+                }
                 .safeAreaInset(edge: .top, spacing: 0) {
                     masthead
                         .frame(maxWidth: columnWidth, alignment: .leading)
                         .frame(maxWidth: .infinity)
-                        .background(Color.ink.paper)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { stripHeight = $0 }
+                        .background { stripBackground }
                         .overlay(alignment: .bottom) {
                             if isScrolled { InkScrollEdgeLine() }
                         }
@@ -127,6 +154,19 @@ private struct InkPinnedMastheadModifier<Masthead: View>: ViewModifier {
         } else {
             content
         }
+    }
+
+    /// Opaque paper, so content never shows through; on a glowing page the glow over it.
+    private var stripBackground: some View {
+        Color.ink.paper
+            .overlay {
+                if glow {
+                    InkGlowLayer(
+                        centerY: InkPinnedMastheadChrome.glowCenterY(
+                            stripHeight: stripHeight, contentHeight: scroll.contentHeight, shift: scroll.shift))
+                }
+            }
+            .clipped()
     }
 }
 

@@ -1092,7 +1092,9 @@ Konumda koordinat, Alanlar kartında bir satırdır. Okuma ekranında harita yok
 |---|---|
 | Pinler | Geçerli koordinatı olan konumlar. Pin boyutu bütün kasadaki çözülen geçiş sayısına (ziyaret) bağlıdır. Konum önerisi yarıçapı pin için gerekli değildir. |
 | İşaretçi | Ziyaret sayısı işaretçinin içindedir. Çizim `design.md` "Ekran başına görünüm" tablosundadır. |
-| Yerleşim | Harita manşetin altında yuvarlak köşeli karttır; tam ekran değildir. İlk görünüm bütün pinleri kenardan ve harita logosundan uzak tutar. |
+| Yerleşim | Harita manşetin altında yuvarlak köşeli karttır; tam ekran değildir. |
+| İlk görünüm | Son ziyaret edilen konumun çevresi, yaklaşık 2 km. Aynı gün iki konum varsa çok ziyaret edilen gelir. Hiçbir konumda ziyaret yoksa görünüm bütün pinleri kenardan ve harita logosundan uzak tutar. |
+| İlk görünüm: konum izni | Konum izni ve etkin konum tercihi varsa ekran açılınca tek ölçüm ister. Ölçüm gelince harita kullanıcının çevresine geçer. Kullanıcı haritayı kaydırdıysa görünüm değişmez. Yeni izin istemez. |
 | Konum kartları | Harita kartının altında yatay kayan şerit; kartlar haritanın üstünde yüzmez. Kart: simge, ad, ziyaret sayısı, son tarih, 12 aylık mini geçiş çubuğu ve ilk ile son ay adı. Karta dokunma pini seçer ve ortaya alır; seçili kartın "Sayfayı aç" eylemi konum ekranını açar. |
 | Dokunma | Pin konum ekranını açar. |
 | Boş durum | Hiçbir konumda koordinat yoksa boş görünüm nedenini söyler: konum izni konumlara koordinat eklemez. Koordinatı olmayan konumları listeler. Satır konum ekranını açar. Kullanıcı koordinatı oradaki Düzenle ile girer. |

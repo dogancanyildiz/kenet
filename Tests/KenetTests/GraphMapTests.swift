@@ -187,6 +187,25 @@ import VaultIndex
         let pins = PlacesMapModel.pins(places: places, usage: usage)
         #expect(pins.map(\.radius) == [12, 17, 22])
     }
+
+    /// The map opens on the place visited last; a tie on the day goes to the more visited one,
+    /// and with no visit anywhere there is no such place (the map frames every pin instead).
+    @Test func mapOpensOnThePlaceVisitedLast() {
+        let places = (0..<4).map { index in
+            MapPlace(
+                entity: KnownEntity(file: "places/\(index).md", kind: .place, name: "Konum \(index)"),
+                coordinate: PlaceCoordinate(latitude: 0, longitude: Double(index)))
+        }
+        let usage = [
+            EntityUsage(file: "places/0.md", totalCount: 9, lastDate: CalendarDate(year: 2026, month: 3, day: 1)),
+            EntityUsage(file: "places/1.md", totalCount: 1, lastDate: CalendarDate(year: 2026, month: 5, day: 2)),
+            EntityUsage(file: "places/2.md", totalCount: 4, lastDate: CalendarDate(year: 2026, month: 5, day: 2)),
+            EntityUsage(file: "places/3.md", totalCount: 0),
+        ]
+        let pins = PlacesMapModel.pins(places: places, usage: usage)
+        #expect(PlacesMapModel.mostRecent(pins)?.id == "places/2.md")
+        #expect(PlacesMapModel.mostRecent(PlacesMapModel.pins(places: places, usage: [])) == nil)
+    }
     @Test func mapLocationFixUsesExistingPermissionWithoutRequestingAccess() throws {
         let defaults = try TestDefaults()
         defer { defaults.clean() }

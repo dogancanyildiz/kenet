@@ -807,6 +807,7 @@ Halkanın uçları tam yarım dairedir: `Capsule(style: .circular)`. Oranlar `Su
 |---|---|---|
 | Ayarlar rozet kartı | `40 pt` | `64 pt` |
 | Destek sayfası, kazanılmış rozet | `84 pt` | `120 pt` |
+| Mac kenar çubuğu, hızlı giriş kartı | `24 pt` | Sabit |
 | Destek sayfası, destek satırının başı | `28 pt` | `56 pt` |
 
 Üç ölçü de gövde yazısıyla büyür (`@ScaledMetric`) ve tavanında durur. Satır başındaki rozet o desteğin kazandırdığı seviyeyi çizer; çizim kazanılmış rozetle aynıdır.

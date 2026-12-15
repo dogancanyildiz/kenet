@@ -2,10 +2,19 @@ import SwiftUI
 
 #if os(macOS)
     /// Bottom of the Mac sidebar: large "+", "Hızlı giriş", and the registered global shortcut.
-    /// Tapping opens the quick-entry panel (`MacQuickEntryController`).
+    /// Tapping opens the quick-entry panel (`MacQuickEntryController`). An earned badge sits at
+    /// the card's end, small; the Settings support tab names it.
     struct MacSidebarQuickEntryCard: View {
         @Environment(\.macQuickEntry) private var quickEntry
         @Environment(\.locale) private var locale
+        /// Nil where no store is wired in (previews, tests): no badge.
+        @Environment(SupportService.self) private var support: SupportService?
+
+        /// The one badge shown here: the supporter's level when there is one, else the test team's.
+        static func badge(supporter: SupportTier?, isTester: Bool) -> SupportBadgeKind? {
+            if let supporter { return .supporter(supporter) }
+            return isTester ? .tester : nil
+        }
 
         var body: some View {
             Button {
@@ -26,6 +35,11 @@ import SwiftUI
                             .foregroundStyle(Color.ink.secondaryText)
                     }
                     Spacer(minLength: 0)
+                    if let support, let kind = Self.badge(supporter: support.supporterLevel, isTester: support.isTester) {
+                        // Thanks only, no control: the button's label stays "Hızlı giriş".
+                        SupportBadgeView(kind: kind, side: 24)
+                            .accessibilityHidden(true)
+                    }
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -43,6 +57,7 @@ import SwiftUI
             .accessibilityIdentifier("sidebar.quickEntry")
             .accessibilityLabel("Hızlı giriş")
             .accessibilityHint(Text(verbatim: shortcutCaption))
+            .task { await support?.refreshBadges() }
         }
 
         private var shortcutCaption: String {

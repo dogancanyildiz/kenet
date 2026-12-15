@@ -40,9 +40,12 @@ enum InkPinnedMastheadChrome {
 
     /// The glow's vertical center in the strip, for a page whose glow is drawn in its scrolled
     /// content (Today): the content starts under the strip and has moved up by `shift`, so the
-    /// strip's glow continues the content's without a seam.
-    static func glowCenterY(stripHeight: CGFloat, contentHeight: CGFloat, shift: CGFloat) -> CGFloat {
-        stripHeight + InkGlowChrome.centerY(containerHeight: contentHeight) - shift
+    /// strip's glow continues the content's without a seam. The strip's ground reaches up under
+    /// the window toolbar (`toolbarHeight`), so its glow is measured from the toolbar's top.
+    static func glowCenterY(
+        toolbarHeight: CGFloat = 0, stripHeight: CGFloat, contentHeight: CGFloat, shift: CGFloat
+    ) -> CGFloat {
+        toolbarHeight + stripHeight + InkGlowChrome.centerY(containerHeight: contentHeight) - shift
     }
 }
 
@@ -115,6 +118,8 @@ private struct InkPinnedMastheadModifier<Masthead: View>: ViewModifier {
     /// Read only for a glowing page: the content's height and how far it has moved up.
     @State private var scroll = GlowScroll()
     @State private var stripHeight: CGFloat = 0
+    /// The window toolbar over the strip; a glowing strip draws its ground under it too.
+    @State private var toolbarHeight: CGFloat = 0
 
     private struct GlowScroll: Equatable {
         var contentHeight: CGFloat = 0
@@ -147,7 +152,9 @@ private struct InkPinnedMastheadModifier<Masthead: View>: ViewModifier {
                         } action: {
                             stripHeight = $0
                         }
-                        .background { stripBackground }
+                        // The ground reaches up under the window toolbar, which draws none of its own:
+                        // content scrolled up never shows there.
+                        .background { stripBackground.ignoresSafeArea(.container, edges: .top) }
                         .overlay(alignment: .bottom) {
                             if isScrolled { InkScrollEdgeLine() }
                         }
@@ -155,19 +162,26 @@ private struct InkPinnedMastheadModifier<Masthead: View>: ViewModifier {
                         // around the page (`screen.tasks`) does not replace its controls' own.
                         .accessibilityElement(children: .contain)
                 }
+                .onGeometryChange(for: CGFloat.self) {
+                    $0.safeAreaInsets.top
+                } action: {
+                    toolbarHeight = $0
+                }
         } else {
             content
         }
     }
 
-    /// Opaque paper, so content never shows through; on a glowing page the glow over it.
+    /// Opaque paper, so content never shows through; on a glowing page the glow over it, reaching
+    /// up under the window toolbar, which draws no ground of its own (``View/inkPage()``).
     private var stripBackground: some View {
         Color.ink.paper
             .overlay {
                 if glow {
                     InkGlowLayer(
                         centerY: InkPinnedMastheadChrome.glowCenterY(
-                            stripHeight: stripHeight, contentHeight: scroll.contentHeight, shift: scroll.shift))
+                            toolbarHeight: toolbarHeight, stripHeight: stripHeight,
+                            contentHeight: scroll.contentHeight, shift: scroll.shift))
                 }
             }
             .clipped()

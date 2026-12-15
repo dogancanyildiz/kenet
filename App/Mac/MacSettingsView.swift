@@ -216,11 +216,11 @@
                         .tag(tab)
                 }
             }
-            .toolbarBackground(Color.ink.paper, for: .windowToolbar)
-            .toolbarBackground(.visible, for: .windowToolbar)
             .background(SettingsWindowConfigurator())
             .inkToggle()
             .inkPage()
+            // Settings pages scroll under the tab bar: the toolbar keeps its paper here.
+            .environment(\.inkBareWindowToolbar, false)
             .frame(
                 minWidth: InkSpacing.macSettingsMinWidth,
                 minHeight: InkSpacing.macSettingsMinHeight)

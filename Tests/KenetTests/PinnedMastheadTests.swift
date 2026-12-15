@@ -34,6 +34,10 @@ struct PinnedMastheadTests {
         let content = InkGlowChrome.centerY(containerHeight: 1400)
         #expect(InkPinnedMastheadChrome.glowCenterY(stripHeight: 90, contentHeight: 1400, shift: 0) == 90 + content)
         #expect(InkPinnedMastheadChrome.glowCenterY(stripHeight: 90, contentHeight: 1400, shift: 50) == 40 + content)
+        // The strip's ground reaches up under the toolbar: the center moves down by its height.
+        #expect(
+            InkPinnedMastheadChrome.glowCenterY(toolbarHeight: 52, stripHeight: 90, contentHeight: 1400, shift: 50)
+                == 92 + content)
         // A short day: the content's own height sets the center, as in the content glow.
         #expect(
             InkPinnedMastheadChrome.glowCenterY(stripHeight: 90, contentHeight: 500, shift: 0)

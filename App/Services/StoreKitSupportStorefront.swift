@@ -178,7 +178,9 @@ enum SystemTesterProbe {
         #else
             SupportSigningProfile.isLocalMacBuild(
                 profile: try? Data(
-                    contentsOf: Bundle.main.bundleURL.appendingPathComponent("Contents/embedded.provisionprofile")))
+                    contentsOf: Bundle.main.bundleURL.appendingPathComponent("Contents/embedded.provisionprofile")),
+                hasStoreReceipt: FileManager.default.fileExists(
+                    atPath: Bundle.main.bundleURL.appendingPathComponent("Contents/_MASReceipt/receipt").path))
         #endif
     }
 }

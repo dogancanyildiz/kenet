@@ -1703,7 +1703,7 @@ Uygulama satın almayı hiçbir yere yazmaz: dosyaya, indekse ve UserDefaults'a 
 | `AppTransaction.shared` hata atmaz | StoreKit | Mağazanın vermediği kopya, hesapsız cihaz. Sonraki açılış yeniden sorar |
 | Ortam `sandbox`; sonuç `.verified` ya da `.unverified` | `AppTransaction.environment` | Mağaza (`production`), Xcode yerel mağazası (`xcode`), bilinmeyen ortam |
 | iOS: `embedded.mobileprovision` yok | Uygulama paketi | Geliştirme ve ad hoc yapısı |
-| Mac: `Contents/embedded.provisionprofile` var ve okunur | Uygulama paketi | Profilsiz ya da okunamayan yapı |
+| Mac: profil yoksa `Contents/_MASReceipt/receipt` var; profil varsa okunur | Uygulama paketi | Profilsiz ve makbuzsuz yapı (Developer ID), okunamayan profil. TestFlight ve App Store kopyasında profil yoktur, makbuz vardır |
 | Mac: profilde `ProvisionedDevices` yok | Profil | Geliştirme imzalı yapı: `install-mac.sh` |
 | Mac: profilde `ProvisionsAllDevices` doğru değil | Profil | Developer ID yapısı |
 | Mac: profilde `get-task-allow` doğru değil | Profil | Hata ayıklamaya açık yapı |

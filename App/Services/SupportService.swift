@@ -112,15 +112,17 @@ enum SupportSigningProfile {
     static func isLocalPhoneBuild(hasEmbeddedProfile: Bool) -> Bool { hasEmbeddedProfile }
 
     /// Mac: `profile` is the content of `Contents/embedded.provisionprofile`, nil when the file
-    /// is missing. A TestFlight copy always carries a store distribution profile, and that one
-    /// lists no devices. Local when the profile:
-    /// - is missing or unreadable (Developer ID without a profile, ad hoc, a format this build
-    ///   cannot read: the badge is not given on a guess),
+    /// is missing. A TestFlight copy carries no profile: the store re-signs it and leaves a store
+    /// receipt (`Contents/_MASReceipt`) instead (measured, 1.0.1 build 261215.163833). Local when:
+    /// - the profile is missing and there is no store receipt (Developer ID without a profile),
+    /// - the profile is unreadable (a format this build cannot read: the badge is not given on a
+    ///   guess),
     /// - lists devices (`ProvisionedDevices`: development and ad hoc),
     /// - covers every device (`ProvisionsAllDevices`: Developer ID),
     /// - allows a debugger (`get-task-allow`).
-    static func isLocalMacBuild(profile: Data?) -> Bool {
-        guard let profile, let payload = payload(of: profile) else { return true }
+    static func isLocalMacBuild(profile: Data?, hasStoreReceipt: Bool) -> Bool {
+        guard let profile else { return !hasStoreReceipt }
+        guard let payload = payload(of: profile) else { return true }
         if payload["ProvisionedDevices"] != nil { return true }
         if payload["ProvisionsAllDevices"] as? Bool == true { return true }
         let entitlements = payload["Entitlements"] as? [String: Any] ?? [:]

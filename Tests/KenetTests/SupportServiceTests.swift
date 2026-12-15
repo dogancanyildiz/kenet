@@ -686,6 +686,11 @@ extension SupportProductsState {
         return Data([0x30, 0x82, 0x1F, 0x00, 0xFF]) + xml + Data([0x00, 0xA0, 0x82])
     }
 
+    /// A Mac copy that carries the store receipt: only its profile decides.
+    private func isLocalWithReceipt(_ profile: Data?) -> Bool {
+        SupportSigningProfile.isLocalMacBuild(profile: profile, hasStoreReceipt: true)
+    }
+
     @Test func aPhoneBuildIsLocalWhenItCarriesAProfile() {
         #expect(SupportSigningProfile.isLocalPhoneBuild(hasEmbeddedProfile: true))
         #expect(!SupportSigningProfile.isLocalPhoneBuild(hasEmbeddedProfile: false))
@@ -695,37 +700,43 @@ extension SupportProductsState {
         let store = try profile([
             "Platform": ["OSX"], "Entitlements": ["com.apple.application-identifier": "TEAM.app"],
         ])
-        #expect(!SupportSigningProfile.isLocalMacBuild(profile: store))
+        #expect(!isLocalWithReceipt(store))
         let explicit = try profile([
             "ProvisionsAllDevices": false, "Entitlements": ["com.apple.security.get-task-allow": false],
         ])
-        #expect(!SupportSigningProfile.isLocalMacBuild(profile: explicit))
+        #expect(!isLocalWithReceipt(explicit))
     }
 
-    @Test func aMacBuildWithoutAProfileIsLocal() {
-        #expect(SupportSigningProfile.isLocalMacBuild(profile: nil))
+    /// Developer ID without a profile: no store receipt either.
+    @Test func aMacBuildWithoutAProfileOrAStoreReceiptIsLocal() {
+        #expect(SupportSigningProfile.isLocalMacBuild(profile: nil, hasStoreReceipt: false))
+    }
+
+    /// A TestFlight or App Store copy: the store strips the profile and leaves its receipt.
+    @Test func aStoreSignedMacBuildWithoutAProfileIsNotLocal() {
+        #expect(!SupportSigningProfile.isLocalMacBuild(profile: nil, hasStoreReceipt: true))
     }
 
     @Test func aMacBuildWithAnUnreadableProfileIsLocal() throws {
-        #expect(SupportSigningProfile.isLocalMacBuild(profile: Data()))
-        #expect(SupportSigningProfile.isLocalMacBuild(profile: Data("no property list here".utf8)))
-        #expect(SupportSigningProfile.isLocalMacBuild(profile: Data("<?xml version=\"1.0\"?><plist>".utf8)))
+        #expect(isLocalWithReceipt(Data()))
+        #expect(isLocalWithReceipt(Data("no property list here".utf8)))
+        #expect(isLocalWithReceipt(Data("<?xml version=\"1.0\"?><plist>".utf8)))
         let array = try PropertyListSerialization.data(fromPropertyList: ["a"], format: .xml, options: 0)
-        #expect(SupportSigningProfile.isLocalMacBuild(profile: array))
+        #expect(isLocalWithReceipt(array))
     }
 
     @Test func aMacBuildWhoseProfileListsDevicesIsLocal() throws {
-        #expect(SupportSigningProfile.isLocalMacBuild(profile: try profile(["ProvisionedDevices": ["0001"]])))
-        #expect(SupportSigningProfile.isLocalMacBuild(profile: try profile(["ProvisionedDevices": [String]()])))
+        #expect(isLocalWithReceipt(try profile(["ProvisionedDevices": ["0001"]])))
+        #expect(isLocalWithReceipt(try profile(["ProvisionedDevices": [String]()])))
     }
 
     @Test func aMacBuildWhoseProfileCoversEveryDeviceIsLocal() throws {
-        #expect(SupportSigningProfile.isLocalMacBuild(profile: try profile(["ProvisionsAllDevices": true])))
+        #expect(isLocalWithReceipt(try profile(["ProvisionsAllDevices": true])))
     }
 
     @Test func aMacBuildWhoseProfileAllowsADebuggerIsLocal() throws {
         for key in ["com.apple.security.get-task-allow", "get-task-allow"] {
-            #expect(SupportSigningProfile.isLocalMacBuild(profile: try profile(["Entitlements": [key: true]])))
+            #expect(isLocalWithReceipt(try profile(["Entitlements": [key: true]])))
         }
     }
 

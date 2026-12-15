@@ -342,7 +342,7 @@ flowchart TD
 | Yasak içerik | Tehlike rengi, kişi ve konum bağlantısı ve üçüncül metin parıltı bölgesinde durmaz. |
 | Hale | "+" ve gönder düğmesinin çevresindeki ışık parıltı değildir. Hale yalnız birincil ekleme düğmesinde durur: `glowShadow`. |
 
-Parıltı bilgi taşımaz. Kod karşılığı `.inkGlow()` değiştiricisidir; Kontrastı Artır ve Saydamlığı Azalt'ta boş çizer. iPhone sekme kabuğunda `inkRootPageNavigationTitle` parıltıyı kök sayfaya kendisi verir; `inkPage()` parıltıyı kâğıdın üstüne çizer. Kök sayfanın liste satırları saydamdır; alt sayfa ve sheet parıltı almaz.
+Parıltı bilgi taşımaz. Kod karşılığı `.inkGlow()` değiştiricisidir; Kontrastı Artır ve Saydamlığı Azalt'ta boş çizer. iPhone sekme kabuğunda `inkRootPageNavigationTitle` parıltıyı kök sayfaya kendisi verir; `inkPage()` parıltıyı kâğıdın üstüne çizer. Kök sayfanın liste satırları saydamdır; alt sayfa ve sheet parıltı almaz. Mac'te Bugün'ün sabit gün başlığı şeridi parıltının üst kısmını kendi zemininde çizer; içerikteki parıltıyla dikişsiz birleşir (`inkPinnedMasthead(glow:)`).
 
 ## Yazı belirteçleri
 
@@ -805,8 +805,9 @@ Halkanın uçları tam yarım dairedir: `Capsule(style: .circular)`. Oranlar `Su
 
 | Yer | Kenar | Tavan |
 |---|---|---|
-| Hakkında rozet kartı | `40 pt` | `64 pt` |
+| Ayarlar rozet kartı | `40 pt` | `64 pt` |
 | Destek sayfası, kazanılmış rozet | `84 pt` | `120 pt` |
+| Mac kenar çubuğu, hızlı giriş kartı | `24 pt` | Sabit |
 | Destek sayfası, destek satırının başı | `28 pt` | `56 pt` |
 
 Üç ölçü de gövde yazısıyla büyür (`@ScaledMetric`) ve tavanında durur. Satır başındaki rozet o desteğin kazandırdığı seviyeyi çizer; çizim kazanılmış rozetle aynıdır.

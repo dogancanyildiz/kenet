@@ -1092,7 +1092,9 @@ Konumda koordinat, Alanlar kartında bir satırdır. Okuma ekranında harita yok
 |---|---|
 | Pinler | Geçerli koordinatı olan konumlar. Pin boyutu bütün kasadaki çözülen geçiş sayısına (ziyaret) bağlıdır. Konum önerisi yarıçapı pin için gerekli değildir. |
 | İşaretçi | Ziyaret sayısı işaretçinin içindedir. Çizim `design.md` "Ekran başına görünüm" tablosundadır. |
-| Yerleşim | Harita manşetin altında yuvarlak köşeli karttır; tam ekran değildir. İlk görünüm bütün pinleri kenardan ve harita logosundan uzak tutar. |
+| Yerleşim | Harita manşetin altında yuvarlak köşeli karttır; tam ekran değildir. |
+| İlk görünüm | Son ziyaret edilen konumun çevresi, yaklaşık 2 km. Aynı gün iki konum varsa çok ziyaret edilen gelir. Hiçbir konumda ziyaret yoksa görünüm bütün pinleri kenardan ve harita logosundan uzak tutar. |
+| İlk görünüm: konum izni | Konum izni ve etkin konum tercihi varsa ekran açılınca tek ölçüm ister. Ölçüm gelince harita kullanıcının çevresine geçer. Kullanıcı haritayı kaydırdıysa görünüm değişmez. Yeni izin istemez. |
 | Konum kartları | Harita kartının altında yatay kayan şerit; kartlar haritanın üstünde yüzmez. Kart: simge, ad, ziyaret sayısı, son tarih, 12 aylık mini geçiş çubuğu ve ilk ile son ay adı. Karta dokunma pini seçer ve ortaya alır; seçili kartın "Sayfayı aç" eylemi konum ekranını açar. |
 | Dokunma | Pin konum ekranını açar. |
 | Boş durum | Hiçbir konumda koordinat yoksa boş görünüm nedenini söyler: konum izni konumlara koordinat eklemez. Koordinatı olmayan konumları listeler. Satır konum ekranını açar. Kullanıcı koordinatı oradaki Düzenle ile girer. |
@@ -1315,7 +1317,7 @@ Kabuk cihaz türüne bakmaz; yalnız boyut sınıflarına ve genişliğe bakar. 
 | Arama | Mac | Kenar çubuğunun tepesindeki tek alan: "Ara" ve ⌘F. ⌘F alana odak verir; yazılan sorgu Ara sheet'ini sonuçlarla açar. Araç çubuğunda arama düğmesi ve manşet satırlarında arama simgesi yoktur. |
 | Arama istisnası | Mac | Ara sheet'inin içinde açılan not, varlık ve gün ekranında büyüteç durur; büyüteç sonuçlara döndürür. Neden: kenar çubuğunun arama alanı sheet'in arkasında kalır. |
 | Arama | Bölünmüş kabuk | Manşet satırındaki büyüteç. Seçim yokken boş ayrıntı sütununun sağ üstünde de büyüteç durur; gezinme çubuğunda arama düğmesi yoktur. Ara sheet'i form boyutundadır ve yazılım klavyesi sonuçları örtmez; ölçü `design.md` boşluk tablosundadır. |
-| Hızlı giriş kartı | Mac | Kenar çubuğunun altında sabit kart: "Hızlı giriş" ve genel kısayolun adı, örneğin ⌥Space. Karta tıklama hızlı giriş penceresini açar. Kısayol her uygulamadan aynı pencereyi açar. |
+| Hızlı giriş kartı | Mac | Kenar çubuğunun altında sabit kart: "Hızlı giriş" ve genel kısayolun adı, örneğin ⌥Space. Karta tıklama hızlı giriş penceresini açar. Kısayol her uygulamadan aynı pencereyi açar. Kazanılmış rozet kartın sağ ucunda küçük durur: destekçi rozeti varsa o, yoksa test ekibi rozeti. Rozet süstür; VoiceOver okumaz, adı Ayarlar'dadır. |
 | Pencere adı | Mac | Araç çubuğunda başlık yoktur. Pencerenin adı seçili kenar çubuğu girdisidir. |
 | Liste sütunu | Mac, bölünmüş kabuk | Her liste sütunu manşetle başlar: Günlük, Görevler, proje adı, Kişiler / Konumlar, Hedefler. |
 | Liste seçimi | Mac, bölünmüş kabuk | Satıra dokunmak ya da tıklamak satırı seçer ve ayrıntıyı açar; görev kutusu görevi tamamlar. Bölüm ya da süzgeç değişince, görev listeden çıkınca seçim kalkar. Çizim `design.md` "Liste seçimi" bölümündedir. |
@@ -1341,7 +1343,7 @@ Kabuk cihaz türüne bakmaz; yalnız boyut sınıflarına ve genişliğe bakar. 
 
 ## Ayarlar
 
-**Ayarlar'da 8 bölüm var; sıra iki platformda aynıdır.**
+**Ayarlar'da 9 bölüm var; sıra iki platformda aynıdır.**
 
 ```mermaid
 flowchart LR
@@ -1352,6 +1354,7 @@ flowchart LR
     Ayarlar --> TK[Takvim ve Konum]
     Ayarlar --> Kasa[Kasa]
     Ayarlar --> Tan[Tanılama]
+    Ayarlar --> Destekle[Kenet'i destekle]
     Ayarlar --> Hak[Hakkında]
     Giz --> Kilit[Uygulama kilidi]
     Giz --> KH[Kişi hatırlatmaları]
@@ -1360,15 +1363,15 @@ flowchart LR
     Kasa --> Hazirlik[Kasa hazırlığı]
     Tan --> Lisans[Üçüncü taraf lisansları]
     Hak --> Lisans
-    Hak --> Destekle[Kenet'i destekle]
 ```
 
 | Konu | Davranış |
 |---|---|
-| Giriş | iPhone'da Ayarlar, Bugün gün başlığındaki düğmenin açtığı sheet'tir. Mac'te aynı 8 bölüm Settings sekmeleridir; Hızlı giriş ilk sekmedir. |
+| Giriş | iPhone'da Ayarlar, Bugün gün başlığındaki düğmenin açtığı sheet'tir. Mac'te aynı 9 bölüm Settings sekmeleridir; Hızlı giriş ilk sekmedir. |
 | Manşet | Ekran adı ve alt ekran adları manşet olarak listenin içindedir. |
 | Kasa kartı | En üstte durur: kasa konumu (iCloud, Bu cihazda ya da Seçilen klasör) ve dosya sayısı. Karta dokunma Kasa bölümünü açar. |
-| Bölüm satırları | Kasa kartının altında 8 bölüm kart içinde satırdır. Her satırın altındaki kısa satır bölümün durumunu söyler; durumu olmayan bölümde içeriğini söyler. |
+| Rozetler | Kasa kartının altında ayrı kart; kullanıcının rozeti yoksa kart yoktur. Her rozet bir satırdır: çizim ve ad; iki rozet alt alta durur. Satıra dokunma adın altında teşekkürü açar: "Kenet'i destekledin. Teşekkürler." ya da "Kenet'i TestFlight'ta denedin. Teşekkürler." Rozet hiçbir özelliği açmaz. Çizim `design.md` "Rozetler" bölümündedir. Mac'te ana sayfa yoktur: test ekibi rozeti Kenet'i destekle sekmesindedir. |
+| Bölüm satırları | Kasa ve rozet kartlarının altında 9 bölüm kart içinde satırdır. Her satırın altındaki kısa satır bölümün durumunu söyler; durumu olmayan bölümde içeriğini söyler. |
 
 Hiçbir ayar kaybolmaz: iki platformda aynı ayarlar vardır.
 
@@ -1527,13 +1530,10 @@ stateDiagram-v2
 
 | Öğe | Davranış |
 |---|---|
-| Rozetler | Kartın üstünde ayrı kart; kullanıcının rozeti yoksa kart yoktur. Her rozet bir satırdır: çizim ve ad; iki rozet alt alta durur. Rozet hiçbir özelliği açmaz. |
-| Rozet satırı | Satıra dokunma adın altında teşekkürü açar: "Kenet'i destekledin. Teşekkürler." ya da "Kenet'i TestFlight'ta denedin. Teşekkürler." Çizim `design.md` "Rozetler" bölümündedir. |
 | Sürüm | Paketin sürümü ve yapı numarası: `0.9.0 (261118.145009)`. Kullanıcı metni seçip kopyalar. |
 | Gizlilik politikası | Web bağlantısı, Safari'de açılır. Adres uygulama dilini izler: `https://www.kenet.app/gizlilik` ya da `https://www.kenet.app/en/privacy`. |
 | Yardım | Web bağlantısı: `https://www.kenet.app/destek` ya da `https://www.kenet.app/en/support`. Satırın adı "Destek" değildir; "Kenet'i destekle" satırıyla karışmaz. |
 | Üçüncü taraf lisansları | Tanılama'daki lisans alt ekranının aynısı. Mac'te sekmenin içeriğinin yerine geçer; "Hakkında" düğmesi geri döndürür. |
-| Kenet'i destekle | Destek alt ekranını açar. Satır satın alma başlatmaz. Mac'te alt ekran sekmenin içeriğinin yerine geçer; "Hakkında" düğmesi geri döndürür. |
 | Tanıtımı göster | İlk açılış tanıtımını iOS'ta tam ekran, Mac'te sheet açar. Kapanınca Hakkında'ya döner. Bayrağı değiştirmez; her zaman açılır. |
 | Geliştirici | Web bağlantısı, Safari'de açılır: `https://dogancanyildiz.com`. Adres dilden bağımsızdır. |
 | Kaynak kod | Web bağlantısı: herkese açık depo, `https://github.com/dogancanyildiz/kenet`. |
@@ -1547,11 +1547,13 @@ Adresler tek sabittedir: `AppLinks`. Karar: `docs/decisions.md` 2026-10-21 alan 
 
 | Öğe | Davranış |
 |---|---|
+| Yer | Ayarlar'ın kendi bölümüdür: iPhone ve iPad'de ana sayfadaki satır, Mac'te sekme. Satır satın alma başlatmaz. |
 | Açıklama | Bütün özellikler ücretsizdir. Destek gönüllüdür ve hiçbir özelliği açmaz. |
 | Seçenekler | Tek kartta üç satır, bu sırayla: Küçük destek, Orta destek, Büyük destek. Sıra ürün kimliğini izler, fiyatı izlemez. |
 | Satır | Başta o desteğin kazandırdığı destekçi rozeti durur. Ardından uygulamanın kendi adı, sağda mağazanın döndürdüğü yerel fiyat gelir; uygulama fiyat yazmaz. Kullanıcının seviyesi satırlarda ek işaret taşımaz. |
 | Satır: VoiceOver | Rozet süstür: VoiceOver satırı tek öğe okur ve değerde fiyatla rozeti söyler: "₺49,00, tek halkalı destekçi rozeti". |
 | Dokunma | Mağazanın satın alma penceresini açar. Satın alma sürerken üç satır da kapalıdır; dokunulan satır ilerleme gösterir. |
+| Test ekibi rozeti | Yalnız Mac'te, destekçi rozetinin altında satır olarak. iPhone ve iPad'de Ayarlar ana sayfasındadır. |
 | Destekçi rozeti | Açıklamanın altında, ortada. Kullanıcı hiç destek vermediyse yoktur. Altında "Destekçi" yazar. Seviye alınan en yüksek katmandır: küçük tek halka, orta çift halka, büyük çerçeve içinde çift halka. |
 | Başarı | Rozet canlanarak gelir; canlandırma `design.md` "Rozetler" bölümündedir. iPhone ve iPad hafif dokunsal geri bildirim verir. Rozetin altında teşekkür yazar; uygulama başka hiçbir şeyi değiştirmez. |
 | İptal | Ekran ilk hâline döner; bant çıkmaz. |

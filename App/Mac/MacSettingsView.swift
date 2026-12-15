@@ -11,6 +11,7 @@
         case calendarAndLocation
         case vault
         case diagnostics
+        case support
         case about
 
         var title: LocalizedStringResource {
@@ -22,6 +23,7 @@
             case .calendarAndLocation: "Takvim ve Konum"
             case .vault: "Kasa"
             case .diagnostics: "Tanılama"
+            case .support: "Kenet'i destekle"
             case .about: "Hakkında"
             }
         }
@@ -35,6 +37,7 @@
             case .calendarAndLocation: "calendar"
             case .vault: "folder"
             case .diagnostics: "wrench.and.screwdriver"
+            case .support: "heart"
             case .about: "info.circle"
             }
         }
@@ -55,6 +58,7 @@
             case .calendarAndLocation: CalendarAndLocationSettingsView()
             case .vault: MacVaultSettingsPage(store: store)
             case .diagnostics: MacDiagnosticsSettingsPage(store: store)
+            case .support: MacSupportSettingsPage()
             case .about: MacAboutSettingsPage()
             }
         }
@@ -152,18 +156,24 @@
         }
     }
 
-    /// The Hakkında tab. A subpage (licenses, support) replaces the tab's content, as on Tanılama.
-    struct MacAboutSettingsPage: View {
-        private enum Subpage { case licenses, support }
-
+    /// The Kenet'i destekle tab: the support page, with every earned badge on it.
+    struct MacSupportSettingsPage: View {
         @Environment(SupportService.self) private var support: SupportService?
-        @State private var subpage: Subpage?
 
         var body: some View {
-            if let subpage {
+            if let support { SupportSettingsView(service: support) }
+        }
+    }
+
+    /// The Hakkında tab. The licenses subpage replaces the tab's content, as on Tanılama.
+    struct MacAboutSettingsPage: View {
+        @State private var showsLicenses = false
+
+        var body: some View {
+            if showsLicenses {
                 VStack(alignment: .leading, spacing: 0) {
                     Button {
-                        self.subpage = nil
+                        showsLicenses = false
                     } label: {
                         Label("Hakkında", systemImage: "chevron.left")
                     }
@@ -175,22 +185,16 @@
                     .padding(.horizontal, InkSpacing.margin + 8)
                     .padding(.top, 8)
                     .inkPageColumn()
-                    switch subpage {
-                    case .licenses:
-                        ThirdPartyLicensesView()
-                    case .support:
-                        if let support { SupportSettingsView(service: support) }
-                    }
+                    ThirdPartyLicensesView()
                 }
                 .inkPage()
             } else {
-                AboutSettingsView(
-                    openLicenses: { subpage = .licenses }, openSupport: { subpage = .support })
+                AboutSettingsView(openLicenses: { showsLicenses = true })
             }
         }
     }
 
-    /// Mac Settings scene: eight tabs (Hakkında last). Hızlı giriş is first: the keyboard shortcut, then the same
+    /// Mac Settings scene: nine tabs (Hakkında last). Hızlı giriş is first: the keyboard shortcut, then the same
     /// Siri and Shortcuts rows as the iPhone page. The Action Button is not on this tab.
     struct MacSettingsView: View {
         let store: IndexStore

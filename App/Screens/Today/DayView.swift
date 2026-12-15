@@ -231,7 +231,8 @@ struct DayView: View {
         // The stack's own top pad stays under the pinned strip: the gap below the manşet is the same.
         .inkPinnedMasthead(
             mastheadBlock(presented, todayInstant: todayInstant),
-            insets: EdgeInsets(top: 8, leading: InkSpacing.margin, bottom: 0, trailing: InkSpacing.margin)
+            insets: EdgeInsets(top: 8, leading: InkSpacing.margin, bottom: 0, trailing: InkSpacing.margin),
+            glow: isToday
         )
         .inkPage()
         .modifier(TodayDeskColumns(panel: deskPanel(presented: presented, goalModel: goalModel, deskPlan: deskPlan)))

@@ -75,5 +75,12 @@ struct DesignChipLocaleTests {
             let caption = MacSidebarQuickEntryCard.caption(display: "⌃⌥Space", locale: Locale(identifier: identifier))
             #expect(caption == expected)
         }
+
+        /// The sidebar card shows one badge: the supporter's level wins over the test team's.
+        @Test func sidebarCardShowsTheHighestEarnedBadge() {
+            #expect(MacSidebarQuickEntryCard.badge(supporter: nil, isTester: false) == nil)
+            #expect(MacSidebarQuickEntryCard.badge(supporter: nil, isTester: true) == .tester)
+            #expect(MacSidebarQuickEntryCard.badge(supporter: .medium, isTester: true) == .supporter(.medium))
+        }
     #endif
 }

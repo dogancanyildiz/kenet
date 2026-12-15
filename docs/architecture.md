@@ -1665,8 +1665,8 @@ Uzantı `AddEventIntent` çağırmaz: intent uygulamanın `IndexStore` nesnesine
 | `TesterBadgePolicy` | Test ekibi rozetinin koşulu: mağaza ortamı `sandbox`, yapı yerel imzalı değil, simülatör değil, sürüm `1.1.0` öncesi. Saf işlev |
 | `SupportSigningProfile` | Gömülü profilden yapının yerel imzalı olup olmadığını söyler. Saf işlev; kuralı aşağıdaki tablo verir |
 | `SystemTesterProbe` | Koşulun girdilerini okur: `AppTransaction.shared` sonucu ve gömülü profil. DEBUG yapı ve simülatör mağazaya sormaz |
-| `SupportSettingsView` | Ayarlar → Hakkında → Kenet'i destekle alt ekranı |
-| `SupportBadgeView`, `SupportBadgesCard` | Rozet çizimi (SwiftUI şekilleri) ve Hakkında'nın üstündeki rozet kartı |
+| `SupportSettingsView` | Ayarlar → Kenet'i destekle bölümü; Mac'te sekme |
+| `SupportBadgeView`, `SupportBadgesCard` | Rozet çizimi (SwiftUI şekilleri) ve Ayarlar ana sayfasındaki rozet kartı |
 | `Config/Support.storekit` | Yerel StoreKit yapılandırması: üç tüketilebilir ürün, Türkiye mağazası, `49`, `99`, `249` TL |
 
 ```mermaid

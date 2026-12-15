@@ -179,7 +179,7 @@
                 table == [
                     "Hızlı giriş|square.and.pencil", "settings.appearance.title|circle.lefthalf.filled",
                     "Gizlilik|lock", "Bildirimler|bell", "Takvim ve Konum|calendar", "Kasa|folder",
-                    "Tanılama|wrench.and.screwdriver", "Hakkında|info.circle",
+                    "Tanılama|wrench.and.screwdriver", "Kenet'i destekle|heart", "Hakkında|info.circle",
                 ])
         }
 
@@ -409,6 +409,7 @@
                 .environment(CalendarService(source: IdleCalendarSource()))
                 .environment(LocationService(source: FakeLocationSource(), defaults: defaults.defaults))
                 .environment(lock)
+                .environment(SupportService(storefront: InMemorySupportStorefront()))
                 .environment(\.locale, locale)
         }
 

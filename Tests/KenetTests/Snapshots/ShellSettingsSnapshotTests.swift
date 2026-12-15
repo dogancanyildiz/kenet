@@ -242,19 +242,20 @@ struct EntryPointSettingsTests {
         "Takvim ve Konum|calendar",
         "Kasa|folder",
         "Tanılama|wrench.and.screwdriver",
+        "Kenet'i destekle|heart",
         "Hakkında|info.circle",
     ]
 
-    @Test func phoneSettingsHasEightSectionsInTheDocumentedOrder() {
+    @Test func phoneSettingsHasNineSectionsInTheDocumentedOrder() {
         let table = SettingsSection.allCases.map { "\($0.title.key)|\($0.symbol)" }
-        #expect(SettingsSection.allCases.count == 8)
+        #expect(SettingsSection.allCases.count == 9)
         #expect(table == Self.sectionOrder)
     }
 
     #if os(macOS)
-        @Test func macSettingsHasEightTabsInTheDocumentedOrder() {
+        @Test func macSettingsHasNineTabsInTheDocumentedOrder() {
             let table = MacSettingsTab.allCases.map { "\($0.title.key)|\($0.systemImage)" }
-            #expect(MacSettingsTab.allCases.count == 8)
+            #expect(MacSettingsTab.allCases.count == 9)
             #expect(table == Self.sectionOrder)
         }
     #endif

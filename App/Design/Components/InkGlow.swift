@@ -100,6 +100,9 @@ extension EnvironmentValues {
 /// `shift` so it follows scrolled content.
 struct InkGlowLayer: View {
     var shift: CGFloat = 0
+    /// A vertical center given by the caller (the pinned strip continuing a content glow);
+    /// otherwise the center follows the container's height and `shift`.
+    var centerY: CGFloat?
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -109,7 +112,7 @@ struct InkGlowLayer: View {
             GeometryReader { geo in
                 let center = CGPoint(
                     x: geo.size.width * InkGlowChrome.centerXFraction,
-                    y: InkGlowChrome.centerY(containerHeight: geo.size.height) - shift)
+                    y: centerY ?? InkGlowChrome.centerY(containerHeight: geo.size.height) - shift)
                 EllipticalGradient(
                     stops: [
                         .init(

@@ -287,7 +287,7 @@ Tam uygulama akışı için XCUITest dumanı kalır. CI dumanı `-only-testing:K
 
 | İş | Runner | Adımlar | Ne zaman |
 |---|---|---|---|
-| Değişen dosyalar | Linux | Belge PR'ı mı: `.github/scripts/ci-changes.py` | Her zaman |
+| Değişen dosyalar | Linux | Belge PR'ı mı: `.github/scripts/ci-changes.py`. Ağaç daha önce sınandı mı: `.github/scripts/ci-tree-tested.py` | Her zaman |
 | Biçim ve kurallar | Linux kabı, Swift 6.4 | `swift format lint`, dört denetim betiği (`check-docs.sh` kaynak–katalog denetimini de çalıştırır), görüntü tavanı denetimi (`check-snapshot-budget.sh`), CI betiklerinin testleri (`test-record-snapshots.py` hariç; CI onu koşmaz) | Her zaman; belge PR'ında da |
 | Core (Linux) | Linux kabı, Swift 6.4 | `swift test` | Belge dışı her koşu |
 | Uygulama (macOS ve Core) | macOS | Core `swift test` yalnız Darwin dalı olan kümeler (tamamı Linux'ta), ölçek bütçesi, Mac testleri `TZ=UTC`, Mac testleri `TZ=Pacific/Auckland` (PR'da yalnız `timezone-suites.sh` kümeleri, `dev`'e itmede tam) | Belge dışı her koşu; ölçek bütçesi yalnız `dev` itmesinde koşar ve düşse de iş geçer |
@@ -295,7 +295,7 @@ Tam uygulama akışı için XCUITest dumanı kalır. CI dumanı `-only-testing:K
 | Uygulama (iPhone arayüz) | macOS | Derle, iPhone simülatörünü aç, arayüz akışı (`KenetUITests`, `ui-audit-suites.sh` kümeleri hariç) | Belge dışı her koşu |
 | Uygulama (iPhone arayüz denetimi) | macOS | Derle, iPhone simülatörünü aç, iPhone'a özgü erişilebilirlik denetimi kümeleri (`.github/scripts/ui-audit-suites.sh --iphone`: adı `AccessibilityUITests` ya da `AuditUITests` ile biten sınıflar, iPad'in koştuğu ortak küme hariç) | Belge dışı her koşu |
 | Uygulama (iPad) | macOS | Derle, iPad simülatörünü aç, iPad görüntü kümeleri (`--pad`), ortak erişilebilirlik denetimi (`ui-audit-suites.sh --shared`: `AccessibilityAuditUITests`, yatay) | Belge dışı her koşu |
-| ci | Linux | Bütün işlerin sonucu: `.github/scripts/ci-gate.py` | PR'da her zaman; `dev`'e itmede koşu iptal edilmediyse |
+| ci | Linux | Bütün işlerin sonucu: `.github/scripts/ci-gate.py`. Hiçbir işi atlanmamış yeşil koşu `ci-tree-<ağaç>` işaretini yükler (14 gün) | PR'da her zaman; `dev`'e itmede koşu iptal edilmediyse |
 | `testflight-check` (ayrı iş akışı, iki iş) | macOS | İmzasız arşiv ve paket denetimi: iOS işi `sh .github/scripts/testflight.sh --check`, Mac işi `--check --mac`. Yükleme yapmaz. Arşiv düşerse günlüğü yükler | `dev`'e her itmede; `KENET_CD_ON_PUSH` açıksa atlanır |
 | `testflight` (ayrı iş akışı, CD) | macOS | İmzalı arşiv, aynı paket denetimi ve TestFlight yüklemesi: `testflight.sh --ci`. Platform girdisi `ios` (varsayılan) ya da `mac`. Ayrıntı: [CI'dan TestFlight (CD)](#cidan-testflight-cd) | Elle; `dev`'e itmede yalnız depo değişkeni `KENET_CD_ON_PUSH=true` ise |
 | `mac-snapshots` (ayrı iş akışı) | macOS | Yalnız Mac görüntü kümeleri (`snapshot-suites.sh --mac`; adında `Duo` geçen küme hariç), `SNAPSHOT_TESTING_RECORD=never`. Kapı değildir; düşerse farkları `mac-snapshot-diffs` olarak yükler. Referanslar CI'da kaydedilir (`record-snapshots target=mac`) | Haftada bir (pazartesi 05:00 UTC) ve elle |
@@ -317,8 +317,8 @@ Tam uygulama akışı için XCUITest dumanı kalır. CI dumanı `-only-testing:K
 | Koşu | macOS işi |
 |---|---|
 | `dev`'e açılan PR | 5 |
-| `main` PR'ı | 6: CodeQL `swift` işiyle |
-| `dev` itmesi | 7: iki TestFlight denetimiyle (iOS ve Mac arşivi) |
+| `main` PR'ı | 6: CodeQL `swift` işiyle; ağaç sınandıysa 1 (yalnız CodeQL) |
+| `dev` itmesi | 7: iki TestFlight denetimiyle (iOS ve Mac arşivi); ağaç PR'da sınandıysa 3 (Mac işi ve iki denetim) |
 
 **Varsayım:** GitHub aynı anda en çok beş macOS işi koşturur; fazlası sıra bekler.
 
@@ -344,9 +344,21 @@ Tam uygulama akışı için XCUITest dumanı kalır. CI dumanı `-only-testing:K
 **Belge PR'ı.** Yalnız belge değiştiren PR'da CI Core ve uygulama işlerini atlar. Belge yolları: `docs/**`, kökteki `*.md`, `LICENSE`.
 
 - Kararı `.github/scripts/ci-changes.py` verir; bilinmeyen her yol koddur.
-- `dev`'e itmede atlama yoktur.
+- `dev`'e itmede belge atlaması yoktur.
 - Zorunlu `ci` denetimi atlanan işi yalnız bu durumda başarı sayar.
 - Düşen ya da iptal olan işi hiçbir zaman başarı saymaz: `.github/scripts/ci-gate.py`.
+
+**Sınanmış ağaç.** Aynı ağaç daha önce tam ve yeşil sınandıysa CI ağır işleri atlar.
+
+| Durum | Koşan işler |
+|---|---|
+| Squash sonrası `dev` itmesi, PR güncelken | Değişen dosyalar, Biçim ve kurallar, Mac işi (tam Auckland kümesi ve ölçek bütçesi itmeye özgü) |
+| `dev`'den `main`'e sürüm PR'ı, `main` `dev`'in atasıyken | Değişen dosyalar, Biçim ve kurallar |
+| İşaret yok ya da okunamadı | Hepsi |
+
+- İşareti `ci` işi kapıdan sonra yükler; yalnız hiçbir işi atlanmamış yeşil koşu yükler.
+- Yalnız bu deponun dalından gelen, süresi dolmamış işaret sayılır; çatal PR'ın işareti sayılmaz.
+- Ağaç kimliği kaynağı, testleri ve iş akışını kapsar. Geri alma: `ci.yml` iş koşullarından `tested` şartını sil.
 
 **İptal kuralı:** Art arda birleştirmede `concurrency` önceki `dev` koşusunu iptal eder.
 
@@ -531,6 +543,7 @@ flowchart LR
 | `check-team-id.sh` | Belgelerde gerçek takım kimliği arar | CI "Biçim ve kurallar"; elle |
 | `ci-changes.py` | Değişen dosyaların tamamı belge mi, onu söyler | CI "Değişen dosyalar" |
 | `ci-gate.py` | Zorunlu `ci` denetiminin kararını verir | CI `ci` işi |
+| `ci-tree-tested.py` | Ağaç daha önce tam ve yeşil sınandı mı, işaret artifact'ından söyler | CI "Değişen dosyalar" |
 | `install-mac.sh` | Mac uygulamasını temiz kopyadan Release derler ve `/Applications` altına kurar | Elle |
 | `ios-test-diagnostics.sh` | Asılan iOS test adımının süreç ve yığın örneklerini toplar | CI: iPhone işi, birim testleri adımı |
 | `pick-simulator.sh` | En eski kurulu iOS runtime'ındaki aygıtı kimliğiyle seçer | `.github/actions/ios-build`, `record-screen-snapshots.sh`, `screen-tour.sh`; elle |

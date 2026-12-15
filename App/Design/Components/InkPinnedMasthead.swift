@@ -142,7 +142,11 @@ private struct InkPinnedMastheadModifier<Masthead: View>: ViewModifier {
                     masthead
                         .frame(maxWidth: columnWidth, alignment: .leading)
                         .frame(maxWidth: .infinity)
-                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { stripHeight = $0 }
+                        .onGeometryChange(for: CGFloat.self) {
+                            $0.size.height
+                        } action: {
+                            stripHeight = $0
+                        }
                         .background { stripBackground }
                         .overlay(alignment: .bottom) {
                             if isScrolled { InkScrollEdgeLine() }

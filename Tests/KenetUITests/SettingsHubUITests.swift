@@ -18,8 +18,8 @@ final class SettingsHubUITests: XCTestCase {
 
     /// `SettingsSection` raw values, in the hub's order.
     private let sections = [
-        "quickEntry", "appearance", "privacy", "notifications", "calendarAndLocation", "vault", "diagnostics", "support",
-        "about",
+        "quickEntry", "appearance", "privacy", "notifications", "calendarAndLocation", "vault", "diagnostics",
+        "support", "about",
     ]
 
     @MainActor

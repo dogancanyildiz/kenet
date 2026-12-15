@@ -35,7 +35,9 @@ import SwiftUI
                             .foregroundStyle(Color.ink.secondaryText)
                     }
                     Spacer(minLength: 0)
-                    if let support, let kind = Self.badge(supporter: support.supporterLevel, isTester: support.isTester) {
+                    if let support,
+                        let kind = Self.badge(supporter: support.supporterLevel, isTester: support.isTester)
+                    {
                         // Thanks only, no control: the button's label stays "Hızlı giriş".
                         SupportBadgeView(kind: kind, side: 24)
                             .accessibilityHidden(true)

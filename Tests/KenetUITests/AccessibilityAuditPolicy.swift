@@ -170,8 +170,11 @@ enum AccessibilityAuditPolicy {
         var navigationBar: CGRect?
         /// Every navigation bar and toolbar.
         var bars: [CGRect] = []
-        /// Visible frames of presented sheets: the sheet's list carries a `sheet.*` identifier.
+        /// Visible frames of presented sheets: the sheet's list carries a `sheet.*` identifier. The
+        /// Settings hub is a sheet too (``sheetLists``): on iPad its last row is cut by the sheet's edge.
         var sheets: [CGRect] = []
+        /// Sheet lists whose identifier names the screen rather than `sheet.*` (other tests find them by it).
+        static let sheetLists: Set<String> = ["screen.settings"]
 
         @MainActor
         init(_ root: XCUIElementSnapshot?) {
@@ -179,7 +182,9 @@ enum AccessibilityAuditPolicy {
             var windowFound = false
             var stack = [root]
             while let node = stack.popLast() {
-                if node.identifier.hasPrefix("sheet.") { sheets.append(node.frame) }
+                if node.identifier.hasPrefix("sheet.") || Self.sheetLists.contains(node.identifier) {
+                    sheets.append(node.frame)
+                }
                 switch node.elementType {
                 case .window where !windowFound:
                     window = node.frame

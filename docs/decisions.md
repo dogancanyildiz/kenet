@@ -451,6 +451,7 @@ Numaralar eski listenin numaralarıdır; kapanan soruların numaraları boş kal
 | 2026-10-22 | Graph'ta iki varlık yalnız aynı blokta birlikte geçince bağlanır (`GraphCooccurrence`) | Yerine geçen: 2026-10-30: birlikte geçme kenarı yoktur; varlıklar yalnız güne ve açık bağla bağlanır |
 | 2026-10-22 | Graph'ta paragraf bloğu segmentlere bölünür (`ParagraphSegments`) | Yerine geçen: 2026-10-30: Graph bloklara bakmaz; `ParagraphSegments` silindi |
 | 2026-10-30 | `SyncPolicy.mergesDayCopies` bayrağı varsayılan kapalıdır | Yerine geçen: 2026-11-09: gün kopyası birleştirmesi varsayılan açıktır |
+| 2026-12-16 | CI aynı ağacı ikinci kez sınamaz: yeşil ve tam koşu `ci-tree-<ağaç>` işaretini bırakır; işaret varsa ağır işler atlanır, `dev` itmesinde yalnız Mac işi koşar. Mac UTC adımı sınırı 25 dk, Mac işi 45 dk. Önceki değer: her koşu her işi koşar; adım 20, iş 35 dk. Geri alma: bu değişikliğin `dev` commit'ini `git revert` ile geri al | 1.0.1 sürüm PR'ında aynı commit üç kez aynı anda sınandı; macOS işleri 13–37 dk sıra bekledi ve Mac adımı yük altında 20 dk sınırını aştı (testler geçmişti) |
 
 Arşiv satırı kararın özünü ve yerine geçen kararın tarihini taşır. Tam metin git geçmişindedir.
 

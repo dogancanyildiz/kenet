@@ -12,18 +12,26 @@ concurrency:
 
 permissions:
   contents: read
+  # "Değişen dosyalar" işi sınanmış ağaç işaretini (artifact) arar.
+  actions: read
 
 jobs:
   # Yalnız belge değiştiren PR'da Core ve uygulama işleri atlanır; "Biçim ve kurallar" her zaman
   # koşar. Karar .github/scripts/ci-changes.py betiğindedir: dar bir belge listesi dışındaki her
-  # yol koddur, emin olunamayan her durumda her şey koşar. dev'e itmede atlama yoktur: art arda
-  # birleştirmelerde önceki koşu iptal edilir (concurrency), son koşu ağacın tamamını sınamalıdır.
+  # yol koddur, emin olunamayan her durumda her şey koşar. dev'e itmede belge atlaması yoktur: art
+  # arda birleştirmelerde önceki koşu iptal edilir (concurrency), son koşu ağacın tamamını sınamalıdır
+  # (ağaç daha önce sınanmadıysa).
+  # Aynı ağaç daha önce tam ve yeşil sınandıysa (ci-tree-tested.py; squash sonrası dev itmesi,
+  # dev'den main'e sürüm PR'ı) ağır işler atlanır; dev itmesinde yalnız Mac işi itmeye özgü adımları
+  # için koşar. Ağaç aynıysa kaynak, testler ve iş akışı da aynıdır.
   changes:
     name: Değişen dosyalar
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       docs_only: ${{ steps.detect.outputs.docs_only }}
+      tested: ${{ steps.tested.outputs.tested }}
+      tree: ${{ steps.tested.outputs.tree }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -45,13 +53,26 @@ jobs:
           [ "$result" = "docs_only=true" ] || result="docs_only=false"
           echo "$result"
           echo "$result" >> "$GITHUB_OUTPUT"
+      - name: Ağaç daha önce sınandı mı
+        id: tested
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          REPOSITORY_ID: ${{ github.repository_id }}
+        run: |
+          tree=$(git rev-parse 'HEAD^{tree}')
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
+          result=$(TREE="$tree" python3 -I .github/scripts/ci-tree-tested.py | tail -n 1) || result="tested=false"
+          [ "$result" = "tested=true" ] || result="tested=false"
+          echo "$result"
+          echo "$result" >> "$GITHUB_OUTPUT"
 
   # Linux'ta derleme, Core'un Apple çerçevelerinden bağımsız kalmasını zorlar:
   # SwiftUI, UIKit gibi modüller orada yoktur, import edilirse derleme düşer.
   core-linux:
     name: Core (Linux)
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.tested != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     container:
@@ -85,9 +106,9 @@ jobs:
   app-macos:
     name: Uygulama (macOS ve Core)
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: needs.changes.outputs.docs_only != 'true' && (needs.changes.outputs.tested != 'true' || github.event_name == 'push')
     runs-on: macos-26
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - name: Xcode
@@ -133,7 +154,8 @@ jobs:
       - name: macOS testleri (UTC)
         id: mac_utc
         if: ${{ !cancelled() && steps.project.outcome == 'success' }}
-        timeout-minutes: 20
+        # Derleme dahil; yüklü runner'da 20 dk aşıldı (2026-12-15, testler geçmişti).
+        timeout-minutes: 25
         env:
           TEST_RUNNER_KENET_REQUIRE_AX: "1"
           TZ: UTC
@@ -185,7 +207,7 @@ jobs:
   app-iphone:
     name: Uygulama (iPhone)
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.tested != 'true'
     runs-on: macos-26
     timeout-minutes: 40
     steps:
@@ -313,7 +335,7 @@ jobs:
   app-iphone-ui:
     name: Uygulama (iPhone arayüz)
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.tested != 'true'
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -370,7 +392,7 @@ jobs:
   app-iphone-audit:
     name: Uygulama (iPhone arayüz denetimi)
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.tested != 'true'
     runs-on: macos-26
     timeout-minutes: 25
     steps:
@@ -425,7 +447,7 @@ jobs:
   app-ipad:
     name: Uygulama (iPad)
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.tested != 'true'
     runs-on: macos-26
     timeout-minutes: 35
     steps:
@@ -555,6 +577,7 @@ jobs:
         run: |
           python3 .github/scripts/test-ci-changes.py
           python3 .github/scripts/test-ci-gate.py
+          python3 -I .github/scripts/test-ci-tree-tested.py
           python3 .github/scripts/test-case-durations.py
           python3 -I .github/scripts/test-a11y-issues.py
           python3 -I .github/scripts/test-check-catalog-keys.py
@@ -564,7 +587,8 @@ jobs:
   # düşen ya da iptal olan iş hiçbir zaman; argümandaki işlerin atlanmasına hiç izin yoktur.
   # PR'da her zaman koşar: iptal edilen PR koşusu kırmızı kalır, birleşme kapısı kapanır. dev'e
   # itmede koşu iptal edildiyse (yeni birleşme önceki koşuyu concurrency ile keser) koşmaz: iptal
-  # kırmızı değil gri görünür. dev itmesini ruleset denetlemez; son koşu ağacın tamamını sınar.
+  # kırmızı değil gri görünür. dev itmesini ruleset denetlemez; son koşu ağacın tamamını sınar ya da
+  # ağacın daha önce tam sınandığını işaretten okur.
   ci:
     name: ci
     if: ${{ always() && (github.event_name == 'pull_request' || !cancelled()) }}
@@ -577,4 +601,23 @@ jobs:
         env:
           NEEDS: ${{ toJSON(needs) }}
           DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
+          TREE_TESTED: ${{ needs.changes.outputs.tested }}
         run: python3 .github/scripts/ci-gate.py changes lint
+      # Hiçbir işi atlanmamış yeşil koşu ağacını işaretler; aynı ağaç yeniden gelirse ağır işler atlanır.
+      # İşaret yüklenemezse kapı kırmızı olmaz: işaretsiz sonraki koşu yalnız tam koşar.
+      - name: Sınanan ağacı işaretle
+        if: needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.tested != 'true'
+        continue-on-error: true
+        env:
+          TREE: ${{ needs.changes.outputs.tree }}
+        run: echo "$TREE" > tree.txt
+      - name: Sınanan ağaç işareti
+        if: needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.tested != 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: ci-tree-${{ needs.changes.outputs.tree }}
+          path: tree.txt
+          # Kısa: runner imajı ve araç sürümleri kayarsa aynı ağaç birkaç gün içinde yeniden tam sınanır.
+          retention-days: 5
+          overwrite: true

@@ -11,12 +11,12 @@
 
 | Konu | Değer |
 |---|---|
-| Son güncelleme | `2026-12-08` |
+| Son güncelleme | `2026-12-16` |
 | Aktif aşama | 12 Yayın |
 | Aktif aşamanın işi | "Yayına kalanlar" tablosunun Şart satırları |
 | Birlikte yürüyen | Aşama 8 ve 11'in Şart kutuları Y6, Y7, Y10 kapandı (`2026-12-08`). Y8 yayın sonrası. |
 | Kod işi biten aşamalar | 0–7, 9, 10, 14–17 |
-| Sürüm | `v1.0.0` `main` dalındadır (`2026-12-07`). iOS, Mac ve 3 destek ürünü App Store incelemesindedir (`2026-12-08`). |
+| Sürüm | `v1.0.1` `main` dalındadır (`2026-12-16`, #442). `v1.0.0` `main`'e `2026-12-07` çıktı; iOS, Mac ve 3 destek ürünü App Store incelemesindeydi (`2026-12-08`). |
 | Kullanıcıda bekleyen | Apple'ın App Store incelemesi (Y14). Paid Apps sözleşmesi Active. |
 | Dağıtım kanalı | `main` App Store; `dev` TestFlight. Kullanıcı `2026-11-23` teyit etti. |
 | Mağaza yükleme | İlk `1.0.0` elle. CD (Y29) sonra. |

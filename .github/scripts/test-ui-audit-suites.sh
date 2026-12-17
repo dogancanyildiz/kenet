@@ -29,6 +29,10 @@ final class AccessibilityAuditUITests: XCTestCase {}
 @MainActor final class BarAuditUITests: XCTestCase {}
 final class SmokeUITests: XCTestCase {}
 final class AccessibilityAuditExemptionTests: XCTestCase {}
+final class SettingsHubUITests: XCTestCase {}
+final class CloseDayUITests: XCTestCase {}
+final class OldSettingsHubUITests: XCTestCase {}
+final class CloseDayUITestsExtra: XCTestCase {}
 SWIFT
 cat > "$ui/B.swift" <<'SWIFT'
 // final class GhostAccessibilityUITests: XCTestCase {}
@@ -47,10 +51,12 @@ want="AccessibilityAuditUITests
 BarAuditUITests
 BazAccessibilityUITests
 CAvailableAccessibilityUITests
+CloseDayUITests
 DSubAuditUITests
 EDeeperAccessibilityUITests
 FooAccessibilityUITests
-NamedAuditUITests"
+NamedAuditUITests
+SettingsHubUITests"
 got=$(sh "$script" "$tmp/fake") || fail "sahte depoda çıkış sıfır değil"
 [ "$got" = "$want" ] || { fail "ad kuralı"; printf 'beklenen:\n%s\nalınan:\n%s\n' "$want" "$got"; }
 # Kipler: --shared yalnız ortak kümeyi, --iphone geri kalanı verir; ikisi birlikte tam listedir.
@@ -84,6 +90,10 @@ classes=$(find "$repo/Tests/KenetUITests" -type f -name '*.swift' -exec cat {} +
   | sed -E 's/[[:space:]]*:.*//' | awk '{print $NF}' | sort -u)
 for name in $list; do
   printf '%s\n' "$classes" | grep -qx "$name" || fail "$name Tests/KenetUITests içinde XCTestCase sınıfı değil"
+done
+# Süre dengesiyle taşınan kümeler listede olmalı: sınıf yeniden adlandırılırsa akış işi sessizce uzar.
+for name in CloseDayUITests SettingsHubUITests; do
+  printf '%s\n' "$list" | grep -qx "$name" || fail "$name listede yok (balanced listesini güncelle)"
 done
 flow=$(printf '%s\n' "$classes" | grep -vxF "$list" || true)
 [ -n "$flow" ] || fail "akış işine küme kalmadı"

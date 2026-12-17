@@ -18,9 +18,9 @@ permissions:
 jobs:
   # Yalnız belge değiştiren PR'da Core ve uygulama işleri atlanır; "Biçim ve kurallar" her zaman
   # koşar. Karar .github/scripts/ci-changes.py betiğindedir: dar bir belge listesi dışındaki her
-  # yol koddur, emin olunamayan her durumda her şey koşar. dev'e itmede belge atlaması yoktur: art
-  # arda birleştirmelerde önceki koşu iptal edilir (concurrency), son koşu ağacın tamamını sınamalıdır
-  # (ağaç daha önce sınanmadıysa).
+  # yol koddur, emin olunamayan her durumda her şey koşar. dev'e itmede belge atlaması yalnız itmeden
+  # önceki dev commit'inin itme koşusu yeşilse yapılır: art arda birleştirmelerde önceki koşu iptal
+  # edilir (concurrency), o durumda son koşu ağacın tamamını sınar (ağaç daha önce sınanmadıysa).
   # Aynı ağaç daha önce tam ve yeşil sınandıysa (ci-tree-tested.py; squash sonrası dev itmesi,
   # dev'den main'e sürüm PR'ı) ağır işler atlanır; dev itmesinde yalnız Mac işi itmeye özgü adımları
   # için koşar. Ağaç aynıysa kaynak, testler ve iş akışı da aynıdır.
@@ -43,12 +43,20 @@ jobs:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
         run: |
           result="docs_only=false"
           if [ "$EVENT" = "pull_request" ]; then
             result=$(python3 .github/scripts/ci-changes.py "$BASE" "$HEAD") || result="docs_only=false"
           else
-            echo "Olay $EVENT: atlama yok, her şey koşar."
+            green=$(gh api "repos/$REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$BEFORE&event=push&branch=dev&status=success&per_page=1" --jq .total_count) || green=0
+            if [ "$green" = "1" ]; then
+              result=$(python3 .github/scripts/ci-changes.py "$BEFORE" "$GITHUB_SHA") || result="docs_only=false"
+            else
+              echo "Önceki dev commit'inin yeşil itme koşusu yok: belge atlaması yapılmaz."
+            fi
           fi
           [ "$result" = "docs_only=true" ] || result="docs_only=false"
           echo "$result"
@@ -323,15 +331,17 @@ jobs:
   # simülatörüyle. Tek iş 28 dk sürüyordu ve kritik yoldu (koşu 40385010425: derleme 6,2 + açılış
   # 2,4 + test 18,4 dk; 24 vaka 906 sn). Bölme ad kuralıyla yapılır: .github/scripts/ui-audit-suites.sh
   # denetim kümelerini listeler (adı AccessibilityUITests/AuditUITests ile biten sınıflar); akış işi
-  # bu listeyi -skip-testing ile koşar (~376 sn). Denetim işi listeyi --iphone ile alır: iPad işinin de
+  # bu listeyi -skip-testing ile koşar. Denetim işi listeyi --iphone ile alır: iPad işinin de
   # koştuğu ortak küme (AccessibilityAuditUITests, --shared; 6 vaka ~370 sn) iPhone'da koşmaz, kalan
-  # kümeler -only-testing ile koşar (~185 sn). Ad kuralına uymayan yeni küme akış işine düşer. Yeni açılmış simülatörde ilk koşu yavaştır; iki
+  # kümeler -only-testing ile koşar. Liste süre dengesi için iki küme daha taşır (SettingsHubUITests,
+  # CloseDayUITests; ~5 dk): akış adımı ~17 dk'ya çıkıp 20 dk sınırını aştı (koşu 49762829473).
+  # Ad kuralına uymayan yeni küme akış işine düşer. Yeni açılmış simülatörde ilk koşu yavaştır; iki
   # iş de bu bedeli öder, yine de kısalır. İki iş de PR kapısıdır. Bölmeyle bir PR beş macOS işi
   # tutar, eşzamanlı sınırın tamamı: aynı anda koşan ikinci PR ya da dev itmesindeki iki TestFlight
   # denetimi sıra bekler.
   #
-  # Akış: duman turu, görev satırı, fixture kasası, denetim istisnaları, denetim çağıran öteki
-  # kümeler (CloseDayUITests). Süre ~19 dk (tahmin); iş sınırı ~1,5 katı.
+  # Akış: duman turu, takvim, görev satırı, fixture kasası, denetim istisnaları. Süre ~22 dk
+  # (tahmin: 27 dk - 5 dk); iş sınırı ~1,4 katı.
   app-iphone-ui:
     name: Uygulama (iPhone arayüz)
     needs: changes
@@ -350,7 +360,7 @@ jobs:
         timeout-minutes: 10
         run: xcrun simctl bootstatus "${{ steps.build.outputs.udid }}" -b
       # Test başına sınır (XCTest, dakikaya yuvarlanır): sessiz asılma adımı öldürmek yerine test
-      # adıyla düşer. En uzun akış testi CI'da ~2,2 dk (SmokeUITests 131 sn).
+      # adıyla düşer. En uzun akış testi CI'da ~2,1 dk (CalendarEventUITests 129 sn).
       - name: iOS arayüz akışı
         id: ios_ui
         timeout-minutes: 20
@@ -386,15 +396,15 @@ jobs:
           path: UIFlowTests.xcresult
           retention-days: 7
 
-  # Denetim: yalnız iPhone'a özgü erişilebilirlik denetimi kümeleri (ui-audit-suites.sh --iphone); ortak
-  # küme iPad işinde koşar. Süre ~14 dk (tahmin: 20 dk - 6 dk); iş sınırı ~1,7 katı. En uzun denetim
-  # testi CI'da iPhone'da ~1,2 dk (70 sn), iPad'de ~2,5 dk (141 sn).
+  # Denetim: iPhone'a özgü erişilebilirlik denetimi kümeleri ve süre dengesi için taşınan iki küme
+  # (ui-audit-suites.sh --iphone); ortak küme iPad işinde koşar. Süre ~20 dk (tahmin: 15 dk + 5 dk);
+  # iş sınırı ~1,5 katı. En uzun test CI'da ~2,9 dk (SettingsHubUITests 176 sn).
   app-iphone-audit:
     name: Uygulama (iPhone arayüz denetimi)
     needs: changes
     if: needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.tested != 'true'
     runs-on: macos-26
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - name: Derle
@@ -409,7 +419,7 @@ jobs:
       # Liste boşsa betik düşer: -only-testing verilmezse xcodebuild bütün testleri koşar.
       - name: iOS arayüz denetimi
         id: ios_audit
-        timeout-minutes: 15
+        timeout-minutes: 20
         run: |
           AUDIT=$(sh .github/scripts/ui-audit-suites.sh --iphone)
           sh .github/scripts/xcodebuild-retry.sh "${{ steps.build.outputs.udid }}" test-without-building \
@@ -583,8 +593,8 @@ jobs:
           python3 -I .github/scripts/test-check-catalog-keys.py
 
   # Dal korumasının zorunlu tuttuğu tek denetim. Yol filtresi yoktur; her PR'da koşar.
-  # Karar .github/scripts/ci-gate.py betiğindedir: atlanan iş yalnız belge PR'ında başarı sayılır,
-  # düşen ya da iptal olan iş hiçbir zaman; argümandaki işlerin atlanmasına hiç izin yoktur.
+  # Karar .github/scripts/ci-gate.py betiğindedir: atlanan iş yalnız belge değişikliğinde ya da
+  # sınanmış ağaçta başarı sayılır, düşen ya da iptal olan iş hiçbir zaman; argümandaki işlerin atlanmasına hiç izin yoktur.
   # PR'da her zaman koşar: iptal edilen PR koşusu kırmızı kalır, birleşme kapısı kapanır. dev'e
   # itmede koşu iptal edildiyse (yeni birleşme önceki koşuyu concurrency ile keser) koşmaz: iptal
   # kırmızı değil gri görünür. dev itmesini ruleset denetlemez; son koşu ağacın tamamını sınar ya da

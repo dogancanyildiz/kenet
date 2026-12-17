@@ -287,13 +287,13 @@ Tam uygulama akışı için XCUITest dumanı kalır. CI dumanı `-only-testing:K
 
 | İş | Runner | Adımlar | Ne zaman |
 |---|---|---|---|
-| Değişen dosyalar | Linux | Belge PR'ı mı: `.github/scripts/ci-changes.py`. Ağaç daha önce sınandı mı: `.github/scripts/ci-tree-tested.py` | Her zaman |
+| Değişen dosyalar | Linux | Yalnız belge mi: `.github/scripts/ci-changes.py`. Ağaç daha önce sınandı mı: `.github/scripts/ci-tree-tested.py` | Her zaman |
 | Biçim ve kurallar | Linux kabı, Swift 6.4 | `swift format lint`, dört denetim betiği (`check-docs.sh` kaynak–katalog denetimini de çalıştırır), görüntü tavanı denetimi (`check-snapshot-budget.sh`), CI betiklerinin testleri (`test-record-snapshots.py` hariç; CI onu koşmaz) | Her zaman; belge PR'ında da |
 | Core (Linux) | Linux kabı, Swift 6.4 | `swift test` | Belge dışı her koşu; sınanmış ağaçta atlanır |
 | Uygulama (macOS ve Core) | macOS | Core `swift test` yalnız Darwin dalı olan kümeler (tamamı Linux'ta), ölçek bütçesi, Mac testleri `TZ=UTC`, Mac testleri `TZ=Pacific/Auckland` (PR'da yalnız `timezone-suites.sh` kümeleri, `dev`'e itmede tam) | Belge dışı her koşu; sınanmış ağaçta yalnız `dev` itmesinde koşar. Ölçek bütçesi yalnız `dev` itmesinde koşar ve düşse de iş geçer |
 | Uygulama (iPhone) | macOS | Derle, iPhone simülatörünü aç, birim testleri, iPhone görüntü kümeleri | Belge dışı her koşu; sınanmış ağaçta atlanır |
 | Uygulama (iPhone arayüz) | macOS | Derle, iPhone simülatörünü aç, arayüz akışı (`KenetUITests`, `ui-audit-suites.sh` kümeleri hariç) | Belge dışı her koşu; sınanmış ağaçta atlanır |
-| Uygulama (iPhone arayüz denetimi) | macOS | Derle, iPhone simülatörünü aç, iPhone'a özgü erişilebilirlik denetimi kümeleri (`.github/scripts/ui-audit-suites.sh --iphone`: adı `AccessibilityUITests` ya da `AuditUITests` ile biten sınıflar, iPad'in koştuğu ortak küme hariç) | Belge dışı her koşu; sınanmış ağaçta atlanır |
+| Uygulama (iPhone arayüz denetimi) | macOS | Derle, iPhone simülatörünü aç, iPhone'a özgü erişilebilirlik denetimi kümeleri (`.github/scripts/ui-audit-suites.sh --iphone`: adı `AccessibilityUITests` ya da `AuditUITests` ile biten sınıflar, iPad'in koştuğu ortak küme hariç); süre dengesi için `CloseDayUITests` ve `SettingsHubUITests` | Belge dışı her koşu; sınanmış ağaçta atlanır |
 | Uygulama (iPad) | macOS | Derle, iPad simülatörünü aç, iPad görüntü kümeleri (`--pad`), ortak erişilebilirlik denetimi (`ui-audit-suites.sh --shared`: `AccessibilityAuditUITests`, yatay) | Belge dışı her koşu; sınanmış ağaçta atlanır |
 | ci | Linux | Bütün işlerin sonucu: `.github/scripts/ci-gate.py`. Hiçbir işi atlanmamış yeşil koşu `ci-tree-<ağaç>` işaretini yükler (5 gün) | PR'da her zaman; `dev`'e itmede koşu iptal edilmediyse |
 | `testflight-check` (ayrı iş akışı, iki iş) | macOS | İmzasız arşiv ve paket denetimi: iOS işi `sh .github/scripts/testflight.sh --check`, Mac işi `--check --mac`. Yükleme yapmaz. Arşiv düşerse günlüğü yükler | `dev`'e her itmede; `KENET_CD_ON_PUSH` açıksa atlanır |
@@ -318,7 +318,7 @@ Tam uygulama akışı için XCUITest dumanı kalır. CI dumanı `-only-testing:K
 |---|---|
 | `dev`'e açılan PR | 5 |
 | `main` PR'ı | 6: CodeQL `swift` işiyle; ağaç sınandıysa 1 (yalnız CodeQL) |
-| `dev` itmesi | 7: iki TestFlight denetimiyle (iOS ve Mac arşivi); ağaç PR'da sınandıysa 3 (Mac işi ve iki denetim) |
+| `dev` itmesi | 7: iki TestFlight denetimiyle (iOS ve Mac arşivi); ağaç PR'da sınandıysa 3 (Mac işi ve iki denetim); yalnız belge değiştiyse 2 (iki denetim) |
 
 **Varsayım:** GitHub aynı anda en çok beş macOS işi koşturur; fazlası sıra bekler.
 
@@ -327,8 +327,8 @@ Tam uygulama akışı için XCUITest dumanı kalır. CI dumanı `-only-testing:K
 | Konu | Kural |
 |---|---|
 | Xcode | macOS işleri, `ios-build`, `testflight-check` ve `testflight` Xcode'u `.github/actions/xcode` eylemiyle seçer. Sürümü yalnız bu eylem seçer: Xcode 26.6, macOS 26 imajı. `record-snapshots.yml` PR gövdesi ve `mac-snapshots.yml` yorumu aynı sürümü sabit metinle yineler. Eylem sürümü günlüğe yazar; sürüm imajdan kalkarsa iş açık bir hatayla düşer. |
-| İş bölme | Her `xcodebuild test-without-building` çağrısının kurulum ve ilk açılış için ~3–4 dk sabit maliyeti vardır. Bu yüzden bölme yalnız uzun test adımında kazandırır. iPhone arayüz testleri iki işe bölünür. Bölme ad kuralıyla yapılır (alt klasörler dahil); bölme süre dengesidir, anlam ayrımı değildir. |
-| Ortak denetim kümesi | `AccessibilityAuditUITests` aynı ekranları iPad'de bölünmüş kabukta denetler ve yalnız orada koşar. Denetim çağıran ama adı kurala uymayan kümeler akış işinde koşar. |
+| İş bölme | Her `xcodebuild test-without-building` çağrısının kurulum ve ilk açılış için ~3–4 dk sabit maliyeti vardır. Bu yüzden bölme yalnız uzun test adımında kazandırır. iPhone arayüz testleri iki işe bölünür. Bölme ad kuralıyla yapılır (alt klasörler dahil); bölme süre dengesidir, anlam ayrımı değildir. Akış işi uzarsa küme `ui-audit-suites.sh` içindeki `balanced` listesine eklenir; üçüncü iş açılmaz, çünkü PR beş macOS işinin tamamını tutar. |
+| Ortak denetim kümesi | `AccessibilityAuditUITests` aynı ekranları iPad'de bölünmüş kabukta denetler ve yalnız orada koşar. Adı kurala uymayan ve `balanced` listesinde olmayan kümeler akış işinde koşar. |
 | Seçim testi | `test-ui-audit-suites.sh` üç adımın `run` bloğunu sahte depoda çalıştırır ve `xcodebuild`'e giden seçimi ölçer. iPhone denetimi: ortak küme dışındaki liste (`--iphone`, `-only-testing`). iPad denetimi: yalnız ortak küme (`--shared`). Akış: `KenetUITests` eksi tam liste (`-skip-testing`). Kendi listesi boşsa adım düşer. |
 | Cihaz ailesi | Her iOS işi tek simülatör kullanır. Her iş kendi derlemesini yapar, simülatörü derlemeden sonra açar ve testleri derlemesiz koşar. Ortak başlangıç `.github/actions/ios-build` içindedir; `family` girdisi `iphone` ya da `ipad` alır. |
 | Sıra | Arayüz testleri yeni açılmış simülatörde 2 kattan fazla yavaş koşar. İki arayüz işi de bu bedeli öder ve yine de kısadır. iPhone görüntü adımı önce uygulamayı simülatörden kaldırır: birim testlerinin bıraktığı durum görüntüleri kaydırır. Birim ve görüntü adımları bu yüzden tek `xcodebuild` çağrısında birleşmez. Süreç dili de farklıdır: görüntüler Türkçe çizilir, birim testleri simülatörün dilinde koşar. iPad işinde görüntüler erişilebilirlik denetiminden önce koşar: denetim aygıtı döndürür. Bir test adımı düşse de aynı simülatördeki sonraki adımlar koşar; Core düşse de Mac testleri koşar. |
@@ -341,10 +341,10 @@ Tam uygulama akışı için XCUITest dumanı kalır. CI dumanı `-only-testing:K
 | Erişilebilirlik muafiyeti | Denetimin kabul edilen bulgusu `AccessibilityAuditExemption.all` tablosunda tek satırdır: denetim türü, öğe (kimlik ya da katalog anahtarı) ve gerekçe. Aynı bileşen için var olan kalıp kullanılır; düzeltilmemiş gerçek bulgu `open: true` taşır. |
 | Sonuç paketleri | Test adımı düşünce CI sonuç paketini yükler: `mac-test-results`, `ios-test-results`, `screen-snapshot-diffs`, `ui-flow-results`, `ui-audit-results`, `pad-snapshot-diffs`, `pad-a11y-results`. Haftalık iş akışı `mac-snapshot-diffs` yükler. İptal edilen koşu paket yüklemez. |
 
-**Belge PR'ı.** Yalnız belge değiştiren PR'da CI Core ve uygulama işlerini atlar. Belge yolları: `docs/**`, kökteki `*.md`, `LICENSE`.
+**Belge değişikliği.** Yalnız belge değiştiren PR'da ve `dev` itmesinde CI Core ve uygulama işlerini atlar. Belge yolları: `docs/**`, kökteki `*.md`, `LICENSE`.
 
 - Kararı `.github/scripts/ci-changes.py` verir; bilinmeyen her yol koddur.
-- `dev`'e itmede belge atlaması yoktur.
+- `dev` itmesinde belge atlaması için önceki `dev` commit'inin itme koşusu yeşil olmalıdır. Koşu düştüyse, iptal edildiyse ya da okunamadıysa her iş koşar.
 - Zorunlu `ci` denetimi atlanan işi yalnız bu durumda ya da sınanmış ağaçta başarı sayar.
 - Düşen ya da iptal olan işi hiçbir zaman başarı saymaz: `.github/scripts/ci-gate.py`.
 
@@ -366,6 +366,7 @@ Tam uygulama akışı için XCUITest dumanı kalır. CI dumanı `-only-testing:K
 
 - `ci` işi iptal edilen `dev` koşusunda koşmaz; commit kırmızı yerine gri görünür.
 - Ruleset `dev` itmesini denetlemez; son koşu ağacın tamamını sınar ya da ağacın sınandığını işaretten okur.
+- Belge itmesi önceki yeşil koşuya dayanır.
 - PR'da `ci` her zaman koşar: iptal edilen PR koşusu kırmızı kalır ve birleşme kapısı kapanır.
 
 ### iOS test asılması
@@ -558,7 +559,7 @@ flowchart LR
 | `test-record-snapshots.py` | Mac kayıt iş akışını sahte `xcodebuild` ile sınar | Elle; CI koşmaz |
 | `testflight.sh` | Temiz kopyadan arşivler, paketi denetler ve TestFlight'a ya da (`--store`) mağazaya yükler | CI `testflight-check` ve `testflight` iş akışları; elle |
 | `timezone-suites.sh` | Saat dilimine duyarlı test kümelerini listeler | CI: macOS işi, PR'daki `TZ=Pacific/Auckland` koşusu |
-| `ui-audit-suites.sh` | Erişilebilirlik denetimi kümelerini listeler: kipsiz, `--iphone`, `--shared` | CI: iPhone arayüz, iPhone arayüz denetimi ve iPad işleri |
+| `ui-audit-suites.sh` | Erişilebilirlik denetimi kümelerini ve süre dengesiyle taşınan kümeleri listeler: kipsiz, `--iphone`, `--shared` | CI: iPhone arayüz, iPhone arayüz denetimi ve iPad işleri |
 | `xcodebuild-retry.sh` | iOS test adımını bilinen simülatör altyapı hatasında bir kez yeniden dener | CI: iPhone, iPhone arayüz, iPhone arayüz denetimi ve iPad işleri |
 
 `test-` öneki yalnız betik testlerine ayrılmıştır; `test-*.py` ve `test-*.sh` yalnız testleri seçer. Yeni betik eklersen bu tabloya satır ekle.

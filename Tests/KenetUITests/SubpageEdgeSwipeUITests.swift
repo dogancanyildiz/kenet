@@ -50,6 +50,10 @@ final class SubpageEdgeSwipeUITests: XCTestCase {
     ) {
         let back = app.buttons.matching(identifier: "button.back").firstMatch
         UITestSupport.waitForExistence(back)
+        // The pop gesture refuses to begin while the push still runs; UIKit drops the page
+        // underneath once it ends. On a slow runner an early drag fell to Özetler's period swipe.
+        let origin = UITestSupport.element(in: app, identifier: screen)
+        XCTAssertTrue(origin.waitForNonExistence(timeout: 10), "Alt sayfa geçişi bitmedi", file: file, line: line)
         let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5))
         let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))
         start.press(forDuration: 0.05, thenDragTo: end)

@@ -75,7 +75,7 @@ final class TaskRowTapUITests: XCTestCase {
         row.press(forDuration: 1.2)
         let done = app.buttons.matching(NSPredicate(format: "label == %@", "Bitti")).firstMatch
         XCTAssertTrue(done.waitForExistence(timeout: 10), "the row menu has no \"Bitti\"")
-        done.tap()
+        tapMenuItem(done)
         XCTAssertTrue(row.waitForNonExistence(timeout: 15), "\"Bitti\" in the row menu did not complete the task")
     }
 
@@ -97,9 +97,20 @@ final class TaskRowTapUITests: XCTestCase {
         XCTAssertFalse(
             app.buttons.matching(NSPredicate(format: "label == %@", "Bitti")).firstMatch.exists,
             "the closed row's menu still offers \"Bitti\"")
-        reopen.tap()
+        tapMenuItem(reopen)
         XCTAssertTrue(
             row.waitForNonExistence(timeout: 15), "\"Görevi yeniden aç\" did not take the task out of Tamamlanan")
+    }
+
+    /// Taps a context menu item. On a slow runner the item once stayed highlighted with the
+    /// menu open for 15 s: the touch-up was lost. A second tap is sent only while the menu stays
+    /// open; a broken action still leaves the row in place and fails the caller's check.
+    @MainActor
+    private func tapMenuItem(_ item: XCUIElement) {
+        item.tap()
+        if !item.waitForNonExistence(timeout: 3), item.isHittable {
+            item.tap()
+        }
     }
 
     @MainActor

@@ -56,7 +56,7 @@ Parıltının yeri ve gücü bu yüzden sayıyla tanımlıdır.
 |---|---|
 | 1 | Gezinme sistemde kalır: iPhone'da `TabView`, Mac'te `NavigationSplitView`. Uygulama özel sekme çubuğu yazmaz. |
 | 2 | İçerik katmanında cam etkisi yoktur. Kart opaktır. Parıltı cam değildir: bulanıklık ve saydam katman taşımaz, zemine çizilir. Cam yalnız sistem kromundadır; hızlı giriş kapsülü opak `surface` zeminlidir. |
-| 3 | Açık ve koyu modda yerleşim aynıdır. Koyu birincil tasarım tonudur; uygulama yine sistem görünümünü izler. Uygulamaya özel görünüm anahtarı yoktur. Parıltının gücü moda göre değişir, yeri değişmez. |
+| 3 | Açık ve koyu modda yerleşim aynıdır. Koyu birincil tasarım tonudur; uygulama varsayılan olarak sistem görünümünü izler. Ayarlar → Görünüm cihaz tercihiyle Açık ya da Koyu seçtirir. Parıltının gücü moda göre değişir, yeri değişmez. |
 | 4 | Her renk belirtecinin 4 varyantı vardır: açık, koyu ve ikisinin Kontrastı Artır karşılığı. Gövde ve ikincil metin en az 4,5:1 kontrast taşır; hedef 7:1'dir. İri metin ve denetim sınırları en az 3:1 kontrast taşır. |
 | 5 | Durumu hiçbir zaman yalnız renk, gölge ya da opaklık anlatmaz. Bağlantı renkten başka bir ipucu daha taşır. Devreden görev işaret ve tarih taşır. Tamamlanan görev dolu onay işareti taşır ve metni okunur kalır. Zaman kartının sol çubuğu rengin yanında metin taşır: "14 Eyl'den", "Bitti". |
 | 6 | Devreden görevin tarihi kırmızı değildir; uyarı rengini ve işareti taşır. Kırmızı yalnız gerçek hatayı ve yıkıcı eylemi gösterir. |
@@ -342,7 +342,7 @@ flowchart TD
 | Yasak içerik | Tehlike rengi, kişi ve konum bağlantısı ve üçüncül metin parıltı bölgesinde durmaz. |
 | Hale | "+" ve gönder düğmesinin çevresindeki ışık parıltı değildir. Hale yalnız birincil ekleme düğmesinde durur: `glowShadow`. |
 
-Parıltı bilgi taşımaz. Kod karşılığı `.inkGlow()` değiştiricisidir; Kontrastı Artır ve Saydamlığı Azalt'ta boş çizer. iPhone sekme kabuğunda `inkRootPageNavigationTitle` parıltıyı kök sayfaya kendisi verir; `inkPage()` parıltıyı kâğıdın üstüne çizer. Kök sayfanın liste satırları saydamdır; alt sayfa ve sheet parıltı almaz. Mac'te Bugün'ün sabit gün başlığı şeridi parıltının üst kısmını kendi zemininde çizer; içerikteki parıltıyla dikişsiz birleşir (`inkPinnedMasthead(glow:)`). Şeridin zemini pencere araç çubuğunun altına da uzanır; araç çubuğu kendi zeminini çizmez (`inkPage()`).
+Kod karşılığı `.inkGlow()` değiştiricisidir; Kontrastı Artır ve Saydamlığı Azalt'ta boş çizer. iPhone sekme kabuğunda `inkRootPageNavigationTitle` parıltıyı kök sayfaya kendisi verir; `inkPage()` parıltıyı kâğıdın üstüne çizer. Kök sayfanın liste satırları saydamdır; alt sayfa ve sheet parıltı almaz. Mac'te Bugün'ün sabit gün başlığı şeridi parıltının üst kısmını kendi zemininde çizer; içerikteki parıltıyla dikişsiz birleşir (`inkPinnedMasthead(glow:)`). Şeridin zemini pencere araç çubuğunun altına da uzanır; araç çubuğu kendi zeminini çizmez (`inkPage()`).
 
 ## Yazı belirteçleri
 
@@ -395,7 +395,7 @@ Kod karşılığı `InkCorner`: `xs`, `sm`, `md`, `lg`, `xl`. `InkCorner.card` b
 | `row` | 12 pt | Kart içinde satırlar arası dikey boşluk; satırlar arasında ayraç vardır |
 | `section` | 16 pt | Kartlar arası dikey boşluk |
 | Yok: `tapTarget()` değiştiricisi | 44 pt | En küçük dokunma hedefi; `InkSpacing` belirteci değildir |
-| `macPageWidth` | 680 pt | Mac okuma sütununun en çok genişliği |
+| `macPageWidth` | 680 pt | Mac okuma sütununun en çok genişliği; kaydırma alanı sütunu doldurur, yalnız içerik daralır |
 | `macSidebarMinWidth`, `macSidebarIdealWidth`, `macSidebarMaxWidth` | 180, 200, 240 pt | Mac kenar çubuğu: en az, ideal, en çok. iOS bölünmüş kabukta iki sütunun kenar çubuğu. Karar: `decisions.md` 2026-10-08 |
 | `macListMinWidth`, `macListIdealWidth`, `macListMaxWidth` | 280, 320, 400 pt | Mac liste sütunu: en az, ideal, en çok |
 | `macWindowMinWidth`, `macWindowMinHeight` | 1000 × 560 pt | Mac ana penceresi; en dar pencerede ayrıntı sütununa 480 pt kalır |
@@ -432,7 +432,7 @@ Kod karşılığı `InkCorner`: `xs`, `sm`, `md`, `lg`, `xl`. `InkCorner.card` b
 | `highPriority` | 2 pt | Yüksek öncelikli görev kutusu çerçevesi; ısı haritasında bugün ve af çerçevesi |
 | `rule` | 1 pt | Kart sınırı, satır ayracı; `hairline(scale:)` gerçek 1 pikseli verir |
 
-Bağlantı alt çizgisi sistemin standart alt çizgisidir; `InkStroke` bağlantı alt çizgisi için değer tutmaz. Kontrastı Artır'da alt çizgi kalınlaşmaz; yalnız renkler koyulaşır. Uygulama Mac'te sayfayı en çok 680 pt genişlikte ortalar; kaydırma alanı sütunu doldurur, yalnız içerik daralır.
+Bağlantı alt çizgisi sistemin standart alt çizgisidir; `InkStroke` bağlantı alt çizgisi için değer tutmaz. Kontrastı Artır'da alt çizgi kalınlaşmaz; yalnız renkler koyulaşır.
 
 ## Yüzey katmanları ve gölge
 

@@ -79,7 +79,7 @@ Bugün girdisi de Günlük sütununu gösterir. Kullanıcı o sütunda bir gün 
 
 | Ekran | iPhone'da yeri | Mac'te yeri | Kaynak |
 |---|---|---|---|
-| Bugün | Bugün sekmesi | Bugün girdisi, ayrıntı sütunu | `App/Screens/Today` |
+| Bugün | Bugün sekmesi | Bugün girdisi, ayrıntı sütunu | `App/Screens/Today`; Mac: `App/Mac/TodayDeskView.swift` |
 | Gün ekranı | Günlük listesi iter | Günlük sütununda seçim | `App/Screens/Today` |
 | Günü kapat | Bugün'den sheet | Bugün'den sheet | `App/Screens/Today/CloseDayView.swift` |
 | Hızlı giriş | Bugün ve gün ekranının altında | Kenar çubuğunun altındaki kart ve hızlı giriş penceresi | `App/Screens/Today`, `App/Mac` |
@@ -1530,7 +1530,7 @@ stateDiagram-v2
 
 | Öğe | Davranış |
 |---|---|
-| Sürüm | Paketin sürümü ve yapı numarası: `0.9.0 (261118.145009)`. Kullanıcı metni seçip kopyalar. |
+| Sürüm | Paketin sürümü ve yapı numarası: `1.0.1 (261215.224654)`. Kullanıcı metni seçip kopyalar. |
 | Gizlilik politikası | Web bağlantısı, Safari'de açılır. Adres uygulama dilini izler: `https://www.kenet.app/gizlilik` ya da `https://www.kenet.app/en/privacy`. |
 | Yardım | Web bağlantısı: `https://www.kenet.app/destek` ya da `https://www.kenet.app/en/support`. Satırın adı "Destek" değildir; "Kenet'i destekle" satırıyla karışmaz. |
 | Üçüncü taraf lisansları | Tanılama'daki lisans alt ekranının aynısı. Mac'te sekmenin içeriğinin yerine geçer; "Hakkında" düğmesi geri döndürür. |
@@ -1594,8 +1594,9 @@ Tüketilebilir ürün geri yüklenmez; bu yüzden geri yükleme düğmesi yoktur
 | Görev ekle | Tarih metinden çıkar. Açık tarih parametresi önceliklidir. Siri ve Kısayollar varsayımlı (yılsız) tarihi onaysız uygulamaz. |
 | Hedefi işaretle | Seçim listesi güncel tanımları gösterir. Boolean hedefe true yazar. Sayısal hedefe miktarı bugünün toplam kaydı olarak yazar; artırma değildir. |
 | Bugünü aç | Uygulamayı öne getirir ve Bugün sekmesini ya da bölümünü seçer. Ayrıntı, arama ve telefondaki Ayarlar kapanır. Ana gezinme değişmez. |
+| Kenet'e yaz | Uygulamayı Bugün'de açar; hızlı giriş alanı odakta ve klavye açıktır. Davranış [Hızlı giriş widget'ı](#hızlı-giriş-widgetı-ve-kontrolü) ile aynıdır. |
 
-"Kenet ile" başlayan cümleler Türkçe ve İngilizce App Shortcuts olarak gelir. Kasa eksikse ya da erişilemiyorsa kısayol uygulamadan kasayı açmasını isteyen hata verir. Yazma işlemleri uygulamayı öne getirmez ve kısa onay metni döndürür. Uygulama kesin anmaları hızlı girişteki gibi bağlar. Belirsiz ya da bilinmeyen `@` anmasında soru yoktur: `@` kalkar, metin düz kalır, varlık oluşmaz.
+Beş cümle `KenetShortcuts` içinde Türkçe ve İngilizce App Shortcuts olarak gelir. Kasa eksikse ya da erişilemiyorsa kısayol uygulamadan kasayı açmasını isteyen hata verir. Yazma işlemleri uygulamayı öne getirmez ve kısa onay metni döndürür. Uygulama kesin anmaları hızlı girişteki gibi bağlar. Belirsiz ya da bilinmeyen `@` anmasında soru yoktur: `@` kalkar, metin düz kalır, varlık oluşmaz.
 
 ## Giriş noktaları
 
@@ -1731,7 +1732,6 @@ flowchart TD
 | Tanıtım | Kayıtlı kasası olmayan yeni kurulumda, bir kez. Üç tam ekran sayfa; kasa seçiminden önce. Çizim içerik alanının en çok %55'i (erişilebilirlik boyutunda %28); metin hemen altında; düğmeler en altta. Ara sayfada "İleri" ve "Geç"; son sayfada yalnız "Başla". Bayrak cihazda; kasaya yazılmaz. Güncellemede mevcut kullanıcıya çıkmaz. Mac'te sekme şeridi yok; sayfa düğmeyle değişir. |
 | Tanıtım: sayfalar | (1) Yaz, bağlansın: kapsülde bağlı "Deniz", çip, gün satırında olay. (2) Görevler ve hedefler: üç sütunlu Kanban kesiti ve 7 günlük zincir şeridi. (3) Kişi ve gün geçmişi: ad, takma ad, son görüşme, nokta şeridi; Graph'ta adlı düğümler. |
 | Tanıtım: çizim | Her sayfada gerçek bileşenlerle kurgusal örnek (`QuickEntryCapsule`, `InkLinkedText`, `TagChip`, `InkEventRow`, `InkKanbanCard`, `HeatmapCell`, `GraphNodeShape`). Görsel dosya yok. Erişilebilirlik boyutunda çizim küçülür. |
-| Tanıtım: yeniden | Ayarlar → Hakkında → "Tanıtımı göster" iOS'ta tam ekran, Mac'te sheet açar; kapanınca Hakkında'ya döner. |
 | İlk açılış | Tek ekran. Üstte simge, "Kenet" ve ana değer cümlesi; seçenekler ekranın altındadır. En altta yeni kasanın yeri yazar. |
 | İlk açılış: ana değer | "Kısa olay yaz; kişi ve konumlar kendiliğinden bağlanır. Günlerin senin klasöründe, düz Markdown olarak kalır." |
 | İlk açılış: iCloud varsa | İlk ve birincil seçenek “iCloud’da sakla” düğmesidir; altında “iPhone, iPad ve Mac aynı klasörü paylaşır.” açıklaması durur. Sonra “Bu cihazda” ve metin bağlantısı “Var olan klasörü seç” gelir. |

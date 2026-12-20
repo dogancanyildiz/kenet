@@ -26,7 +26,7 @@ Kasa biçiminin kuralları [Kasa biçimi](vault-format.md) belgesindedir. Bu bel
 | `description` taşıyan kümeler | `summaries/`, `rename/`, `import/`, `recognition/<ad>/entities.json`; `goal-chain/cases.json` içinde 1 vaka |
 | `description` alanı eklenemeyen küme | `parse/`, `write/`, `merge/`: belge aileyi kümenin tablosunda anlatır. |
 
-Rastgele testler (`MergeRandomTests`, `IncrementalRandomTests`, `FrontmatterRandomTests`) ve `FixtureLoaderTests` kümeye bağlı değildir; tabloda yoktur.
+Rastgele testler (`MergeRandomTests`, `FrontmatterRandomTests`, `LineEditingRandomTests`, `BodyWriterRandomTests`, `SectionRandomTests`, `RandomInputTests`) ve `FixtureLoaderTests` kümeye bağlı değildir; tabloda yoktur.
 
 ## Genel kurallar
 

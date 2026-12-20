@@ -9,7 +9,7 @@
 - Kasa düzeni, adlar, frontmatter, bağlantılar ve blok kimliği.
 - Gün, kişi, konum, hedef, not ve özel tip dosyaları; olay ve görev satırları.
 - Eşitleme çakışmasında birleştirme ve çakışma kopyası.
-- Hesap kuralları (tanıma, zincir, skor) [Mimari](architecture.md#yorumlama-kuralları) belgesindedir.
+- Hesap kuralları (tanıma, zincir, skor, hızlı giriş) [Mimari](architecture.md#yorumlama-kuralları) belgesindedir.
 
 **NOT:** Biçimi değiştirmeden önce bu belgeyi güncelle. Ayrıştırıcıyı ve yazıcıyı belgeden sonra değiştir.
 
@@ -1519,7 +1519,7 @@ flowchart TD
 | Okuma | Uygulama önce dosyanın "çözülmemiş çakışma var" bayrağına bakar. Yalnız bayraklı dosyanın sürümlerini koordineli okumayla okur. Uygulama kasaya hiçbir şey yazmaz. |
 | Çözümleme | Uygulama sürümü birleştirmez, seçmez ve silmez. Tanılama'daki cümle yalnız bunu söyler; bir çözüm yolu vaat etmez. |
 | Liste | Satırın içeriği, sıra ve yenileme: [Ayarlar — Tanılama](screens.md#ayarlar--tanılama). |
-| Çözüm yolu | Y6 iki cihaz denemesinde (2026-12-08) kullanıcı iCloud çakışma kopyasını gördü ve uygulama kopyayı düzgün gösterdi. Dosyalar'ın ya da Finder'ın düz bir dosya için çözüm ekranı sunduğu doğrulanmadı. |
+| Çözüm yolu | Dosyalar'ın ya da Finder'ın düz dosya için çözüm ekranı sunup sunmadığı doğrulanmadı. |
 
 ### Gün kopyası adları
 
@@ -1791,10 +1791,6 @@ flowchart TD
 | Birleştirme | Uygulama varlık kopyasını birleştirmez, taşımaz ve silmez. Kullanıcı kopyayı Obsidian'da ya da Dosyalar'da kendisi düzenler. |
 | İndeks | Uygulama varlık kopyasını sıradan bir dosya gibi indeksler. Kopyada `type` alanı varsa kopya ayrı bir varlıktır. |
 | Liste | Tanılama "Kopya dosyalar" bölümü varlık kopyalarını ve gün kopyalarını listeler. Liste sırası: [Ayarlar — Tanılama](screens.md#ayarlar--tanılama). |
-
-## Yorumlama kuralları
-
-Zincir, tanıma ve hızlı giriş gibi hesap kuralları [Mimari — Yorumlama kuralları](architecture.md#yorumlama-kuralları) bölümündedir.
 
 ## İlgili belgeler
 

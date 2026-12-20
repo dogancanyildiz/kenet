@@ -213,8 +213,8 @@ flowchart TD
 |---|---|---|
 | İlk sürüm | `v0.9.0` | 2026-10-07'de `main`'e çıktı |
 | `v0.9.0` ile `v1.0.0` arası | `0.9.<yama>` | Aşama numarası sürüme girmez; `main`'e çıkan düzeltme `v0.9.1` olur |
-| İlk mağaza yayını | `v1.0.0` | `main`'e çıktı 2026-12-07; App Store incelemesinde (2026-12-08) |
-| `v1.0.0` sonrası | SemVer: `1.<özellik>.<yama>` | Düzeltme `v1.0.1`; yeni özellik `v1.1.0` |
+| İlk mağaza yayını | `v1.0.0` | `main`'e çıktı 2026-12-07; iOS'ta yayımlandı |
+| `v1.0.0` sonrası | SemVer: `1.<özellik>.<yama>` | Düzeltme `v1.0.1` (`main`'e çıktı 2026-12-16); yeni özellik `v1.1.0` |
 | Ana sürüm | `<ana>.0.0` | Kasa formatı geriye uyumsuz değişirse `v2.0.0` |
 
 - Sürüm numarasını kök dizindeki `VERSION` dosyasında tut: tek satır, `X.Y.Z`.
@@ -284,11 +284,11 @@ App/                      iOS ve macOS SwiftUI uygulaması
   Resources/              String Catalog'lar, varlıklar, lisans metinleri, gizlilik bildirimi
   Screens/                Konuya göre ekranlar: Today, Days, Summaries, Tasks, Entities, Goals, Graph, Map,
                           Calendar, Onboarding, Settings; Shared/: ortak görünüm parçaları
-  Services/               Sistem hizmetleri (takvim, konum, bildirim, kilit)
+  Services/               Sistem hizmetleri (takvim, konum, bildirim, kilit, kasa ve iCloud erişimi, StoreKit)
   Support/                Entitlements, plist ekleri, kimlik sabitleri (AppIdentifiers), küçük yardımcılar,
                           simge kaynağı (AppIcon/)
 Widgets/                  WidgetKit hedefi (iOS: zincir, kilit ekranı, hızlı giriş, Denetim Merkezi kontrolü):
-                          WidgetBundle, LockScreenWidget, QuickEntryWidget, QuickEntryControl;
+                          KenetWidgetBundle, LockScreenWidget, QuickEntryWidget, QuickEntryControl;
                           Shared/: uygulamayla ortak; Support/: Info.plist, entitlements, gizlilik bildirimi;
                           String Catalog'u App/Resources'tan derler
 ShareExtension/           Paylaşım uzantısı (iOS): paylaşılanı olay olarak ekler; Form/: uygulamayla ortak;
@@ -299,15 +299,16 @@ Packages/Core/            Ayrıştırıcı, modeller, indeksleyici (Apple'a bağ
                           VaultIndex, VaultStore, EntityRecognition, DateParsing, GoalTracking,
                           Summaries, ForceLayout
 Fixtures/                 Örnek kasalar (vaults/) ve test dosyaları
-Tests/KenetTests/       Uygulama katmanı birim testleri (macOS ve iOS simülatörü);
+Tests/KenetTests/         Uygulama katmanı birim testleri (macOS ve iOS simülatörü);
                           Snapshots/: ekran görüntüsü testleri; Mac referansları CI’da kaydedilir,
                           Mac kümeleri yerelde varsayılan atlanır (SNAPSHOT_MAC_LOCAL=1 ile açılır)
-Tests/KenetUITests/     XCUITest duman testi, erişilebilirlik denetimi, ekran turu (iOS)
-Tests/KenetMacUITests/  Mac ekran turu (yalnız screen-tour.sh --mac; CI'da koşmaz)
+Tests/KenetUITests/       XCUITest duman testi, erişilebilirlik denetimi, ekran turu (iOS)
+Tests/KenetMacUITests/    Mac ekran turu (yalnız screen-tour.sh --mac; CI'da koşmaz)
 Config/                   İmzalama ayarı (Signing.xcconfig), örnek yerel ayar (Local.xcconfig.example),
                           StoreKit yapılandırması (Support.storekit); Local.xcconfig repoya girmez
 docs/                     Belgeler
-.github/                  CI iş akışları (workflows/), ortak eylemler (actions/: xcode, ios-build), betikler (scripts/)
+.github/                  CI iş akışları (workflows/), ortak eylemler (actions/: xcode, ios-build), betikler (scripts/),
+                          Dependabot ayarı (dependabot.yml)
 project.yml, VERSION      XcodeGen tanımı ve sürüm numarası; Kenet.xcodeproj üretilir, repoya girmez
 LICENSE, .swift-format    Lisans metni ve swift format ayarı
 ```

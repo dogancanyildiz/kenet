@@ -185,9 +185,10 @@ Taramada Kenet beş alanda geride kalmıştı. Beşi de artık kodda var: bu gü
 
 | Konu | Karar |
 |---|---|
-| Sıra | Önce yalnız kişisel kullanım, sonra mağaza yayını. |
+| Sıra | Önce yalnız kişisel kullanım, sonra mağaza yayını. Mağaza yayını `v1.0.0` ile başladı. |
+| Kanal | App Store: iPhone, iPad ve Mac aynı sürümle çıkar. TestFlight test yapılarını taşır. |
 | Lisans | Tüm hakları saklıdır. Depo herkese açıktır. |
-| Gelir modeli | Gönüllü destek; uygulama hiçbir özelliği kilitlemez. Ayrıntı: [Ekranlar](screens.md#ayarlar--keneti-destekle), karar 2026-11-13. |
+| Gelir modeli | Gönüllü destek: üç tüketilebilir ürün. Uygulama hiçbir özelliği kilitlemez. Ayrıntı: [Ekranlar](screens.md#ayarlar--keneti-destekle), karar 2026-11-13. |
 
 Gerekçeler [karar günlüğündedir](decisions.md#karar-günlüğü). Sürüm ve kimlik bilgisi [ajan kurallarındadır](../AGENTS.md).
 

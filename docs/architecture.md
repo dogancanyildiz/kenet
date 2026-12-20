@@ -18,7 +18,7 @@
 | Çekirdek | `Core` Swift paketi; Apple arayüz ve sistem çerçevelerine bağımsız |
 | Veri | Markdown dosyaları; gerçek kaynak |
 | İndeks | SQLite, GRDB, FTS5 |
-| Eşitleme | iCloud Drive, uygulamanın kendi kapsayıcısı (`Documents/Kenet`): [Kasa konumu](#kasa-konumu). İki cihaz denemesi 2026-12-08'de geçti. Çakışan sürüm çözümleme açıktır: `roadmap.md` Y30 |
+| Eşitleme | iCloud Drive, uygulamanın kendi kapsayıcısı (`Documents/Kenet`): [Kasa konumu](#kasa-konumu). Uygulama çakışan sürümü listeler, çözmez: `roadmap.md` Y30 |
 | Widget | WidgetKit, yalnız iOS: `KenetWidgets` hedefi. Zincir, kilit ekranı ve hızlı giriş widget'ı ile Denetim Merkezi kontrolü. Veriyi App Group'taki anlık görüntüden okur. iCloud kasasında açık evet/hayır hedefini kendi sürecinde işaretler |
 | Paylaşım uzantısı | Share extension, yalnız iOS: `KenetShare` hedefi. Paylaşılan metni ya da sayfa bağlantısını olay olarak ekler |
 | Sistem girişleri | App Intents: Kısayollar ve Siri |
@@ -607,7 +607,7 @@ flowchart LR
 | Kuvvet yerleşimi | `ForceLayout` | Graph'ın canlı kuvvet benzetimi: Barnes-Hut itmesi, yay, merkez çekimi, çarpışma, sönümleme. Sabit tohumlu ve belirlenimci |
 | Yazma kapısı | `VaultStore` | Kasa yazmalarını sıralama, dosya koordinasyonu, indeks güncellemesi |
 
-Kısıt: `Core` yalnız Foundation ve SQLite katmanını kullanır. Bu sayede aynı kod uygulamada, widget'ta ve testlerde çalışır. Kodu ileride başka dile çevirmek de kolay olur. `VaultFormat` hedefinin paket bağımlılığı yoktur. Hedef Foundation ve tek dosyada CoreFoundation (`VaultFormatVersion.swift`) dışında çerçeve kullanmaz. `VaultIndex` dosyalara yazmaz; tam yeniden üretim ve küçük bir sorgu API'si sunar.
+Kısıt: `Core` yalnız Foundation ve SQLite katmanını kullanır. Bu sayede aynı kod uygulamada, widget'ta ve testlerde çalışır. Başka platform gerekçesi: [Taşınabilirlik](#taşınabilirlik). `VaultFormat` hedefinin paket bağımlılığı yoktur. Hedef Foundation ve tek dosyada CoreFoundation (`VaultFormatVersion.swift`) dışında çerçeve kullanmaz. `VaultIndex` dosyalara yazmaz; tam yeniden üretim ve küçük bir sorgu API'si sunar.
 
 ### Açık bağlar
 
@@ -1151,7 +1151,7 @@ Ham alanlar bağlantı satırı değildir; bu yüzden tarama onları koordinasyo
 | `persist` ve `atomicWrite` içinde iç içe koordinasyon başlatma | Bu ikisi zaten açık sınırın içinde çalışır |
 | İndeks veritabanını koordine etme | Veritabanı kasa dışında, uygulamaya özel konumdadır |
 
-Uygulamanın kendi dosya sunucusu yoktur; yol haritasında da planlı iş yoktur. İndeks taraması ve yenileme dosyaları koordinasyonsuz okur.
+Uygulamanın kendi dosya sunucusu yoktur. İndeks taraması ve yenileme dosyaları koordinasyonsuz okur.
 
 ### Okuma kuyruğu
 
@@ -1541,10 +1541,8 @@ Tanılama listeyi `store.lastUpdated` değişince ve sahne ön plana her dönün
 
 | Konu | Davranış |
 |---|---|
-| Kasa konumu | iCloud kapsayıcısı, yerel kasa ve seçilen klasör. İki cihaz denemesi 2026-12-08'de Dosyalar görünürlüğünü ve çakışma kopyasının gösterimini doğruladı. |
 | Sunucu | Sunucu, hesap ya da özel eşitleme servisi yoktur |
-| iCloud kapalı | Kayıtlı iCloud kasası erişilemez ekranında kalır; tür değiştirilmez ve dosyalar silinmez. Kullanıcı yerel kasayla devam etmeyi açıkça seçebilir. |
-| İlk açılış | Uygulama kasa konumunu ilk açılışta belirler ve cihazda kaydeder: iCloud açıksa kapsayıcı, değilse yerel |
+| Kasa konumu ve iCloud kapalı | [Kasa konumu](#kasa-konumu) bölümündeki iki tablo |
 | iCloud durumu değişti | Uygulama kendiliğinden diğer konuma geçmez. Kayıtlı konuma erişim yoksa yeni kasa açmaz, durumu bildirir |
 | Konumlar arası taşıma | Yerel varsayılan kasadan iCloud’a doğrulanmış kopya; kullanıcı onayı gerekir ve yerel kaynak korunur. Aynı anda taşıyan iki cihaz aynı `Kenet` klasörüne yazabilir; aynı yoldaki dosyalar çakışan sürüm olur. Veri kaybolmaz; çakışma kuralları geçerlidir. |
 | Çakışma | Birleştirme satırları blok kimliğine göre birleştirir. Birleşmeyen içerik kopya olarak kalır. iCloud'un aynı gün için ayırdığı kopya dosyalar da aynı işlevle birleşir. Kurallar: `vault-format.md` |
@@ -1711,7 +1709,7 @@ Uygulama satın almayı hiçbir yere yazmaz: dosyaya, indekse ve UserDefaults'a 
 
 Geliştirme imzalı yapı da `sandbox` ortamında çalışır; yerel yapıyı profil şartları eler. Doğrulanmamış `sandbox` yanıtı ayrı değerdir (`SupportDistribution.sandboxUnverified`) ve rozeti engellemez. Gerekçe: [Kararlar](decisions.md), 2026-11-16 satırları.
 
-`1.0.x` TestFlight yapıları da rozeti verir. Böylece yayından sonra uygulamayı silip yeniden kuran test kullanıcısı rozeti geri alır. **Varsayım:** TestFlight'ın `.verified` sonucu ve Mac profil yükü ölçülmedi.
+`1.0.x` TestFlight yapıları da rozeti verir. Böylece yayından sonra uygulamayı silip yeniden kuran test kullanıcısı rozeti geri alır. **Varsayım:** TestFlight'ın `.verified` sonucu ölçülmedi.
 
 **Tablo satın alma çağrısının attığı hatanın hangi duruma gittiğini gösterir.**
 

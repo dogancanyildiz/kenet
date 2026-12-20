@@ -27,7 +27,8 @@ Kenet, kişiler, konumlar ve olaylar üzerine kurulu bir kişisel günlük uygul
 
 | Konu | Durum |
 |---|---|
-| Son sürüm | `v1.0.1`, `main` dalında (2026-12-16); `v1.0.0` App Store incelemesindeydi (2026-12-08) |
+| Son sürüm | `v1.0.1`, `main` dalında (2026-12-16) |
+| App Store | iPhone ve iPad `1.0.1` yayında (2026-12-16); Mac `1.0.1` incelemede |
 | Test dağıtımı | TestFlight dahili test; iPhone, iPad ve Mac |
 | Aktif aşama | [Yol haritasına](docs/roadmap.md) bak |
 
@@ -37,9 +38,9 @@ Kenet, kişiler, konumlar ve olaylar üzerine kurulu bir kişisel günlük uygul
 
 | Platform | En düşük sistem | Düzen | Dağıtım |
 |---|---|---|---|
-| iPhone | iOS 26.0 | Sekmeli | TestFlight dahili test; cihaz ailesi `TARGETED_DEVICE_FAMILY: "1,2"` |
-| iPad | iPadOS 26.0 | Dar pencerede sekmeli; 1000 pt ve üstünde 3 sütun | TestFlight dahili test; iPhone ile aynı uygulama |
-| Mac | macOS 26.0 | Kenar çubuklu | TestFlight dahili test (`testflight.sh --mac`, Mac App Store paketi); geliştirme makinesine `.github/scripts/install-mac.sh` |
+| iPhone | iOS 26.0 | Sekmeli | App Store; TestFlight dahili test; cihaz ailesi `TARGETED_DEVICE_FAMILY: "1,2"` |
+| iPad | iPadOS 26.0 | Dar pencerede sekmeli; 1000 pt ve üstünde 3 sütun | App Store ve TestFlight; iPhone ile aynı uygulama |
+| Mac | macOS 26.0 | Kenar çubuklu | Mac App Store; TestFlight dahili test (`testflight.sh --mac`); geliştirme makinesine `.github/scripts/install-mac.sh` |
 
 **NOT:** iPad desteği 2026-10-16 kararıyla açıldı; cihaz ailesine iPad girdi ve geri alınamaz.
 

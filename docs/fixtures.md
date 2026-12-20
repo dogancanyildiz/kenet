@@ -26,7 +26,7 @@ Kasa biçiminin kuralları [Kasa biçimi](vault-format.md) belgesindedir. Bu bel
 | `description` taşıyan kümeler | `summaries/`, `rename/`, `import/`, `recognition/<ad>/entities.json`; `goal-chain/cases.json` içinde 1 vaka |
 | `description` alanı eklenemeyen küme | `parse/`, `write/`, `merge/`: belge aileyi kümenin tablosunda anlatır. |
 
-Rastgele testler (`MergeRandomTests`, `IncrementalRandomTests`, `FrontmatterRandomTests`) ve `FixtureLoaderTests` kümeye bağlı değildir; tabloda yoktur.
+Rastgele testler (`*RandomTests` ve `RandomInputTests`; örnek: `MergeRandomTests`, `IncrementalRandomTests`, `FrontmatterRandomTests`) ve `FixtureLoaderTests` kümeye bağlı değildir; tabloda yoktur.
 
 ## Genel kurallar
 
@@ -412,9 +412,11 @@ Bu kümeye yalnız korunacak bir bayt özelliği taşıyan dosya koy.
 | `lines` | `due`, `start`, `priority`, `project` | `line`, alanın anahtarında değer, isteğe bağlı `id` | Görev alanını yazar ya da siler |
 | `lines` | `recurrence` | `line`, `rule` (kural ya da `null`), isteğe bağlı `id` | `🔁` alanını yazar ya da siler |
 | `lines` | `complete-recurring` | `line`, `id`, `completionDate` | Tekrarlayan görevi tamamlar ve sonraki görevi ekler |
-| `lines` | `stale-delete`, `stale-text` | `replacement` | `replacement` içindeki Markdown belgeye eski bloğu uygulamayı dener |
+| `lines` | `identifier` | `line`, `id` | Bloğun kimliğini değiştirir |
+| `lines` | `stale-delete`, `stale-text` | `line`, `text`, `replacement` | `replacement` içindeki Markdown belgeye eski bloğu uygulamayı dener |
 | `lines` | `wrong-status`, `wrong-time` | `line` | Yanlış türden hedefi sınar |
-| `lines` | `stale` | `line` | Hedef okunduktan sonra metni `Su` yapar ve eski hedefle düzenlemeyi dener |
+| `lines` | `stale` | `line`, `text` | Hedef okunduktan sonra metni `Su` yapar; sonra eski hedefle metni `text` yapmayı dener |
+| `relation` | yok | `target`, `label`, `remove`, `error`; isteğe bağlı `source`, `extraFiles` | Yalnız `relations/` örnekleri. `source` kasadaki kaynak dosyadır; `extraFiles` kasaya dosya ekler; `error` Swift hata adıdır (`invalidTarget`) |
 | `mention` | yok | `vault`, `file`, `entity`, `line`, `byteRange`, `spelling` | Tek bir bağlanmamış anmayı bağlantıya çevirir |
 
 ```json
@@ -811,6 +813,7 @@ Kural kaynağı: [Tekrarlayan görevler](vault-format.md#tekrarlayan-görevler),
 | `series.json` | `logs[].value` | `"nan"`, `"inf"` ve `"-inf"` dizgileri bu sayıları gösterir; JSON NaN taşımaz. |
 | `writes/cases.json` | `day`, `key`, `value` | Gün, hedef anahtarı, değer (boolean, sayı ya da `null`) |
 | `writes/cases.json` | `input`, `expected` | Aynı klasördeki Markdown yolları; eksik girdi için `input` `null` |
+| `writes/cases.json` | `error` | İsteğe bağlı: beklenen hata. Tek değer `notAMapping`; `goals` alanı eşlem değilse yazıcı reddeder ve dosya değişmez. |
 | `creation/cases.json` | `input`, `expected`, `name`, `period`, `kind` | İsteğe bağlı `target` ve `unit`; kilometre taşı vakası `target` taşımaz. |
 
 **Tablo, vaka ailelerini verir. Bu dosyalarda `description` yoktur; `id` vakayı adlandırır.**
@@ -826,7 +829,8 @@ Kural kaynağı: [Tekrarlayan görevler](vault-format.md#tekrarlayan-görevler),
 | `cases.json`, uç tarih | Çok eski tek kayıt; geçmişte kalan af almış en uzun seri; yaz saati gün sınırı; yıl ve artık gün sınırı |
 | `series.json`, `daily` | Boş, seyrek ve dolu seri; görünür aralıktan önceye uzanan 7 günlük pencere; üç kayıt eşiği; çizgi kırılması; eşit hedef; son, gelecek ve türü uymayan kayıt; negatif ve NaN; sıfır; eşit tepede en yeni gün |
 | `series.json`, `periods` | Her iki dönemde boş, süren dönem sınırı ve dolu veri; haftada pazartesi ve pazar; yılda yıl geçişi, ilk kova ve bugün; haftalıkta negatif ve NaN; özel dönem sayısı; grafik gösterilmeyen türlerde `expected: null` |
-| `writes/` | Örnek kasanın 31 kaydı ve Spor, Kitap, Su tanımları korunur. Spor 14 ve 21 Eylül 2026 haftalarında üçer günle başarılıdır. `milestone-*` kilometre taşının tamamlanmasını ve geri alınmasını sınar. |
+| `vaults/sample/`, hedefler | Kasa 31 hedef kaydı ve Spor, Kitap, Su tanımlarını taşır (`GoalQueryTests`). Spor 14 ve 21 Eylül 2026 haftalarında üçer günle başarılıdır. |
+| `writes/` | Mevcut değeri değiştirme, silme, eşlem oluşturma, karışık satır sonu ve BOM; ham, skaler, liste ve boş `goals` alanı (`notAMapping`). `milestone-*` kilometre taşının tamamlanmasını sınar. |
 | `creation/` | Her `*-expected.md` yeni hedef dosyasının tam baytlarıdır ve bir vakaya bağlıdır. |
 
 | Konu | Kural ya da denetim |
@@ -863,6 +867,9 @@ Kural kaynağı: [Hedef dosyası](vault-format.md#hedef-dosyası), [Zincir](arch
 | `on-this-day.json` | `vaults/history/` | Bu gün geçmişte |
 | `period-rhythm.json` | `vaults/rhythm/` | Yıl dönemi, aynı tarihe kadar karşılaştırma, ritim birimleri, ilk kez geçenler, boş dönemde açık görevler |
 | `year-writing.json` | `vaults/rhythm/` ve satır içi | Özetler'in yazılan günler haritası |
+| `important-dates.json` | `vaults/anniversaries/` | Önemli tarihler |
+| `weekday-distribution.json` | `vaults/rhythm/` ve satır içi | Haftanın günlerine göre yazma oranı |
+| `weekly-rhythm.json` | `vaults/rhythm/` ve satır içi | Haftalık incelemenin kısa ritmi |
 | `task-flow.json` | yok | Açık görev eğrisi: birim sonu envanteri, başlangıç, bitiş ve en yüksek birim |
 | `entity-density.json` | yok | 12 takvim ayı çubuğu ve 90 günlük şerit hesabı |
 

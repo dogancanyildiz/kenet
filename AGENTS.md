@@ -299,11 +299,11 @@ Packages/Core/            Ayrıştırıcı, modeller, indeksleyici (Apple'a bağ
                           VaultIndex, VaultStore, EntityRecognition, DateParsing, GoalTracking,
                           Summaries, ForceLayout
 Fixtures/                 Örnek kasalar (vaults/) ve test dosyaları
-Tests/KenetTests/       Uygulama katmanı birim testleri (macOS ve iOS simülatörü);
+Tests/KenetTests/         Uygulama katmanı birim testleri (macOS ve iOS simülatörü);
                           Snapshots/: ekran görüntüsü testleri; Mac referansları CI’da kaydedilir,
                           Mac kümeleri yerelde varsayılan atlanır (SNAPSHOT_MAC_LOCAL=1 ile açılır)
-Tests/KenetUITests/     XCUITest duman testi, erişilebilirlik denetimi, ekran turu (iOS)
-Tests/KenetMacUITests/  Mac ekran turu (yalnız screen-tour.sh --mac; CI'da koşmaz)
+Tests/KenetUITests/       XCUITest duman testi, erişilebilirlik denetimi, ekran turu (iOS)
+Tests/KenetMacUITests/    Mac ekran turu (yalnız screen-tour.sh --mac; CI'da koşmaz)
 Config/                   İmzalama ayarı (Signing.xcconfig), örnek yerel ayar (Local.xcconfig.example),
                           StoreKit yapılandırması (Support.storekit); Local.xcconfig repoya girmez
 docs/                     Belgeler

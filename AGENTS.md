@@ -144,7 +144,7 @@ Bu kuralları denetleyen betikleri "Dizin yapısı" bölümündeki denetim beti�
 | İndeks şeması | Şema değişirse şema sürümünü artır. Göç yazma. Uygulama eski indeksi siler ve dosyalardan yeniden kurar. |
 | Belge biçim denetimi | `sh .github/scripts/check-docs.sh` komutunu çalıştır. |
 
-`Fixtures/` dosyaları dilden bağımsızdır; ileride başka platformlar bu dosyaları yeniden kullanır. `project.yml` Swift 6 dil kipini ve tam eşzamanlılık denetimini açar; derleyici uyarıyı hata sayar.
+`Fixtures/` dosyaları dilden bağımsızdır; ileride başka platformlar bu dosyaları yeniden kullanır. `project.yml` Swift 6 dil kipini ve tam eşzamanlılık denetimini açar; derleyici uyarıyı hata sayar. Arayüz testi hedefleri `minimal` eşzamanlılık denetimiyle derlenir.
 
 ## Git kuralları
 
@@ -278,7 +278,7 @@ Tablodaki bir işi yapmadan önce dur. Kullanıcıya sor. Kimlikler karara bağl
 App/                      iOS ve macOS SwiftUI uygulaması
   Design/                 Tasarım belirteçleri ve ortak bileşenler (Components/)
   Intents/                App Intents ve Kestirmeler
-  Mac/                    Yalnız Mac'te olan parçalar (hızlı giriş paneli, genel kısayol)
+  Mac/                    Yalnız Mac'te olan parçalar (hızlı giriş paneli, genel kısayol, Mac Bugün ekranı `TodayDesk*`, ayarlar)
   Model/                  Ekran modelleri ve indeks erişimi (IndexStore)
   Navigation/             iPhone ve Mac gezinmesi
   Resources/              String Catalog'lar, varlıklar, lisans metinleri, gizlilik bildirimi

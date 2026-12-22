@@ -20,6 +20,8 @@
 
 Widget'lar ve paylaşım uzantısı veriyi App Group'tan okur. Kasa iCloud kapsayıcısında durabilir. Özelliklerin durumunu `docs/roadmap.md` tutar.
 
+Klasörlerin işi ve bağımlılığı: [Modül düzeni](docs/architecture.md#modül-düzeni). Kurulum, test, CI ve dağıtım: [Geliştirme](docs/development.md).
+
 ## Başlangıç akışı
 
 **Bir işe başlarken hangi belgeyi hangi durumda okuyacağını gösterir.**
@@ -130,7 +132,7 @@ Değişmez kurallar zevk değil, ürünün temel vaatleridir. Veri kullanıcın�
 | Değişiklik kaydı | Üç şey söyle: ne değişti, önceki değer, nasıl geri alınır. Karar tablosu ve şema sürümü notları bu kurala uyar. |
 | Terim | `docs/design.md` "Terim sözlüğü" tablosundaki adı kullan. Yeni terimi önce tabloya ekle. |
 
-Bu kuralları denetleyen betikleri "Dizin yapısı" bölümündeki denetim betiği tablosu listeler.
+Bu kuralları denetleyen betikler: [Denetim betikleri](docs/development.md#denetim-betikleri).
 
 ## Kod kuralları
 
@@ -144,36 +146,13 @@ Bu kuralları denetleyen betikleri "Dizin yapısı" bölümündeki denetim beti�
 | İndeks şeması | Şema değişirse şema sürümünü artır. Göç yazma. Uygulama eski indeksi siler ve dosyalardan yeniden kurar. |
 | Belge biçim denetimi | `sh .github/scripts/check-docs.sh` komutunu çalıştır. |
 
-`Fixtures/` dosyaları dilden bağımsızdır; ileride başka platformlar bu dosyaları yeniden kullanır. `project.yml` Swift 6 dil kipini ve tam eşzamanlılık denetimini açar; derleyici uyarıyı hata sayar. Arayüz testi hedefleri `minimal` eşzamanlılık denetimiyle derlenir.
+`Fixtures/` dosyaları dilden bağımsızdır; ileride başka platformlar bu dosyaları yeniden kullanır. `project.yml` Swift 6 dil kipini ve tam eşzamanlılık denetimini açar; derleyici uyarıyı hata sayar. Arayüz testi hedefleri `minimal` eşzamanlılık denetimiyle derlenir. Kökteki `Shared/` klasörü yalnız Foundation ve `Core` kullanır.
 
 ## Git kuralları
 
 ### Dallar
 
 **Her dalın kaynağını ve birleşme yolunu gösterir.**
-
-```mermaid
-gitGraph
-  commit id: "sürüm"
-  branch dev
-  checkout dev
-  commit id: "dev"
-  branch feat/ornek
-  checkout feat/ornek
-  commit id: "iş"
-  commit id: "düzeltme"
-  checkout dev
-  commit id: "squash: feat/ornek"
-  checkout main
-  merge dev id: "sürüm PR'ı" tag: "vX.Y.Z"
-  branch hotfix/ornek
-  checkout hotfix/ornek
-  commit id: "acil düzeltme"
-  checkout main
-  merge hotfix/ornek id: "hotfix PR'ı"
-  checkout dev
-  merge main id: "geri birleştirme"
-```
 
 | Dal | Açıldığı dal | Hedef | Birleştirme | Rol |
 |---|---|---|---|---|
@@ -195,26 +174,11 @@ Hotfix sonrası `main` dalını `dev` dalına merge commit ile geri birleştir. 
 
 ### Sürüm
 
-**Sürüm PR'ından GitHub Release'e kadar olan yolu gösterir.**
-
-```mermaid
-flowchart TD
-  A["dev'e PR ile VERSION'ı yükselt"] --> B["dev'den main'e sürüm PR'ı aç"]
-  B --> C["PR'ı merge commit ile birleştir"]
-  C --> D["release.yml çalışır"]
-  D --> E["release.sh VERSION numarasını okur"]
-  E --> F{"vX.Y.Z etiketi var mı?"}
-  F -- Hayır --> G["Etiketi ve GitHub Release'i oluştur"]
-  F -- "Evet, aynı commit" --> H["Atla"]
-  F -- "Evet, başka commit" --> I["Uyar: VERSION yükselmedi"]
-```
+Dal ve sürüm şemaları ile sürüm geçmişi: [Dal ve sürüm akışı](docs/development.md#dal-ve-sürüm-akışı).
 
 | Durum | Numara | Örnek |
 |---|---|---|
-| İlk sürüm | `v0.9.0` | 2026-10-07'de `main`'e çıktı |
-| `v0.9.0` ile `v1.0.0` arası | `0.9.<yama>` | Aşama numarası sürüme girmez; `main`'e çıkan düzeltme `v0.9.1` olur |
-| İlk mağaza yayını | `v1.0.0` | `main`'e çıktı 2026-12-07; iOS'ta yayımlandı |
-| `v1.0.0` sonrası | SemVer: `1.<özellik>.<yama>` | Düzeltme `v1.0.1` (`main`'e çıktı 2026-12-16); yeni özellik `v1.1.0` |
+| `v1.0.0` sonrası | SemVer: `1.<özellik>.<yama>` | Düzeltme `v1.0.1`; yeni özellik `v1.1.0` |
 | Ana sürüm | `<ana>.0.0` | Kasa formatı geriye uyumsuz değişirse `v2.0.0` |
 
 - Sürüm numarasını kök dizindeki `VERSION` dosyasında tut: tek satır, `X.Y.Z`.
@@ -269,57 +233,3 @@ Takım kimliği `Config/Local.xcconfig` dosyasında durur; git bu dosyayı izlem
 | Sonradan değiştirmesi zor değerleri belirlemek | Bundle kimliği, iCloud kapsayıcı kimliği, App Group kimliği |
 
 Tablodaki bir işi yapmadan önce dur. Kullanıcıya sor. Kimlikler karara bağlandı; değerler "Proje özeti" tablosundadır.
-
-## Dizin yapısı
-
-**Depodaki ana klasörleri ve her klasörün işini gösterir.**
-
-```
-App/                      iOS ve macOS SwiftUI uygulaması
-  Design/                 Tasarım belirteçleri ve ortak bileşenler (Components/)
-  Intents/                App Intents ve Kestirmeler
-  Mac/                    Yalnız Mac'te olan parçalar (hızlı giriş paneli, genel kısayol, Mac Bugün ekranı `TodayDesk*`, ayarlar)
-  Model/                  Ekran modelleri ve indeks erişimi (IndexStore)
-  Navigation/             iPhone ve Mac gezinmesi
-  Resources/              String Catalog'lar, varlıklar, lisans metinleri, gizlilik bildirimi
-  Screens/                Konuya göre ekranlar: Today, Days, Summaries, Tasks, Entities, Goals, Graph, Map,
-                          Calendar, Onboarding, Settings; Shared/: ortak görünüm parçaları
-  Services/               Sistem hizmetleri (takvim, konum, bildirim, kilit, kasa ve iCloud erişimi, StoreKit)
-  Support/                Entitlements, plist ekleri, kimlik sabitleri (AppIdentifiers), küçük yardımcılar,
-                          simge kaynağı (AppIcon/)
-Widgets/                  WidgetKit hedefi (iOS: zincir, kilit ekranı, hızlı giriş, Denetim Merkezi kontrolü):
-                          KenetWidgetBundle, LockScreenWidget, QuickEntryWidget, QuickEntryControl;
-                          Shared/: uygulamayla ortak; Support/: Info.plist, entitlements, gizlilik bildirimi;
-                          String Catalog'u App/Resources'tan derler
-ShareExtension/           Paylaşım uzantısı (iOS): paylaşılanı olay olarak ekler; Form/: uygulamayla ortak;
-                          Support/: Info.plist, entitlements, gizlilik bildirimi
-Shared/                   Uygulama ve paylaşım uzantısıyla ortak olay yazıcısı ve kuyruk (EntryWriting.swift);
-                          atılacak indeks (ThrowawayIndex.swift; widget hedefi de derler). Yalnız Foundation ve Core
-Packages/Core/            Ayrıştırıcı, modeller, indeksleyici (Apple'a bağımsız): VaultFormat,
-                          VaultIndex, VaultStore, EntityRecognition, DateParsing, GoalTracking,
-                          Summaries, ForceLayout
-Fixtures/                 Örnek kasalar (vaults/) ve test dosyaları
-Tests/KenetTests/         Uygulama katmanı birim testleri (macOS ve iOS simülatörü);
-                          Snapshots/: ekran görüntüsü testleri; Mac referansları CI’da kaydedilir,
-                          Mac kümeleri yerelde varsayılan atlanır (SNAPSHOT_MAC_LOCAL=1 ile açılır)
-Tests/KenetUITests/       XCUITest duman testi, erişilebilirlik denetimi, ekran turu (iOS)
-Tests/KenetMacUITests/    Mac ekran turu (yalnız screen-tour.sh --mac; CI'da koşmaz)
-Config/                   İmzalama ayarı (Signing.xcconfig), örnek yerel ayar (Local.xcconfig.example),
-                          StoreKit yapılandırması (Support.storekit); Local.xcconfig repoya girmez
-docs/                     Belgeler
-.github/                  CI iş akışları (workflows/), ortak eylemler (actions/: xcode, ios-build), betikler (scripts/),
-                          Dependabot ayarı (dependabot.yml)
-project.yml, VERSION      XcodeGen tanımı ve sürüm numarası; Kenet.xcodeproj üretilir, repoya girmez
-LICENSE, .swift-format    Lisans metni ve swift format ayarı
-```
-
-| Denetim betiği | Ne denetler |
-|---|---|
-| `.github/scripts/check-docs.sh` | Karar tablosu, README belge tablosu, roadmap kutu sayıları; çeviri tamlığı (yalnız `Localizable.xcstrings`); katalog biçimi (`App/Resources/*.xcstrings`); koddaki sabit metinlerin katalogda olması (`check-catalog-keys.py`); uzun cümle tavanı; sır kalıpları |
-| `.github/scripts/check-doc-locations.sh` | `.md` yeri: yalnız `docs/`, `Fixtures/` ve kökteki `README.md`, `AGENTS.md`, `CLAUDE.md` |
-| `.github/scripts/check-core-imports.sh` | `Core` içindeki yasak import'lar |
-| `.github/scripts/check-team-id.sh` | Belgelerdeki gerçek takım kimliği |
-| `.github/scripts/check-snapshot-budget.sh` | Görüntü referansı tavanı: `__Snapshots__` altındaki PNG sayısı ve toplam boyutu |
-| `.github/scripts/check-frontmatter-yaml.rb` | Frontmatter fixture'larını bağımsız YAML okuyucularıyla karşılaştırır; CI koşmaz, elle çalışır |
-
-CI ilk beş betiği "Biçim ve kurallar" işinde çalıştırır. Bütün betiklerin envanterini `docs/development.md` "Betik envanteri" tablosu verir. Kurulum, test, CI ve dağıtım adımlarını aynı belge anlatır.

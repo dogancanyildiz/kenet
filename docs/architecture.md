@@ -71,7 +71,7 @@ flowchart TD
   TestKatmani -. okur .-> Fixtures
 ```
 
-Klasör ağacının tek kaynağı [Ajan kuralları](../AGENTS.md#dizin-yapısı) belgesindeki "Dizin yapısı" bölümüdür.
+Klasör ağacını belge tutmaz; ağaç depodan okunur.
 
 ## Proje ayarları
 

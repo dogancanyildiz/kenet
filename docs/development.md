@@ -7,7 +7,7 @@
 - Araçlar, şemalar ve kurulum adımları.
 - Test katmanları, ekran görüntüsü testleri ve ekran turu.
 - CI (sürekli bütünleştirme) işleri ve kuralları.
-- Cihaza kurulum, TestFlight, CD ve yapı numarası.
+- Cihaza kurulum, TestFlight, CD, yapı numarası, dal ve sürüm akışı.
 - `.github/scripts/` altındaki her betiğin envanteri.
 
 ## Araçlar
@@ -34,7 +34,7 @@
 | `Kenet_macOS` | Mac uygulaması; test eylemi `KenetTests_macOS` hedefini koşar |
 | `Kenet_macOS_ScreenTour` | Mac ekran turu; yalnız `screen-tour.sh --mac` kullanır |
 | `VaultFormat` | Core testleri |
-| Core paketinin öteki ürün şemaları | Xcode yerel paketten üretir; modül adları `AGENTS.md` "Dizin yapısı" ağacındadır |
+| Core paketinin öteki ürün şemaları | Xcode yerel paketten üretir; modül adları [Modül düzeni](architecture.md#modül-düzeni) şemasındadır |
 
 Core testlerinin tamamı için `swift test` komutunu kullan. Komut aşağıdaki adımlarda yazılıdır.
 
@@ -96,7 +96,7 @@ xcodebuild test -project Kenet.xcodeproj -scheme Kenet_iOS \
 | Birleştirme | Sonuç sürümlerin sırasından bağımsız kalsın, tekrarda değişmesin, hiçbir satırı kaybetmesin |
 | Dayanıklılık | Bozuk frontmatter, tanınmayan sözdizimi ve boş dosya hata üretmesin |
 | Biçim | `swift format lint`; komut "Kurulum adımları" 7. adımdadır |
-| Belge biçimi | `check-docs.sh`; kapsamı `AGENTS.md` denetim betiği tablosu verir. `check-catalog-keys.py` `verbatim:`, değişken ve enterpolasyonlu metni saymaz |
+| Belge biçimi | `check-docs.sh`; kapsamı [Denetim betikleri](#denetim-betikleri) tablosu verir. `check-catalog-keys.py` `verbatim:`, değişken ve enterpolasyonlu metni saymaz |
 | Sunum dili | `check-catalog-keys.py`: `locale:` alıp `bundle:` almayan `String(localized:)` çağrısı düşer; yerine `PresentationLocalization.string(localized:locale:)` |
 | Uygulama testleri | `KenetTests`, `Kenet_macOS` ve `Kenet_iOS` şemalarında koşar |
 | Ekran görüntüsü testleri | `Tests/KenetTests/Snapshots` altındaki `*SnapshotTests` kümeleri; iOS birim katmanı |
@@ -300,7 +300,7 @@ Tam uygulama akışı için XCUITest dumanı kalır. CI dumanı `-only-testing:K
 | `testflight` (ayrı iş akışı, CD) | macOS | İmzalı arşiv, aynı paket denetimi ve TestFlight yüklemesi: `testflight.sh --ci`. Platform girdisi `ios` (varsayılan) ya da `mac`. Ayrıntı: [CI'dan TestFlight (CD)](#cidan-testflight-cd) | Elle; `dev`'e itmede yalnız depo değişkeni `KENET_CD_ON_PUSH=true` ise |
 | `mac-snapshots` (ayrı iş akışı) | macOS | Yalnız Mac görüntü kümeleri (`snapshot-suites.sh --mac`; adında `Duo` geçen küme hariç), `SNAPSHOT_TESTING_RECORD=never`. Kapı değildir; düşerse farkları `mac-snapshot-diffs` olarak yükler. Referanslar CI'da kaydedilir (`record-snapshots target=mac`) | Haftada bir (pazartesi 05:00 UTC) ve elle |
 | `record-snapshots` (ayrı iş akışı) | macOS | `target` girdisi (`ios`, `mac`, `both`, `duo`) kayıt işlerini seçer: `record`, `pad`, `duo`, `mac`. Ayrıntı: aşağıdaki "Kayıt iş akışı" satırı | Elle |
-| `release` (ayrı iş akışı) | Linux | `release.sh`: `VERSION` numarasıyla etiketi ve GitHub Release'i oluşturur. Akış `AGENTS.md` "Sürüm" bölümündedir | `main`'e itme; elle koşu her zaman kuru koşudur |
+| `release` (ayrı iş akışı) | Linux | `release.sh`: `VERSION` numarasıyla etiketi ve GitHub Release'i oluşturur. Akış [Dal ve sürüm akışı](#dal-ve-sürüm-akışı) bölümündedir | `main`'e itme; elle koşu her zaman kuru koşudur |
 | `codeql` (ayrı iş akışı) | Linux ve macOS | CodeQL çözümlemesi: `actions` Linux'ta, `swift` macOS'ta | `main` PR'ı, `main` itmesi, pazartesi 04:17 UTC |
 
 **Vaka süreleri.** Her iOS ve iPad test adımının ardından "Vaka süreleri" adımı koşar. Mac test adımlarında bu adım yoktur.
@@ -528,6 +528,57 @@ flowchart LR
 
 `CFBundleVersion` yapı numarasını elle yazma. Sürüm numarası kökteki `VERSION` dosyasından gelir. Gerekçe [Kararlar](decisions.md) belgesinin 2026-11-11 satırındadır.
 
+## Dal ve sürüm akışı
+
+Dal ve sürüm kurallarını [Ajan kuralları](../AGENTS.md#git-kuralları) verir; bu bölüm akışı ve geçmişi gösterir.
+
+**Şema, her dalın kaynağını ve birleşme yolunu gösterir.**
+
+```mermaid
+gitGraph
+  commit id: "sürüm"
+  branch dev
+  checkout dev
+  commit id: "dev"
+  branch feat/ornek
+  checkout feat/ornek
+  commit id: "iş"
+  commit id: "düzeltme"
+  checkout dev
+  commit id: "squash: feat/ornek"
+  checkout main
+  merge dev id: "sürüm PR'ı" tag: "vX.Y.Z"
+  branch hotfix/ornek
+  checkout hotfix/ornek
+  commit id: "acil düzeltme"
+  checkout main
+  merge hotfix/ornek id: "hotfix PR'ı"
+  checkout dev
+  merge main id: "geri birleştirme"
+```
+
+**Şema, sürüm PR'ından GitHub Release'e kadar olan yolu gösterir.**
+
+```mermaid
+flowchart TD
+  A["dev'e PR ile VERSION'ı yükselt"] --> B["dev'den main'e sürüm PR'ı aç"]
+  B --> C["PR'ı merge commit ile birleştir"]
+  C --> D["release.yml çalışır"]
+  D --> E["release.sh VERSION numarasını okur"]
+  E --> F{"vX.Y.Z etiketi var mı?"}
+  F -- Hayır --> G["Etiketi ve GitHub Release'i oluştur"]
+  F -- "Evet, aynı commit" --> H["Atla"]
+  F -- "Evet, başka commit" --> I["Uyar: VERSION yükselmedi"]
+```
+
+**Tablo, `v1.0.0` ve öncesinin numaralarını verir.** Sonraki sürümlerin tarihi [Yol haritası](roadmap.md) durum tablosundadır.
+
+| Durum | Numara | Örnek |
+|---|---|---|
+| İlk sürüm | `v0.9.0` | 2026-10-07'de `main`'e çıktı |
+| `v0.9.0` ile `v1.0.0` arası | `0.9.<yama>` | Aşama numarası sürüme girmez; `main`'e çıkan düzeltme `v0.9.1` olur |
+| İlk mağaza yayını | `v1.0.0` | `main`'e çıktı 2026-12-07; iOS'ta yayımlandı |
+
 ## Betik envanteri
 
 **Tablo, `.github/scripts/` altındaki betikleri, işini ve koştuğu yeri verir.**
@@ -540,7 +591,7 @@ flowchart LR
 | `check-catalog-keys.py` | Koddaki sabit arayüz metninin String Catalog'da olduğunu denetler | `check-docs.sh` çağırır; CI "Biçim ve kurallar" |
 | `check-core-imports.sh` | `Core` içindeki yasak import'ları arar | CI "Biçim ve kurallar"; elle |
 | `check-doc-locations.sh` | `.md` dosyalarının yerini denetler | CI "Biçim ve kurallar"; elle |
-| `check-docs.sh` | Belge biçimini denetler; kapsam `AGENTS.md` denetim betiği tablosundadır | CI "Biçim ve kurallar"; elle |
+| `check-docs.sh` | Belge biçimini denetler; kapsam [Denetim betikleri](#denetim-betikleri) tablosundadır | CI "Biçim ve kurallar"; elle |
 | `check-frontmatter-yaml.rb` | Frontmatter fixture'larını bağımsız YAML okuyucularıyla karşılaştırır | Elle; CI koşmaz |
 | `check-snapshot-budget.sh` | Görüntü referansı tavanını denetler: dosya sayısı ve toplam boyut | CI "Biçim ve kurallar"; elle |
 | `check-team-id.sh` | Belgelerde gerçek takım kimliği arar | CI "Biçim ve kurallar"; elle |
@@ -564,9 +615,24 @@ flowchart LR
 
 `test-` öneki yalnız betik testlerine ayrılmıştır; `test-*.py` ve `test-*.sh` yalnız testleri seçer. Yeni betik eklersen bu tabloya satır ekle.
 
+### Denetim betikleri
+
+**Tablo, denetim betiklerinin kapsamını verir.**
+
+| Denetim betiği | Ne denetler |
+|---|---|
+| `.github/scripts/check-docs.sh` | Karar tablosu, README belge tablosu, roadmap kutu sayıları; çeviri tamlığı (yalnız `Localizable.xcstrings`); katalog biçimi (`App/Resources/*.xcstrings`); koddaki sabit metinlerin katalogda olması (`check-catalog-keys.py`); uzun cümle tavanı; sır kalıpları |
+| `.github/scripts/check-doc-locations.sh` | `.md` yeri: yalnız `docs/`, `Fixtures/` ve kökteki `README.md`, `AGENTS.md`, `CLAUDE.md` |
+| `.github/scripts/check-core-imports.sh` | `Core` içindeki yasak import'lar |
+| `.github/scripts/check-team-id.sh` | Belgelerdeki gerçek takım kimliği |
+| `.github/scripts/check-snapshot-budget.sh` | Görüntü referansı tavanı: `__Snapshots__` altındaki PNG sayısı ve toplam boyutu |
+| `.github/scripts/check-frontmatter-yaml.rb` | Frontmatter fixture'larını bağımsız YAML okuyucularıyla karşılaştırır; CI koşmaz, elle çalışır |
+
+CI ilk beş betiği "Biçim ve kurallar" işinde çalıştırır.
+
 ## İlgili belgeler
 
 - [Mimari](architecture.md): katmanlar, veri yolları ve proje ayarları.
 - [Örnek dosyalar](fixtures.md): test verisi.
 - [Kararlar](decisions.md): gerekçeler.
-- [Ajan kuralları](../AGENTS.md): dallar, sürüm akışı ve dizin yapısı.
+- [Ajan kuralları](../AGENTS.md): dal, sürüm ve commit kuralları.

@@ -167,7 +167,7 @@ Uygulama açılışta Bugün ekranını gösterir. Bölüm 2–9 kartlarda durur
 | Görevler | Kalan görev sayısı. |
 | Olaylar | Olay sayısı. |
 
-Varsayılan boyutta hızlı giriş iki satırlı karttır: üstte kip, çipler ve saat ya da tarih, altta alan ve gönder. Ölçü 390×844 ekran ve yaklaşık 84 pt alt güvenli alandır. Bu ölçüde gün başlığı, hedefler, görevler ve ilk olay satırı kaydırmadan görünür.
+Ölçü 390×844 ekran ve yaklaşık 84 pt alt güvenli alandır. Bu ölçüde gün başlığı, hedefler, görevler ve ilk olay satırı kaydırmadan görünür. Hızlı girişin parçaları [Hızlı giriş](#hızlı-giriş) bölümündedir.
 
 **Platform farkı: Bugün.**
 
@@ -755,7 +755,7 @@ Manşetin altında görünüm sekmesi durur. Sekmenin altında görünüme göre
 | Ölçek | Altı çizili sekme: Gün \| Hafta \| Çeyrek. Bütün platformlarda aynıdır. |
 | Gün ölçeği | Dikey saat ekseni: varsayılan 09:00–18:00; o günün en erken ve en geç saatli kaydı aralığı genişletir. Saatli görevler ve olaylar zaman kartlarındadır; "şimdi" çizgisi ve saat rozeti durur. Saatsiz görevler eksenin altında ayrı listededir. |
 | Gün ölçeği: devreden | Devreden görevin kartı "Geç" etiketi taşır. |
-| Hafta ölçeği | 7 gün sütunu; ölçek bütün platformlarda aynıdır. Her sütunda o günün olayları ve görevleri zaman kartındadır; çubuk yoktur. Boş sütunda "Görev veya olay yok." yazar. |
+| Hafta ölçeği | 7 gün sütunu. Her sütunda o günün olayları ve görevleri zaman kartındadır; çubuk yoktur. Boş sütunda "Görev veya olay yok." yazar. |
 | Hafta ölçeği: çok günlük görev | Haftadaki her gününde durur: ilk günde tam kart, sonraki günlerde devam rozeti. Sürükleme yoktur. |
 | Çeyrek ölçeği | Kartlı Gantt: yuvarlak uçlu çubuklar, tek günlük görev yuvarlak rozet, "Bugün" çizgisi. |
 | Mac gruplama | Yalnız Çeyrek'te: proje (varsayılan), kişi ya da gruplamasız satırlar. Gün ve Hafta'da "Grupla" menüsü yoktur. Gruplar açılıp kapanır. Çok kişili görev kişi gruplarında tekrar eder. |
@@ -1021,7 +1021,7 @@ Konumda koordinat, Alanlar kartında bir satırdır. Okuma ekranında harita yok
 | Eşik | Ayarlar → Gizlilik → Kişi hatırlatmaları. 1–365 gün. Varsayılan 30 gün. |
 | Saklama | Cihaz tercihidir. Kasa alanı değildir. Ritmi olmayan kişiler için yedek eşiktir. |
 | Yenileme | Değişiklik listeye hemen yansır. Uygulama tarihi gece yarısından sonra periyodik olarak yeniler. |
-| Görüşme hatırlatması | Ayrı cihaz tercihi: Ayarlar → Bildirimler, varsayılan kapalı. Yalnız ritmi olup vadesi gelen kişiler girer. Ritimsiz eşik aşımı bu bildirime girmez. |
+| Görüşme hatırlatması | Ayrı bildirim türüdür: [Ayarlar — Bildirimler](#ayarlar--bildirimler). Ritimsiz eşik aşımı bu bildirime girmez. |
 
 ### Graph ve Harita
 
@@ -1144,8 +1144,7 @@ Konumda koordinat, Alanlar kartında bir satırdır. Okuma ekranında harita yok
 | Düzenlenen gün: yükleme | Gün yüklenene dek alan kapalıdır; yükleme hatası bantta yazar. |
 | İstatistik şeridi | Kartta yan yana: güncel zincir ve en uzun zincir, son 30 gün yüzdesi, affedilen gün sayısı. Haftalık ve yıllık hedefte zincir ve skor yoktur. Kilometre taşında şerit yoktur. |
 | Grafik kartı | Başlık kartın içindedir; sağında özet: "Ortalama **25,2** · hedefin üstünde **78** gün". Grafiğin altında gösterge: Ulaştı, Altında, 7 gün ort., Hedef 20. Kilometre taşında grafik yoktur. |
-| Grafik: döneme göre | Günlük hedefte son 90 gün: günlük nokta, 7 günlük ortalama çizgisi, hedef çizgisi. Haftalık hedefte son 12 hafta toplamı. Yıllık hedefte 12 aylık toplam çubuğu ve altında aylık liste. |
-| Grafik: erişilebilirlik boyutu | Erişilebilirlik boyutunda günlük grafik son 30 günü çizer. Göstergenin üstünde aralık satırı durur: "12 Eyl – 11 Eki". |
+| Grafik: döneme göre | Günlük hedefte son 90 gün: günlük nokta, 7 günlük ortalama çizgisi, hedef çizgisi. Haftalık hedefte son 12 hafta toplamı. Yıllık hedefte 12 aylık toplam çubuğu ve altında aylık liste. Erişilebilirlik boyutu: [Büyük yazıda yerleşim](#büyük-yazıda-yerleşim). |
 | Isı haritası | Grafik kartının altında kendi kartında. Başlık döneme göre hafta sayısı söylemez. Isı haritası geleceği çizmez; bugün çerçevelidir. |
 | Isı haritası: kaydırma | Sığmazsa en yeni hafta açık gelir. Gösterge haftalarla birlikte kaymaz. |
 | Affedilen gün satırı | Günlük hedefte istatistik kartının altında, son 90 gündeki en yeni affedilen gün için tek satır: "**14 Eyl affedildi:** önceki iki gün ve ertesi gün yapıldı." Böyle gün yoksa satır yoktur. |
@@ -1335,7 +1334,7 @@ Kabuk cihaz türüne bakmaz; yalnız boyut sınıflarına ve genişliğe bakar. 
 | Öğe | Davranış |
 |---|---|
 | Hızlı giriş penceresi | Sistem genelinde klavye kısayoluyla ya da kenar çubuğundaki hızlı giriş kartıyla açılan küçük pencere. Davranışı iPhone'daki hızlı giriş kapsülüyle aynıdır. Uygulama öne gelmeden kayıt yapar. |
-| Kısayol ayarı | Settings → Hızlı giriş sekmesi. Sekme Siri cümlelerini ve Kısayollar'ı da listeler. Eylem düğmesi metni Mac'te yoktur. |
+| Kısayol ayarı | Settings → Hızlı giriş sekmesi; içeriği [Ayarlar — Hızlı giriş](#ayarlar--hızlı-giriş) bölümündedir. |
 | Menü çubuğu | Menü çubuğu simgesinin menüsünde "Hızlı giriş" (kısayoluyla), "Uygulamayı aç" ve "Çıkış" vardır. Kısayol kaydı hata verirse menü hata metnini gösterir. |
 | Klavye kısayolları: Mac | Arama alanı ⌘F; hızlı geçiş ⌘K aynı arama ekranını açar; bugüne git ⌘T. Hızlı girişte kip değiştirme ⌘⇧T. Sheet’te Esc kapatır, Return birincil eylemi yapar. |
 | Klavye kısayolları: iPad | Donanım klavyesiyle ⇧⌘F ve ⌘K aramayı, ⌘T Bugün’ü açar. iPadOS ⌘F’yi sistem "Bul" komutuna ayırdığı için arama ⇧⌘F kullanır. |
@@ -1403,7 +1402,7 @@ Hiçbir ayar kaybolmaz: iki platformda aynı ayarlar vardır.
 | Kısayollar | Aynı cümleler Kısayollar uygulamasında da çalışır. |
 | Widget ve kilit ekranı | iOS’ta ana ekranı veya kilit ekranını düzenleyerek Yaz widget’ını ekleme açıklaması. |
 | Denetim Merkezi | iOS’ta Kenet’e yaz kontrolünü ekleme açıklaması; iPhone’da başlık “Denetim Merkezi ve Eylem düğmesi” olur. |
-| Eylem düğmesi | Yalnız iPhone'da (cihaz türü `phone`). Kullanıcı Ayarlar → Eylem Düğmesi → Denetimler bölümünde Kenet’e yaz kontrolünü seçer; Kısayollar üzerinden atama da çalışır. iPad'de ve Mac'te bu başlık ve metin yoktur. Kapı yalnız metin içindir, yerleşim boyut sınıfına bakar. |
+| Eylem düğmesi | Yalnız iPhone'da (cihaz türü `phone`). Kullanıcı Ayarlar → Eylem Düğmesi → Denetimler bölümünde Kenet’e yaz kontrolünü seçer; Kısayollar üzerinden atama da çalışır. iPad'de ve Mac'te bu başlık ve metin yoktur. Kapı yalnız metin içindir, yerleşim boyut sınıfına bakar. **Varsayım:** Eylem Düğmesi yolu cihazda doğrulanmadı. |
 | İlk kullanım ipucu | Ana ekranda, kasa açıldıktan sonra kapatma düğmeli bir ipucu durur. Tercih cihazdadır. Kullanıcı kapatınca ipucu bir daha görünmez. |
 | İpucunun görünmediği durum | UI testinde ve `AppLaunchPolicy` otomatik başlatmaya izin vermediğinde. |
 | İpucu içeriği | iPhone ipucu Siri, Kısayollar ve Eylem düğmesini adlandırır. iPad ipucu Siri ve Kısayollar'ı adlandırır. Mac ipucu Siri, Kısayollar ve klavye kısayolunu adlandırır. |
@@ -1467,7 +1466,7 @@ stateDiagram-v2
 | İçeriği göster: genel başlıklar | "N görev bugün", "Bugün bekleyen hedefler var", "Görüşme zamanı gelen N kişi var", "Bir hedefin yakınındasın". |
 | İçeriği göster: saklama | Tercih cihazdadır. Seçimi kaydedilmiş cihazda seçim korunur. Kaydı olmayan ya da kaydında bu alan olmayan cihazda içerik gizlidir. |
 | Pencere | Bugün dahil 7 gün, yerel takvim saatleriyle. |
-| Görev özeti | Yalnız önceki günlerden açık görev varsa da tek sabah özeti gelir. Ayrı gecikme bildirimi yoktur. Tarihsiz, tamamlanan ve iptal görevler bildirime girmez. |
+| Görev özeti | Yalnız önceki günlerden açık görev varsa da tek sabah özeti gelir. Devreden görev için ayrı bildirim yoktur. Tarihsiz, tamamlanan ve iptal görevler bildirime girmez. |
 | Günlük yazısı | Görev ya da hedef kaydı tek başına hatırlatmayı kapatmaz. |
 | Görüşme: gövde | En çok 3 ad. Fazlası: "Ad, Ad, Ad ve N kişi daha". İçerik gizliyken gövde: "Görüşme zamanı gelen N kişi var". |
 | Görüşme: sayım | Kimin hangi gün bildirime girdiği, yineleme ve kayıt kuralları [Mimari](architecture.md#bildirimler-ve-app-intents) belgesindedir. |
@@ -1530,7 +1529,7 @@ stateDiagram-v2
 
 | Öğe | Davranış |
 |---|---|
-| Sürüm | Paketin sürümü ve yapı numarası: `1.0.1 (261215.224654)`. Kullanıcı metni seçip kopyalar. |
+| Sürüm | Paketin sürümü ve yapı numarası: `X.Y.Z (YYAAGG.SSDDss)`, örneğin `1.0.1 (261215.224654)`. Kullanıcı metni seçip kopyalar. |
 | Gizlilik politikası | Web bağlantısı, Safari'de açılır. Adres uygulama dilini izler: `https://www.kenet.app/gizlilik` ya da `https://www.kenet.app/en/privacy`. |
 | Yardım | Web bağlantısı: `https://www.kenet.app/destek` ya da `https://www.kenet.app/en/support`. Satırın adı "Destek" değildir; "Kenet'i destekle" satırıyla karışmaz. |
 | Üçüncü taraf lisansları | Tanılama'daki lisans alt ekranının aynısı. Mac'te sekmenin içeriğinin yerine geçer; "Hakkında" düğmesi geri döndürür. |
@@ -1654,13 +1653,13 @@ Kullanıcı Safari'de bir sayfayı, başka bir uygulamada seçili metni paylaş�
 
 Ana ekrandaki küçük “Yaz” widget’ı kalem simgesi ve bugünün tarihini gösterir. Kilit ekranında dairesel biçim kalem, satır içi biçim “Kenet’e yaz” gösterir. Hepsi `kenet-widget://write` bağlantısıyla Bugün’deki hızlı giriş alanını odaklar. Yeni yazma yolu oluşmaz; metin uygulamadaki aynı alana yazılır. Uygulama kilitliyse odak isteği kilit açılana kadar bekler. Widget kasa verisi ve anlık görüntü okumaz.
 
-Denetim Merkezi’ndeki “Kenet’e yaz” kontrolü aynı alanı odaklar. Destekleyen iPhone’da Ayarlar → Eylem Düğmesi → Denetimler bölümünden bu kontrol seçilebilir. **Varsayım:** Bu yol cihazda doğrulanmadı. Kısayollar ve Siri’de “Kenet’e yaz” da aynı davranışı sunar. iPad’de Eylem düğmesi açıklaması gösterilmez.
+Denetim Merkezi’ndeki “Kenet’e yaz” kontrolü aynı alanı odaklar. Kısayollar ve Siri’de “Kenet’e yaz” da aynı davranışı sunar. Eylem düğmesine atama: [Ayarlar — Hızlı giriş](#ayarlar--hızlı-giriş).
 
 ### Kilit ekranı widget'ı
 
 - Galerideki adı “Bugün”dür. Dikdörtgen (`accessoryRectangular`) sıradaki etkinliği ve görev sayısını gösterir. Daire (`accessoryCircular`) sayıyı ve küçük görev simgesini, satır (`accessoryInline`) saat ile görev sayısını gösterir. Tamamına dokunma Bugün'ü açar.
 - “Bildirimde içeriği göster” kapalıyken (varsayılan) yalnız etkinlik saati ve görev sayısı görünür; başlık anlık görüntüye boş yazılır. Açıkken başlık da görünür. Görev metni hiçbir zaman yazılmaz. Tüm gün etkinliği saat yerine “Tüm gün” der. İçerik `privacySensitive` taşır.
-- Görev sayısı bildirimdeki “N görev bugün” ile aynıdır: o güne vadesi gelen açık görevler. Gecikmişler bildirimde ayrı sayılır, bu sayıya girmez; tarihsiz görevler de girmez.
+- Görev sayısı bildirimdeki “N görev bugün” ile aynıdır: o güne vadesi gelen açık görevler. Devreden görevler bildirimde ayrı sayılır, bu sayıya girmez; tarihsiz görevler de girmez.
 - Takvim izni yokken yalnız görev sayısı görünür. Widget EventKit'e erişmez; uygulamanın son yazdığı veriyi okur. Uygulama çalışmadan eklenen takvim etkinliği yansımaz.
 - Bugünün girişi hemen başlar; her etkinliğin bitişinde sıradakine ilerler. Gece yarısı yarının kaydına geçer; yarından sonra “Kenet’i aç” gösterir. Gün başına başlangıca göre sıralı en çok 5 etkinlik saklanır.
 - Anlık görüntü yoksa, eski dosyada bu alanlar yoksa ya da kilit süresi dolmuşsa widget “Kenet’i aç” gösterir. Etkinlik yok ve görev sayısı sıfırsa “Bugün boş” görünür.

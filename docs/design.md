@@ -159,7 +159,7 @@ Kod karşılığı: `InkHeaderAction`, `InkHeaderMenu` ve `InkHeaderActionChrome
 
 | Yer | Kural |
 |---|---|
-| iPhone | Genel arama manşet satırının en sağındadır. Bugün istisnadır: arama Ayarlar'ın solundadır (çizim). Simge her ekranda aynıdır. |
+| iPhone | Simge her ekranda aynıdır. Yeri [Ekranlar](screens.md#gezinme-haritası) belgesindedir. |
 | Mac ve bölünmüş kabuk | Mac'te araç çubuğunda ve manşet satırlarında büyüteç yoktur. Aramanın yeri ve Ara sheet'i istisnası [Ekranlar](screens.md#geniş-düzen) belgesindedir. |
 | Kapsam çipleri | Ara sayfasında sonuç gruplarının üstünde: Hepsi, Olaylar, Görevler, Kişiler, Günler. Çip `well` zeminli, ince çizgili, yaklaşık 28 pt yüksekliğinde kapsüldür; dokunma hedefi 44 pt'dir. Seçili çip `accentSoft` zeminli, vurgu renginde ve kalındır; "Renksiz ayırt et" açıkken onay işareti de taşır. |
 | Süzgeç alanı | Sayfa içi süzgeç alanı Ara sayfasındaki alanla aynı bileşendir: `well` zemin, 12 pt köşe, 1 pt `rule` sınır, odakta vurgu çizgisi. Yer tutucu italik değildir. |

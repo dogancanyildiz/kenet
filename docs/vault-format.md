@@ -29,6 +29,8 @@ mindmap
       Frontmatter
       Bağlantılar
         Bağlantı yazımı
+        Yeniden adlandırma
+        İlişkiler
       Blok kimliği
     Dosya türleri
       Gün dosyası
@@ -171,7 +173,7 @@ Vault/
   notes/         Serbest notlar
   templates/     Varlık şablonları (person.md, place.md)
   conflicts/     Çakışma kopyaları (bkz. Eşitleme çakışması)
-  .app/          Ayarlar ve görünüm tercihleri (JSON)
+  .app/          Kasa ayarları (JSON): vault.json, types.json
 ```
 
 **Tarama kararı: uygulama bir yolu nasıl sınıflandırır.**
@@ -329,12 +331,23 @@ Takma ad bağlantının görünen metnidir: `[[Ad|takma ad]]`. Bu yüzden bağla
 |---|---|---|---|
 | `diary` | `diary/` | `diary/2026-10-02.md` | [Gün dosyası](#gün-dosyası) |
 | `person` | `people/` | `people/Ahmet Yılmaz.md` | [Kişi dosyası](#kişi-dosyası) |
-| `place` | `places/` | `places/Kadıköy Ofis.md` | [Konum dosyası](#konum-dosyası) |
+| `place` | `places/` | `places/Liman Ofis.md` | [Konum dosyası](#konum-dosyası) |
 | `goal` | `goals/` | `goals/Spor.md` | [Hedef dosyası](#hedef-dosyası) |
 | Yok ya da tanınmayan | `notes/` ya da kullanıcının klasörü | — | [Serbest notlar](#serbest-notlar) |
 | `.app/types.json` içindeki `id` | Tipin `folder` değeri | — | [Varlık tipleri](#varlık-tipleri) |
 
 Gün dosyasındaki `goals` anahtarı hedef dosyasının `key` alanıyla eşleşir. Hedefin `place` alanı konum dosyasına bağlanır. Alan listeleri her dosya türünün kendi bölümündedir.
+
+### Varlık ve hedef silme
+
+| Konu | Kural |
+|---|---|
+| Varlık | Kullanıcı onayından sonra yalnız `people/` içindeki `type: person`, `places/` içindeki `type: place` ya da tanımlı özel tipin klasöründeki aynı tip dosyası silinir. |
+| Hedef | Kullanıcı onayından sonra yalnız `goals/` altındaki `type: goal` dosyası silinir. |
+| Sınır | Gün dosyası, not, başka tip, gizli yol, sembolik bağlantı ve `conflicts/` dosyası bu işlemle silinmez. Çakışma kopyaları yerinde kalır. |
+| Kayıtlar | Gün dosyaları bayt düzeyinde korunur. Varlık bağlantıları çözülmemiş kalır; hedefin gün kayıtları kalır. |
+| Sıra | Silme ortak yazma kuyruğunda dosya koordinasyonuyla yapılır. İndirilmemiş dosya reddedilir. Önce dosya silinir; sonra izleyicinin artımlı indeks yolu dosyayı ve bağlı satırlarını kaldırır, gelen bağlantıları yeniden çözer. |
+| Yeniden kullanım | Silinen dosyanın adı ve hedef anahtarı yeniden kullanılabilir. Aynı hedef anahtarıyla oluşturulan tanım kalan gün kayıtlarını kullanır. |
 
 ## Frontmatter
 
@@ -541,17 +554,6 @@ Uygulama başka hiçbir karakteri kaçışla yazmaz. Böylece satır sonu içere
 | Frontmatter'ı olmayan dosya | Uygulama dosyanın başına yeni blok ekler: `---`, alan satırları, `---`. Uygulama blok ile gövde arasına boş satır eklemez. |
 | Ham alan ve çözülemeyen blok | Uygulama ham alanı değiştirmez ve silmez. Uygulama çözülemeyen bloğa yazmaz. |
 
-#### Silme
-
-| Konu | Kural |
-|---|---|
-| Varlık | Kullanıcı onayından sonra yalnız `people/` içindeki `type: person`, `places/` içindeki `type: place` ya da tanımlı özel tipin klasöründeki aynı tip dosyası silinir. |
-| Hedef | Kullanıcı onayından sonra yalnız `goals/` altındaki `type: goal` dosyası silinir. |
-| Sınır | Gün dosyası, not, başka tip, gizli yol, sembolik bağlantı ve `conflicts/` dosyası bu işlemle silinmez. Çakışma kopyaları yerinde kalır. |
-| Kayıtlar | Gün dosyaları bayt düzeyinde korunur. Varlık bağlantıları çözülmemiş kalır; hedefin gün kayıtları kalır. |
-| Sıra | Silme ortak yazma kuyruğunda dosya koordinasyonuyla yapılır. İndirilmemiş dosya reddedilir. Önce dosya silinir; sonra izleyicinin artımlı indeks yolu dosyayı ve bağlı satırlarını kaldırır, gelen bağlantıları yeniden çözer. |
-| Yeniden kullanım | Silinen dosyanın adı ve hedef anahtarı yeniden kullanılabilir. Aynı hedef anahtarıyla oluşturulan tanım kalan gün kayıtlarını kullanır. |
-
 ## Bağlantılar
 
 **Bağlantı sözdizimi: tanınan ve tanınmayan yazımlar.**
@@ -747,7 +749,7 @@ tanışma: Üniversite                                # bağ değil: bağlantı 
 | Konu | Kural |
 |---|---|
 | Hedefin adı değişir | Uygulama bağ alanlarındaki bağlantıları [Yeniden adlandırma](#yeniden-adlandırma) kurallarıyla günceller: tek değer, tek satırlı ve çok satırlı liste. Bağ için ayrı kural yoktur. |
-| Hedef silinir | Bağ kaynakta çözülmemiş bağlantı olarak kalır ([Silme](#silme)). Uygulama kaynağa dokunmaz. Aynı adla yeni dosya oluşursa bağ yeniden çözülür. |
+| Hedef silinir | Bağ kaynakta çözülmemiş bağlantı olarak kalır ([Varlık ve hedef silme](#varlık-ve-hedef-silme)). Uygulama kaynağa dokunmaz. Aynı adla yeni dosya oluşursa bağ yeniden çözülür. |
 | Kaynak silinir | Kaynağın bağları dosyayla birlikte gider. |
 
 **Obsidian ve geriye uyum.**
@@ -807,7 +809,7 @@ goals:
 - [x] Market alışverişi ✅ 2026-10-02 ^q3w8e1
 
 ## Events
-- 14:30 [[Ahmet Yılmaz|Ahmet]] ile [[Kadıköy Ofis]]'te teklifi konuştuk ^a1b2c3
+- 14:30 [[Ahmet Yılmaz|Ahmet]] ile [[Liman Ofis]]'te teklifi konuştuk ^a1b2c3
 - [[Elif]] ile yemek ^d4e5f6
 
 ## Diary
@@ -1301,12 +1303,12 @@ aliases: [Ahmet]
 
 ## Konum dosyası
 
-Yol: `places/Kadıköy Ofis.md`
+Yol: `places/Liman Ofis.md`
 
 ```markdown
 ---
 type: place
-name: Kadıköy Ofis
+name: Liman Ofis
 aliases: [ofis]
 coordinates: [10.5000, 20.0290]
 radius: 100
@@ -1408,11 +1410,10 @@ flowchart LR
 
 | Dosya | İçerik |
 |---|---|
-| `.app/*.json` | Veri olmayan ayarlar. Örnek: görünüm tercihleri, kanban sütun düzeni. |
 | `.app/vault.json` | Kasanın format sürümü. |
 | `.app/types.json` | Özel varlık tipleri. Ayrıntı: [Varlık tipleri](#varlık-tipleri). |
 
-Obsidian nokta ile başlayan klasörleri göstermez. `.app/vault.json` kasanın format sürümünü taşır:
+Uygulama `.app/` altına yalnız bu 2 dosyayı yazar. Görünüm tercihleri kasaya değil cihaza yazılır. Obsidian nokta ile başlayan klasörleri göstermez. `.app/vault.json` kasanın format sürümünü taşır:
 
 ```json
 { "formatVersion": 1 }
@@ -1485,7 +1486,7 @@ flowchart TD
 | Silinen tanım | Tanımı silinen ya da eksik dosyalar düz not olarak kalır. Uygulama dosyaları ve bağlantıları silmez. |
 | Yeniden sınıflandırma | `types.json` değişince uygulama indeksi dosyalardan yeniden sınıflandırır. |
 | Tip düzenleme | Oluşturma, düzenleme ve silme yalnız hedef tip tanımını değiştirir. Diğer tipler ve bilinmeyen JSON anahtar ve değerleri bayt düzeyinde aynı kalır. |
-| Yazma yolu | Yazma atomiktir. Tek istisna: birim sabit bağlantıyı ve dışlayıcı adlandırmayı desteklemiyorsa dosyanın ilk oluşturulması atomik değildir ([Mimari](architecture.md), atomik yazma tablosu). Uygulama yazmayı ortak kasa yazma kuyruğunda yapar. |
+| Yazma yolu | Yazma atomiktir. Tek istisna: birim sabit bağlantıyı ve dışlayıcı adlandırmayı desteklemiyorsa dosyanın ilk oluşturulması atomik değildir ([Yazma sırası](architecture.md#yazma-sırası), atomik yazma tablosu). Uygulama yazmayı ortak kasa yazma kuyruğunda yapar. |
 | Tip silme | Tip silme varlık Markdown dosyalarına dokunmaz. |
 
 ## Eşitleme çakışması

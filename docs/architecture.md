@@ -86,11 +86,11 @@ Klasör ağacının tek kaynağı [Ajan kuralları](../AGENTS.md#dizin-yapısı)
 | Kimlik sonekleri | Test hedefleri ve uzantılar sonek ekler: `.tests`, `.uitests`, `.widgets`, `.share`; test konağı `.testhost.widgets` ve `.testhost.share`. Kapsayıcı kimlikleri bundle kimliğinden türemez; betik bundle kimliğini değiştirse de kapsayıcı aynı kalır |
 | Kimliklerin kullanımı | iCloud kimliğini kasa konumu ve iOS widget'ının işaretlemesi kullanır. App Group'u iOS'ta widget anlık görüntüsü ve paylaşım kuyruğu kullanır; Mac kullanmaz |
 | Görünen ad | Kullanıcı Kenet adını görür: `CFBundleDisplayName`, `CFBundleName`. Hedef, modül ve iki platformun paketi de `Kenet` adını taşır: `Kenet.app` |
-| Cihaz | iOS hedefi iPhone ve iPad içindir: `TARGETED_DEVICE_FAMILY: "1,2"`. iPhone dikey kilitlidir; iPad dört yöne döner; `testflight.sh` ikisini de denetler. iPad uygulaması Mac'te listelenmez (`SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO`); Mac hedefi ayrıdır |
+| Cihaz | iOS hedefi iPhone ve iPad içindir: `TARGETED_DEVICE_FAMILY: "1,2"`. iPhone dikey kilitlidir; iPad dört yöne döner; `ReleaseConfigurationTests` ikisini de denetler. `testflight.sh` cihaz ailesini ve iPad'in dört yönünü denetler. iPad uygulaması Mac'te listelenmez (`SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO`); Mac hedefi ayrıdır |
 | Kabuk seçimi | `AdaptiveNavigation` iki boyut sınıfı da düzenliyse `MacNavigation`, öteki durumda `PhoneNavigation` seçer. Kapı cihaz türüne ve ekran boyuna bakmaz. Kabuk durumu tek `ShellNavigationState` nesnesidir; seçim, sheet'ler ve taslaklar kabuk değişiminde korunur. Duo dış ekranı yalnız dikeydir |
 | İmza | Takım kimliği repoya girmez. `Config/Signing.xcconfig`, varsa izlenmeyen `Config/Local.xcconfig` dosyasını içerir. Örnek dosya: `Config/Local.xcconfig.example`. Dosya yoksa Xcode projeyi `CODE_SIGNING_ALLOWED=NO` ile imzasız derler |
 | Yetki dosyaları | Her platformun kendi dosyası vardır; hepsi iCloud Documents ve App Group taşır. Mac dosyası ek olarak sandbox, seçilen dosyalar, uygulama kapsamlı yer imi (`.withSecurityScope`), takvim, konum ve giden bağlantı taşır. Giden bağlantıyı Harita'nın MapKit döşemeleri kullanır. Günlük önerileri yetkisi yalnız `Kenet-iOS.entitlements` içindedir |
-| Ad hoc imza | Mac Debug ve DebugTest ad hoc imzalanır ve `Kenet-macOS-AdHoc.entitlements` kullanır: yalnız sandbox ve giden bağlantı. Ad hoc imza iCloud ve App Group taşıyamaz. Release, arşiv ve `install-mac.sh` tam dosyayla geliştirme imzası ister |
+| Ad hoc imza | Mac Debug ve DebugTest ad hoc imzalanır ve `Kenet-macOS-AdHoc.entitlements` kullanır. Bu dosya Mac dosyasının iCloud ve App Group dışındaki anahtarlarını taşır. Ad hoc imza iCloud ve App Group taşıyamaz. Release, arşiv ve `install-mac.sh` tam dosyayla geliştirme imzası ister |
 | Uzantı yetkileri | `KenetWidgets.entitlements` ve `KenetShare.entitlements` iOS uygulamasının dört iCloud ve App Group anahtarını taşır. Uygulamanın ve iki uzantının App ID'sinde iki yetenek de açık olmalıdır |
 | Sürüm numarası | Derleme numarayı kök dizindeki `VERSION` dosyasından okur ve Info.plist'e yazar |
 | Yapı numarası | Derleme `CFBundleVersion` değerini `.github/scripts/build-number.sh` ile üretir. Biçim ve durumlar: [Geliştirme](development.md#yapı-numarası) |
@@ -1707,9 +1707,7 @@ Uygulama satın almayı hiçbir yere yazmaz: dosyaya, indekse ve UserDefaults'a 
 | Mac: profilde `get-task-allow` doğru değil | Profil | Hata ayıklamaya açık yapı |
 | Sürüm `1.1.0` öncesi | `CFBundleShortVersionString` | `1.1.0` ve sonraki her yapı |
 
-Geliştirme imzalı yapı da `sandbox` ortamında çalışır; yerel yapıyı profil şartları eler. Doğrulanmamış `sandbox` yanıtı ayrı değerdir (`SupportDistribution.sandboxUnverified`) ve rozeti engellemez. Gerekçe: [Kararlar](decisions.md), 2026-11-16 satırları.
-
-`1.0.x` TestFlight yapıları da rozeti verir. Böylece yayından sonra uygulamayı silip yeniden kuran test kullanıcısı rozeti geri alır. **Varsayım:** TestFlight'ın `.verified` sonucu ölçülmedi.
+Geliştirme imzalı yapı da `sandbox` ortamında çalışır; yerel yapıyı profil şartları eler. Doğrulanmamış `sandbox` yanıtı ayrı değerdir (`SupportDistribution.sandboxUnverified`) ve rozeti engellemez. **Varsayım:** TestFlight'ın `.verified` sonucu ölçülmedi. Gerekçe: [Kararlar](decisions.md), 2026-11-16, 2026-12-08 ve 2026-12-15 satırları.
 
 **Tablo satın alma çağrısının attığı hatanın hangi duruma gittiğini gösterir.**
 

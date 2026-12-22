@@ -11,7 +11,7 @@
 
 | Konu | Değer |
 |---|---|
-| Son güncelleme | `2026-12-21` |
+| Son güncelleme | `2026-12-22` |
 | Aktif aşama | 12 Yayın |
 | Aktif aşamanın işi | "Yayına kalanlar" tablosunun Şart satırları |
 | Birlikte yürüyen | Aşama 8 ve 11'in Şart kutuları Y6, Y7, Y10 kapandı (`2026-12-08`). Y8 yayın sonrası. |
@@ -52,16 +52,16 @@ Sınıflar `2026-11-23` kullanıcı onayıyla kilitlidir. Ayrıntı [karar günl
 | Y1 | Mağazaya gönderilebilir yapı yolu. İlk `1.0.0` `main` arşivi elle App Store Connect'e yüklenir. `testflight.sh` `dev`'den iç test yapısı yükler; `--store` `main`'den mağaza yapısı alır (#434). `release.yml` yalnız etiket üretir. | Kod | Bitti `2026-11-23`: elle | Şart | E1 |
 | Y2 | Gizlilik politikası sayfası yayında: `kenet.app/gizlilik`, `kenet.app/en/privacy` | Kullanıcı; metin taslağı kod | Bitti `2026-11-23` | Şart | E2; Aşama 12 |
 | Y3 | Destek sayfası yayında: `kenet.app/destek`, `kenet.app/en/support` | Kullanıcı | Bitti `2026-11-23` | Şart | E2 |
-| Y4 | Üç destek ürünü App Store Connect'te. Destek ekranı `1.0`'da açıktır. | Kullanıcı | App Store Connect uygulama kaydı | Şart | E3; Aşama 12 |
-| Y5 | Mağaza kaydı içeriği: metinler, iPhone, iPad ve Mac ekran görüntüleri, yaş derecelendirmesi, gizlilik etiketi yanıtları, inceleme notu. Mac aynı gün çıkar. | Kod (görüntü, metin taslağı) ve kullanıcı (giriş) | Hazır: `screen-tour.sh --store` | Şart | E4; Aşama 12 |
+| Y4 | Üç destek ürünü App Store Connect'te. Destek ekranı `1.0`'da açıktır. | Kullanıcı | Bitti `2026-12-17`: üçü onaylı | Şart | E3; Aşama 12 |
+| Y5 | Mağaza kaydı içeriği: metinler, iPhone, iPad ve Mac ekran görüntüleri, yaş derecelendirmesi, gizlilik etiketi yanıtları, inceleme notu. Mac aynı gün çıkar. | Kod (görüntü, metin taslağı) ve kullanıcı (giriş) | Bitti `2026-12-07` | Şart | E4; Aşama 12 |
 | Y6 | İki cihazda eşitleme denemesi: kayıp ve kopya dosya çıkmaz. Gün kopyası birleştirmesi varsayılan açıktır. Y14 öncesi. | Kullanıcı | Bitti `2026-12-08` | Şart | E5; Aşama 11 |
 | Y7 | İndirilmemiş iCloud dosyası tespiti. Tespit yalnız `.icloud` yer tutucu adına bakar. Önce cihazda doğrula; yanlışsa düzelt. Y14 öncesi. | Kod ve kullanıcı | Bitti `2026-12-08` | Şart | E6; Aşama 11 |
 | Y8 | iOS 27 CI kapısına girer: runner Xcode 27, referansların yeniden kaydı, `SplitShellHostedTests` | Kod | Runner imajında Xcode 27. Bugün `Xcode_26.6`. | Yayın sonrası | E7; Aşama 13 |
 | Y9 | `dev` CI'ı yeşil kalır: iPad `testTasksPassesAccessibilityAudit` ve XCUITest düşüşleri. Y13 öncesi. | Kod | Bitti `2026-11-29`: koşu `45050754532` | Şart | E8 |
 | Y10 | Kilit "Hemen" ayarının cihaz doğrulaması. Y14 öncesi; Y11 turuyla birlikte. | Kullanıcı | Bitti `2026-12-08` | Şart | Aşama 8 |
-| Y11 | Cihaz kabul turu: widget'ta hedef işaretleme, kilit ekranı widget'ı, Eylem düğmesi ve kilit ekranı kontrolü, günlük önerileri, takvim, Dosyalar'da kasa. Y14 öncesi. | Kullanıcı | TestFlight yapısı | Şart | Aşama 11 |
-| Y12 | Koyu, açık ve Kontrastı Artır doğrulaması; Aşama 15 davranışları. Y14 öncesi; Y11 turuyla birlikte. | Kullanıcı | TestFlight yapısı | Şart | Aşama 15 ve 17 |
-| Y13 | Sürüm PR'ı: `dev`'den `main`'e, `VERSION` `1.0.0` | Kullanıcı talimatı; hazırlık kod | Y1, Y4, Y5, Y9 | Şart | E9 |
+| Y11 | Cihaz kabul turu: widget'ta hedef işaretleme, kilit ekranı widget'ı, Eylem düğmesi ve kilit ekranı kontrolü, günlük önerileri, takvim, Dosyalar'da kasa. Y14 öncesi. | Kullanıcı | Bitti `2026-12-07` | Şart | Aşama 11 |
+| Y12 | Koyu, açık ve Kontrastı Artır doğrulaması; Aşama 15 davranışları. Y14 öncesi; Y11 turuyla birlikte. | Kullanıcı | Bitti `2026-12-08` | Şart | Aşama 15 ve 17 |
+| Y13 | Sürüm PR'ı: `dev`'den `main`'e, `VERSION` `1.0.0` | Kullanıcı talimatı; hazırlık kod | Bitti `2026-12-07` | Şart | E9 |
 | Y14 | Mağaza gönderimi ve inceleme onayı. iOS `1.0.1` yayında (`2026-12-16`); 3 destek ürünü onaylı (`2026-12-17`); Mac `1.0.1` incelemede. | Kullanıcı | Apple'ın Mac onayı | Şart | İnceleme |
 | Y15 | Yazılı "veri kilidi yok" taahhüdü | Kod (taslak) ve kullanıcı (onay) | Y2 | İyi olur | Aşama 12 |
 | Y16 | Not gövdesi Markdown başlığını ham gösterir | Kod | - | İyi olur | Test turu |
@@ -115,7 +115,7 @@ Onaylı kararların listesi [karar günlüğünde](decisions.md) durur.
 - [ ] Y14 Mağaza gönderimi ve inceleme onayı. iOS yayında; Mac `1.0.1` onayı bekleniyor.
 - [ ] Y29 CD: TestFlight'a otomatik gönderimin ilk koşusu. Sınıfı "İyi olur"dur.
 - [x] Yayın öncesi cila turları: büyük yazı dalgaları, tasarım farkı turları ve test turu bulguları (#385–#415). Kalan kusurlar Y16–Y26 ve Y33–Y35 satırlarındadır. Kanıt: sürüm PR'ı #432.
-- [x] Gönüllü destek ekranı ve StoreKit katmanı: Ayarlar → Hakkında → Kenet'i destekle. Kanıt: #408, #411.
+- [x] Gönüllü destek ekranı ve StoreKit katmanı: Ayarlar → Kenet'i destekle; `1.0`'da Hakkında altındaydı. Kanıt: #408, #411, #440.
 
 Y6, Y7, Y8 ve Y10'un kutuları kendi aşamalarındadır. Y8 sınıfı Yayın sonrası'dır.
 

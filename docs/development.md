@@ -96,7 +96,7 @@ xcodebuild test -project Kenet.xcodeproj -scheme Kenet_iOS \
 | Birleştirme | Sonuç sürümlerin sırasından bağımsız kalsın, tekrarda değişmesin, hiçbir satırı kaybetmesin |
 | Dayanıklılık | Bozuk frontmatter, tanınmayan sözdizimi ve boş dosya hata üretmesin |
 | Biçim | `swift format lint`; komut "Kurulum adımları" 7. adımdadır |
-| Belge biçimi | `check-docs.sh`: karar tablosu, README belge tablosu, String Catalog. Koddaki sabit arayüz metni katalogda yoksa düşer (`check-catalog-keys.py`). `verbatim:`, değişken ve enterpolasyonlu metin sayılmaz |
+| Belge biçimi | `check-docs.sh`; kapsamı `AGENTS.md` denetim betiği tablosu verir. `check-catalog-keys.py` `verbatim:`, değişken ve enterpolasyonlu metni saymaz |
 | Sunum dili | `check-catalog-keys.py`: `locale:` alıp `bundle:` almayan `String(localized:)` çağrısı düşer; yerine `PresentationLocalization.string(localized:locale:)` |
 | Uygulama testleri | `KenetTests`, `Kenet_macOS` ve `Kenet_iOS` şemalarında koşar |
 | Ekran görüntüsü testleri | `Tests/KenetTests/Snapshots` altındaki `*SnapshotTests` kümeleri; iOS birim katmanı |
@@ -423,7 +423,7 @@ flowchart TD
    | Paket denetimi | Kimlik, sürüm, yapı numarası ve belge paylaşımı anahtarları |
    | Koşullar | Yerel `dev`, `origin/dev` ile aynıdır; Xcode'da aynı Apple hesabıyla oturum açıktır |
    | `dev` itmesi | `.github/workflows/testflight-check.yml` aynı `--check` denetimini koşar ve yükleme yapmaz |
-   | Mağaza arşivi | `main` dalında `sh .github/scripts/testflight.sh --store`, Mac için `--store --mac`. TestFlight yapısı dahili test işaretlidir ve App Store sürümüne bağlanamaz. Arşiv yerel Xcode 27.1 ile alınır; CI Xcode 26.6 ile yalnız `--check` koşar |
+   | Mağaza arşivi | `main` dalında `sh .github/scripts/testflight.sh --store`, Mac için `--store --mac`. TestFlight yapısı dahili test işaretlidir ve App Store sürümüne bağlanamaz. Arşivi yereldeki güncel Xcode (27.x) alır; CI kendi Xcode'uyla yalnız `--check` koşar |
    | Aynı commit | Yapı numarası commit zamanıdır; aynı commit'ten ikinci yükleme reddedilir. Sürüm birleşmesinin commit'i yenidir: mağaza yapısını ondan bir kez al |
    | Elle yol | `Kenet_iOS` şeması, hedef "Any iOS Device", Product → Archive, Organizer'da Distribute App → TestFlight Internal Only |
 

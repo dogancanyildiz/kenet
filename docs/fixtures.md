@@ -965,7 +965,7 @@ Bir kasa değişirse ötekinde aynı değişikliği yap. Turun seçtiği satırl
 | `placeholder` | Gün, kişi, hedef ve kök klasördeki not için indirilmemiş yer tutucular; bildirilmeyen `.app/.types.json.icloud`. Bir gün hem yer tutucusunu hem yerel özgün dosyasını taşır. Diğer dosyalar sıradan gizli Markdown ve kişi yeniden adlandırma kaynağıdır. | Uygulama oluşturma ya da taşıma işlemini reddedince tüm kasa ve SQLite baytları aynı kalır. |
 | `placeholder`, dosyalar | `expected.json` bekleyen ve indekslenen yolları tanımlar; bekleyen liste indirme isteğinin de beklentisidir. `names.json` düşman adlar, boşluk ve NFD baytlarını koruyan saf ad eşlemesidir. | Uygulama testleri kasayı iCloud kasası, yerel kasa ve seçilen klasör olarak açar. |
 | `nfd-names` | `people/Baran Tunç.md` ve `places/Çınaraltı Kafe.md` adı ve takma adı NFD baytlarıyla yazar. `diary/2026-10-01.md` 3 bağlantı taşır: NFD `[[Baran Tunç]]`, NFD ve küçük harfli `[[places/çınaraltı kafe]]`, NFC `[[Baran Tunç]]`. | Ayrışmış yazım indekste birleşik (NFC) karşılaştırma anahtarına döner. |
-| `nfd-names`, test | Git ayrışmış adları birleştirir; test her yol parçasını NFD ile geçici kasada kurar ve baytları karşılaştırır (Swift `==` NFC ile NFD'yi eşit sayar). Diskteki ad NFD kalır; silinip geri eklenen kişinin gelen bağlantıları yeniden çözülür. | Diskteki ad NFD kalır. |
+| `nfd-names`, test | Git ayrışmış adları birleştirir; test her yol parçasını NFD ile geçici kasada kurar ve baytları karşılaştırır (Swift `==` NFC ile NFD'yi eşit sayar). Silinip geri eklenen kişinin gelen bağlantıları yeniden çözülür. | Diskteki ad NFD kalır. |
 | `turkce-buyuk-harf` | `Deniz`, `Işık` (takma ad `Irmak`), `Ian` ve `İstanbul` varlıkları; `diary/2026-10-05.md` büyük ve küçük harfli elle yazılmış bağlantılar ile düz yazımlar taşır. | [Ad karşılaştırma anahtarı](vault-format.md#adlar-ve-karşılaştırma) ve ad çakışması denetimi |
 | `turkce-buyuk-harf`, test | Ad çakışması iki okumayı sınar: Türkçe anahtar (`DENİZ`, `ışık`, `istanbul`) ve varsayılan küçük harf eşlemesi (`ian`, `.SELIN KAYA.md.icloud`). Her oluşturma ve yeniden adlandırma kasanın ayrı kopyasında çalışır. | Reddedilen işlem kasanın baytlarını değiştirmez. Eski şema sürümlü, eski anahtarlı indeks açılışta silinir. |
 
@@ -1059,4 +1059,4 @@ Kural kaynağı: [Eski adlar ve geçiş](vault-format.md#eski-adlar-ve-geçiş).
 - [Kasa biçimi](vault-format.md): ayrıştırıcı ve yazıcı kuralları.
 - [Mimari](architecture.md): Core modülleri.
 - [Geliştirme](development.md): test katmanları ve CI.
-- [Ekranlar](screens.md): özet sayılarının tanımı.
+- [Ekranlar](screens.md): Özetler ekranının öğeleri; sayıların tanımı [Mimari](architecture.md#özetler) belgesindedir.

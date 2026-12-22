@@ -20,7 +20,14 @@ flowchart LR
     C --> E[sh .github/scripts/check-docs.sh]
 ```
 
-Tablo başlığını değiştirme: `| Tarih | Karar | Gerekçe |`. Tablo satırlarının arasına boş satır koyma. Hücre içinde `|` gerekiyorsa `\|` yaz. CI (sürekli bütünleştirme) her PR'da (çekme isteği) `check-docs.sh` ile karar tablosunu denetler. Yerini başka karar alan satırı [Arşiv](#arşiv) tablosuna taşı; gerekçesine yerine geçen kararın tarihini yaz.
+| Konu | Kural |
+|---|---|
+| Tablo başlığı | Değiştirme: `\| Tarih \| Karar \| Gerekçe \|` |
+| Satırlar | Satırların arasına boş satır koyma |
+| Hücrede dikey çizgi | Kaçışlı yaz: `\\|` |
+| Yerini başka karar alan satır | [Arşiv](#arşiv) tablosuna taşı; gerekçesine yerine geçen kararın tarihini yaz |
+
+CI (sürekli bütünleştirme) her PR'da (çekme isteği) `check-docs.sh` ile karar tablosunu denetler.
 
 ## Karar günlüğü
 

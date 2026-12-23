@@ -11,14 +11,14 @@
 
 | Konu | Değer |
 |---|---|
-| Son güncelleme | `2026-12-22` |
+| Son güncelleme | `2026-12-23` |
 | Aktif aşama | 12 Yayın |
 | Aktif aşamanın işi | "Yayına kalanlar" tablosunun Şart satırları |
 | Birlikte yürüyen | Aşama 8 ve 11'in Şart kutuları Y6, Y7, Y10 kapandı (`2026-12-08`). Y8 yayın sonrası. |
 | Kod işi biten aşamalar | 0–7, 9, 10, 14–17 |
 | Sürüm | `v1.0.1` `main` dalındadır (`2026-12-16`, #442). `v1.0.0` `main`'e `2026-12-07` çıktı. |
-| Mağaza durumu | iOS `1.0.1` yayında (`2026-12-16`). 3 destek ürünü onaylı (`2026-12-17`). Mac `1.0.1` incelemede. |
-| Kullanıcıda bekleyen | Apple'ın Mac `1.0.1` incelemesi (Y14) |
+| Mağaza durumu | iOS `1.0.1` yayında (`2026-12-16`). Mac `1.0.1` yayında (`2026-12-23`). 3 destek ürünü onaylı (`2026-12-17`). |
+| Kullanıcıda bekleyen | Aşama geçişi kararı: Aşama 12'nin Şart satırları kapandı |
 | Dağıtım kanalı | `main` App Store; `dev` TestFlight. Kullanıcı `2026-11-23` teyit etti. |
 | Mağaza yükleme | `testflight.sh --store` `main`'den yükler (#434). CD (Y29) açık. |
 
@@ -30,8 +30,8 @@ Aktif aşama `2026-11-22` kullanıcı kararıyla 11'den 12'ye geçti. Bitmiş ku
 
 ```mermaid
 pie title Belgede duran kutular
-    "Bitti" : 14
-    "Açık" : 6
+    "Bitti" : 15
+    "Açık" : 5
 ```
 
 | İşaret | Anlamı |
@@ -62,7 +62,7 @@ Sınıflar `2026-11-23` kullanıcı onayıyla kilitlidir. Ayrıntı [karar günl
 | Y11 | Cihaz kabul turu: widget'ta hedef işaretleme, kilit ekranı widget'ı, Eylem düğmesi ve kilit ekranı kontrolü, günlük önerileri, takvim, Dosyalar'da kasa. Y14 öncesi. | Kullanıcı | Bitti `2026-12-07` | Şart | Aşama 11 |
 | Y12 | Koyu, açık ve Kontrastı Artır doğrulaması; Aşama 15 davranışları. Y14 öncesi; Y11 turuyla birlikte. | Kullanıcı | Bitti `2026-12-08` | Şart | Aşama 15 ve 17 |
 | Y13 | Sürüm PR'ı: `dev`'den `main`'e, `VERSION` `1.0.0` | Kullanıcı talimatı; hazırlık kod | Bitti `2026-12-07` | Şart | E9 |
-| Y14 | Mağaza gönderimi ve inceleme onayı. iOS `1.0.1` yayında (`2026-12-16`); 3 destek ürünü onaylı (`2026-12-17`); Mac `1.0.1` incelemede. | Kullanıcı | Apple'ın Mac onayı | Şart | İnceleme |
+| Y14 | Mağaza gönderimi ve inceleme onayı. iOS `1.0.1` yayında (`2026-12-16`); Mac `1.0.1` yayında (`2026-12-23`); 3 destek ürünü onaylı (`2026-12-17`). | Kullanıcı | Bitti `2026-12-23` | Şart | İnceleme |
 | Y15 | Yazılı "veri kilidi yok" taahhüdü | Kod (taslak) ve kullanıcı (onay) | Y2 | İyi olur | Aşama 12 |
 | Y16 | Not gövdesi Markdown başlığını ham gösterir | Kod | - | İyi olur | Test turu |
 | Y17 | iPad arama sheet'inde klavye son sonucu keser. **Varsayım:** doğrulanmadı. | Kod | Önce doğrula | İyi olur | Test turu |
@@ -112,7 +112,7 @@ Onaylı kararların listesi [karar günlüğünde](decisions.md) durur.
 - [x] Y11 Cihaz kabul turu. Kanıt: kullanıcı onayı (`2026-12-07`).
 - [x] Y12 Görünüm ve Aşama 15 doğrulaması. Kanıt: kullanıcı onayı, yapı `1.0.0 (261207.214318)` (`2026-12-08`).
 - [x] Y13 Sürüm PR'ı: `VERSION` `1.0.0` (`2026-12-07`).
-- [ ] Y14 Mağaza gönderimi ve inceleme onayı. iOS yayında; Mac `1.0.1` onayı bekleniyor.
+- [x] Y14 Mağaza gönderimi ve inceleme onayı. Kanıt: iOS `1.0.1` (`2026-12-16`) ve Mac `1.0.1` (`2026-12-23`) yayında.
 - [ ] Y29 CD: TestFlight'a otomatik gönderimin ilk koşusu. Sınıfı "İyi olur"dur.
 - [x] Yayın öncesi cila turları: büyük yazı dalgaları, tasarım farkı turları ve test turu bulguları (#385–#415). Kalan kusurlar Y16–Y26 ve Y33–Y35 satırlarındadır. Kanıt: sürüm PR'ı #432.
 - [x] Gönüllü destek ekranı ve StoreKit katmanı: Ayarlar → Kenet'i destekle; `1.0`'da Hakkında altındaydı. Kanıt: #408, #411, #440.

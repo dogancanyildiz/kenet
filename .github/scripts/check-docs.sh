@@ -166,15 +166,15 @@ import sys
 from pathlib import Path
 
 root = Path(sys.argv[1])
-catalog_path = root / "App/Resources/Localizable.xcstrings"
-data = json.loads(catalog_path.read_text(encoding="utf-8"))
-strings = data.get("strings") or {}
 required = ("tr", "en")
+# Ürün adı çevrilmez; değerini derleme ayarı verir.
+untranslated = {("InfoPlist.xcstrings", "CFBundleDisplayName"), ("InfoPlist.xcstrings", "CFBundleName")}
+catalogs = sorted((root / "App/Resources").glob("*.xcstrings"))
 
 # Kataloglar Xcode'un yazdığı biçimde durmalı (iki boşluk girinti, " : " ayırıcı). Başka biçimde
 # yazılırsa Xcode ilk derlemede bütün dosyayı yeniden yazar ve çalışma klasörü kirlenir.
 misformatted = []
-for path in sorted((root / "App/Resources").glob("*.xcstrings")):
+for path in catalogs:
     raw = path.read_text(encoding="utf-8")
     canonical = json.dumps(json.loads(raw), indent=2, ensure_ascii=False, separators=(",", " : "))
     if raw.rstrip("\n") != canonical:
@@ -206,14 +206,20 @@ def localization_has_value(loc: dict) -> bool:
 
 errors: list[str] = []
 stale: list[str] = []
-for key, entry in sorted(strings.items(), key=lambda kv: kv[0]):
-    entry = entry or {}
-    if entry.get("extractionState") == "stale":
-        stale.append(key)
-    locs = entry.get("localizations") or {}
-    for lang in required:
-        if not localization_has_value(locs.get(lang) or {}):
-            errors.append(f"Eksik çeviri ({lang}): {key!r}")
+checked = 0
+for path in catalogs:
+    strings = json.loads(path.read_text(encoding="utf-8")).get("strings") or {}
+    for key, entry in sorted(strings.items(), key=lambda kv: kv[0]):
+        if (path.name, key) in untranslated:
+            continue
+        checked += 1
+        entry = entry or {}
+        if entry.get("extractionState") == "stale":
+            stale.append(f"{path.name}: {key}")
+        locs = entry.get("localizations") or {}
+        for lang in required:
+            if not localization_has_value(locs.get(lang) or {}):
+                errors.append(f"Eksik çeviri ({lang}), {path.name}: {key!r}")
 
 if errors:
     print("String Catalog hatalı:", file=sys.stderr)
@@ -225,7 +231,7 @@ if errors:
             print(f"  {k}", file=sys.stderr)
     sys.exit(1)
 
-print(f"String Catalog uygun ({len(strings)} anahtar, tr/en tam).")
+print(f"String Catalog uygun ({len(catalogs)} katalog, {checked} anahtar, tr/en tam).")
 if stale:
     print(f"Uyarı: {len(stale)} stale anahtar (hata değil):")
     for k in stale:

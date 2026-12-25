@@ -68,7 +68,7 @@ Sınıflar `2026-11-23` kullanıcı onayıyla kilitlidir. Ayrıntı [karar günl
 | Y17 | iPad arama sheet'inde klavye son sonucu keser. **Varsayım:** doğrulanmadı. | Kod | Önce doğrula | İyi olur | Test turu |
 | Y18 | iPad arayüz testleri CI kapısına girer: 5 test ve haftalık inceleme denetimi | Kod | - | İyi olur | Test turu |
 | Y19 | Hedef `target` türü kararı: ayrıştırıcı metin değeri kabul ediyor | Kullanıcı kararı; sonra kod | - | İyi olur | Belge denetimi |
-| Y20 | Çeviri tamlığı denetimi `AppShortcuts.xcstrings` ve `InfoPlist.xcstrings` dosyalarını kapsar | Kod | - | İyi olur | Belge denetimi |
+| Y20 | Çeviri tamlığı denetimi `AppShortcuts.xcstrings` ve `InfoPlist.xcstrings` dosyalarını kapsar | Kod | Bitti `2026-12-25` | İyi olur | Belge denetimi |
 | Y21 | Terim tutarsızlıkları: "Geç" ile "devreden", "Açık işler" ile "Açık görevler" | Kod; karar kullanıcıda | - | İyi olur | Belge denetimi |
 | Y22 | İlk kullanım: bildirim izni yalnız Ayarlar'da istenir; ilk açılış ana değeri ve iPad'i anmaz | Kod | Bitti `2026-11-29` | İyi olur | İnceleme |
 | Y23 | İngilizce cilası: 22 tek biçimli çoğul anahtar; arayüzde ham kasa anahtarları | Kod | Bitti `2026-11-29` | İyi olur | İnceleme |

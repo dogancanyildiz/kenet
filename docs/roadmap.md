@@ -65,7 +65,7 @@ Sınıflar `2026-11-23` kullanıcı onayıyla kilitlidir. Ayrıntı [karar günl
 | Y14 | Mağaza gönderimi ve inceleme onayı. iOS `1.0.1` yayında (`2026-12-16`); Mac `1.0.1` yayında (`2026-12-23`); 3 destek ürünü onaylı (`2026-12-17`). | Kullanıcı | Bitti `2026-12-23` | Şart | İnceleme |
 | Y15 | Yazılı "veri kilidi yok" taahhüdü | Kod (taslak) ve kullanıcı (onay) | Y2 | İyi olur | Aşama 12 |
 | Y16 | Not gövdesi Markdown başlığını ham gösterir | Kod | Bitti `2026-12-25` | İyi olur | Test turu |
-| Y17 | iPad arama sheet'inde klavye son sonucu keser. **Varsayım:** doğrulanmadı. | Kod | Önce doğrula | İyi olur | Test turu |
+| Y17 | iPad arama sheet'inde klavye son sonucu keser. Yeniden üretilemedi: 13 inç iPad'de (iOS 27.3) dik ve yatayda son sonuç klavyenin üstüne kayar. | Kod | Bitti `2026-12-25`: hata yok | İyi olur | Test turu |
 | Y18 | iPad arayüz testleri CI kapısına girer: 5 test ve haftalık inceleme denetimi | Kod | - | İyi olur | Test turu |
 | Y19 | Hedef `target` türü kararı: ayrıştırıcı metin değeri kabul ediyor | Kullanıcı kararı; sonra kod | - | İyi olur | Belge denetimi |
 | Y20 | Çeviri tamlığı denetimi `AppShortcuts.xcstrings` ve `InfoPlist.xcstrings` dosyalarını kapsar | Kod | Bitti `2026-12-25` | İyi olur | Belge denetimi |

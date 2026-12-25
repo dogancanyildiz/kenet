@@ -424,6 +424,7 @@ flowchart TD
    | Koşullar | Yerel `dev`, `origin/dev` ile aynıdır; Xcode'da aynı Apple hesabıyla oturum açıktır |
    | `dev` itmesi | `.github/workflows/testflight-check.yml` aynı `--check` denetimini koşar ve yükleme yapmaz |
    | Mağaza arşivi | `main` dalında `sh .github/scripts/testflight.sh --store`, Mac için `--store --mac`. TestFlight yapısı dahili test işaretlidir ve App Store sürümüne bağlanamaz. Arşivi yereldeki güncel Xcode (27.x) alır; CI kendi Xcode'uyla yalnız `--check` koşar |
+   | Yayın biçimi | İki platformun sürümünde App Store Connect'te "Manually release this version" seçilir (`releaseType: MANUAL`). İkisi de onaylanınca iOS ve Mac birlikte yayına alınır |
    | Aynı commit | Yapı numarası commit zamanıdır; aynı commit'ten ikinci yükleme reddedilir. Sürüm birleşmesinin commit'i yenidir: mağaza yapısını ondan bir kez al |
    | Elle yol | `Kenet_iOS` şeması, hedef "Any iOS Device", Product → Archive, Organizer'da Distribute App → TestFlight Internal Only |
 

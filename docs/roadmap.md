@@ -4,25 +4,25 @@
 
 **Kapsam:**
 
-- Aktif aşama ve mağaza yayınına kalan işler
-- Çıkış ölçütü açık aşamalar: 8, 11, 12, 13
+- Aktif iş ve Aşama 12'den kalan satırlar
+- Çıkış ölçütü açık aşamalar: 8, 11, 13
 - Yayın sonrası temalar ve gerçek kullanım ölçütleri
 - Tamamlanan aşamaların özeti
 
 | Konu | Değer |
 |---|---|
-| Son güncelleme | `2026-12-23` |
-| Aktif aşama | 12 Yayın |
-| Aktif aşamanın işi | "Yayına kalanlar" tablosunun Şart satırları |
+| Son güncelleme | `2026-12-25` |
+| Aktif aşama | Yayın sonrası `1.0.x`: Düzeltmeler |
+| Aktif aşamanın işi | "1.0.x: Düzeltmeler" tablosu ve "Yayına kalanlar" tablosunun açık "İyi olur" satırları |
 | Birlikte yürüyen | Aşama 8 ve 11'in Şart kutuları Y6, Y7, Y10 kapandı (`2026-12-08`). Y8 yayın sonrası. |
-| Kod işi biten aşamalar | 0–7, 9, 10, 14–17 |
+| Kod işi biten aşamalar | 0–7, 9, 10, 12, 14–17 |
 | Sürüm | `v1.0.1` `main` dalındadır (`2026-12-16`, #442). `v1.0.0` `main`'e `2026-12-07` çıktı. |
 | Mağaza durumu | iOS `1.0.1` yayında (`2026-12-16`). Mac `1.0.1` yayında (`2026-12-23`). 3 destek ürünü onaylı (`2026-12-17`). |
-| Kullanıcıda bekleyen | Aşama geçişi kararı: Aşama 12'nin Şart satırları kapandı |
+| Kullanıcıda bekleyen | Kararlar: Y15 onayı, Y19, Y21, Y34, Y39 |
 | Dağıtım kanalı | `main` App Store; `dev` TestFlight. Kullanıcı `2026-11-23` teyit etti. |
-| Mağaza yükleme | `testflight.sh --store` `main`'den yükler (#434). CD (Y29) açık. |
+| Mağaza yükleme | `testflight.sh --store` `main`'den yükler (#434). iOS ve Mac birlikte, elle yayına girer. CD (Y29) açık. |
 
-Aktif aşama `2026-11-22` kullanıcı kararıyla 11'den 12'ye geçti. Bitmiş kutuların tek tek listesi git geçmişinde ve [karar günlüğünde](decisions.md) durur.
+Aşama 12 `2026-12-25` kullanıcı kararıyla kapandı. Önceki aktif aşama 12 idi. Bitmiş kutuların tek tek listesi git geçmişinde ve [karar günlüğünde](decisions.md) durur.
 
 ## Genel durum
 
@@ -76,7 +76,7 @@ Sınıflar `2026-11-23` kullanıcı onayıyla kilitlidir. Ayrıntı [karar günl
 | Y25 | Yükleme taraması: sağlık izni metni ve telif satırı | Kod | Bitti `2026-11-29` | İyi olur | İnceleme |
 | Y26 | Kapı kapsamı: 7 ekranda erişilebilirlik denetimi yok; görüntü referansı tavanı 360; iPhone'da 5 yıllık kasa ölçümü yok | Kod | - | İyi olur | İnceleme |
 | Y27 | Hata öğrenme yolu: Tanılama dışa aktarımı ya da benzeri | Kod | Bitti `2026-11-29` | İyi olur | İnceleme |
-| Y28 | İlk dış kullanıcı uygulamayı TestFlight'tan kurar ve kendi kasasını açar | Kullanıcı | Beta incelemesi | İyi olur | Aşama 12 |
+| Y28 | İlk dış kullanıcı uygulamayı TestFlight'tan kurar ve kendi kasasını açar | Kullanıcı | Bitti `2026-12-25`: kullanıcı teyidi | İyi olur | Aşama 12 |
 | Y29 | CD'nin ilk koşusu: `testflight.yml`. CD, sürekli dağıtım demektir. | Kullanıcı | GitHub'da App Store Connect anahtarı ve imza sertifikaları | İyi olur | Aşama 12 |
 | Y30 | `NSFileVersion` sürüm çözümleme | Kod | - | Yayın sonrası | Aşama 11 |
 | Y31 | Mac widget'ları: hedefler ve Bugün | Kod | Widget hedefinin macOS'a açılması | Yayın sonrası | Aşama 11 |
@@ -119,7 +119,7 @@ Onaylı kararların listesi [karar günlüğünde](decisions.md) durur.
 
 Y6, Y7, Y8 ve Y10'un kutuları kendi aşamalarındadır. Y8 sınıfı Yayın sonrası'dır.
 
-**Çıkış ölçütü:** Şart satırlarının hepsi kapandı; iOS ve Mac mağazada yayında.
+**Çıkış ölçütü:** Şart satırlarının hepsi kapandı; iOS ve Mac mağazada yayında. Sağlandı (`2026-12-25`). Açık "İyi olur" satırları `1.0.x` ile yürür.
 
 ## Aşama 8: Sağlamlaştırma
 
@@ -212,7 +212,7 @@ Format sürümü, `conflicts/` bakımı ve yeni dil [açık sorular](decisions.m
 | 16 İlişkiler ve Graph | Aynı gün iki ayrı olaydaki varlıklar bağlanmaz; her gün kendi grafiğini açar; elle kurulan bağ Obsidian'da da görünür | Testler sağlandı; gerçek kullanım ölçülmedi |
 | 17 Tasarım yenileme | Bütün ekranlar Şafak bileşenlerini kullanır; palet testi 4 varyantı denetler; kullanıcı koyu, açık ve KA'yı TestFlight'ta doğrular | Sağlandı: testler ve Y12 onayı (`2026-12-08`) |
 
-Aşama 8, 11, 12 ve 13'ün ölçütleri kendi bölümlerindedir. Gerçek kullanım gerçek cihazda kalıcı kurulum ister; App Store ya da TestFlight yapısı bunu sağlar. Bir ölçüt kullanımda tutmazsa sonraki işlerin sırasını yeniden kur.
+Aşama 8, 11 ve 13'ün açık ölçütleri kendi bölümlerindedir. Gerçek kullanım gerçek cihazda kalıcı kurulum ister; App Store ya da TestFlight yapısı bunu sağlar. Bir ölçüt kullanımda tutmazsa sonraki işlerin sırasını yeniden kur.
 
 ## Tamamlanan aşamalar
 

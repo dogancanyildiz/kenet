@@ -18,7 +18,7 @@
 | Çekirdek | `Core` Swift paketi; Apple arayüz ve sistem çerçevelerine bağımsız |
 | Veri | Markdown dosyaları; gerçek kaynak |
 | İndeks | SQLite, GRDB, FTS5 |
-| Eşitleme | iCloud Drive, uygulamanın kendi kapsayıcısı (`Documents/Kenet`): [Kasa konumu](#kasa-konumu). Uygulama çakışan sürümü listeler, çözmez: `roadmap.md` Y30 |
+| Eşitleme | iCloud Drive, uygulamanın kendi kapsayıcısı (`Documents/Kenet`): [Kasa konumu](#kasa-konumu). Uygulama çakışan sürümü listeler, çözmez: `decisions.md`, `2026-12-25` |
 | Widget | WidgetKit, yalnız iOS: `KenetWidgets` hedefi. Zincir, kilit ekranı ve hızlı giriş widget'ı ile Denetim Merkezi kontrolü. Veriyi App Group'taki anlık görüntüden okur. iCloud kasasında açık evet/hayır hedefini kendi sürecinde işaretler |
 | Paylaşım uzantısı | Share extension, yalnız iOS: `KenetShare` hedefi. Paylaşılan metni ya da sayfa bağlantısını olay olarak ekler |
 | Sistem girişleri | App Intents: Kısayollar ve Siri |

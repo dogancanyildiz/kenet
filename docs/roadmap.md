@@ -30,8 +30,8 @@ Aşama 12 `2026-12-25` kullanıcı kararıyla kapandı. Önceki aktif aşama 12 
 
 ```mermaid
 pie title Belgede duran kutular
-    "Bitti" : 15
-    "Açık" : 5
+    "Bitti" : 16
+    "Açık" : 4
 ```
 
 | İşaret | Anlamı |
@@ -78,13 +78,13 @@ Sınıflar `2026-11-23` kullanıcı onayıyla kilitlidir. Ayrıntı [karar günl
 | Y27 | Hata öğrenme yolu: Tanılama dışa aktarımı ya da benzeri | Kod | Bitti `2026-11-29` | İyi olur | İnceleme |
 | Y28 | İlk dış kullanıcı uygulamayı TestFlight'tan kurar ve kendi kasasını açar | Kullanıcı | Bitti `2026-12-25`: kullanıcı teyidi | İyi olur | Aşama 12 |
 | Y29 | CD'nin ilk koşusu: `testflight.yml`. CD, sürekli dağıtım demektir. | Kullanıcı | GitHub'da App Store Connect anahtarı ve imza sertifikaları | İyi olur | Aşama 12 |
-| Y30 | `NSFileVersion` sürüm çözümleme | Kod | - | Yayın sonrası | Aşama 11 |
+| Y30 | `NSFileVersion` sürüm çözümleme | Karar | Bitti `2026-12-25`: uygulama çakışan sürümü listeler, çözmez | Yayın sonrası | Aşama 11 |
 | Y31 | Mac widget'ları: hedefler ve Bugün | Kod | Widget hedefinin macOS'a açılması | Yayın sonrası | Aşama 11 |
 | Y32 | Duo iOS 27.1 API uyarlaması | Kod | Y8 | Yayın sonrası | Aşama 13 |
 | Y33 | Büyük yazıda kalan üç kusur düzeldi (`2026-12-25`): yıllık çubuk grafik, Kanban sütun başlığı, doğum günü çipi. Kırpılma denetimi: `LargeTextAuditUITests`, AX3. | Kod | Bitti `2026-12-25` | Yayın sonrası | Büyük yazı turları |
 | Y34 | iPad'de 320 pt sütunda görev satırı, Görevler'in "Yaklaşan"a dönmesi, Graph başlığı; iPhone'da tek satırlık görev başlığı | Kod; iki karar kullanıcıda | - | Yayın sonrası | Test turu |
 | Y35 | Mac'te boş ayrıntı kartı; küçük kod kusurları; ekran turunda atlanan kareler | Kod | - | Yayın sonrası | Test turu; belge denetimi |
-| Y36 | Core'da indekssiz yazma (açık soru 13). GRDB yükseltmesi #425 ile bitti. | Kod | - | Yayın sonrası | Karar günlüğü |
+| Y36 | Core'da indekssiz yazma (açık soru 13). GRDB yükseltmesi #425 ile bitti. | Kod | Ertelendi `2026-12-25`: `1.2` ve sonrası | Yayın sonrası | Karar günlüğü |
 | Y37 | Gerçek kullanım ölçütleri | Kullanıcı | Haftalar süren kullanım | Yayın sonrası | "Gerçek kullanım ölçütleri" |
 | Y38 | Kasa format sürümü yükseltme planı: eski istemcili cihaz ne görür | Kullanıcı kararı; sonra kod | - | Yayın sonrası | Açık soru 17 |
 | Y39 | `conflicts/` klasörünün bakımı ve yedek anlatımı | Kod; karar kullanıcıda | - | Yayın sonrası | Açık soru 18 |
@@ -131,12 +131,11 @@ Y6, Y7, Y8 ve Y10'un kutuları kendi aşamalarındadır. Y8 sınıfı Yayın son
 
 | Açık kutu | Kalan iş | Satır |
 |---|---|---|
-| `NSFileVersion` sürüm çözümleme | Tespit ve Tanılama listesi var (#287). Çözümleme kodu yok. | Y30 |
 | Mac widget'ları | Kod yok. Widget hedefi yalnız iOS'tur. | Y31 |
 
 - [x] Eşitlenen kasada güvenli yazma: iki cihazda doğrulama. Kanıt: kullanıcı onayı, yapı `1.0.0 (261207.214318)` (`2026-12-08`).
 - [x] İndirilmemiş iCloud dosyası tespiti: cihazda doğrulama ve gerekirse düzeltme. Kanıt: kullanıcı onayı, yapı `1.0.0 (261207.214318)` (`2026-12-08`).
-- [ ] Çakışan dosya sürümlerini çözümleme: `NSFileVersion`.
+- [x] Çakışan dosya sürümleri (`NSFileVersion`): uygulama tespit eder ve Tanılama'da listeler, çözmez (karar `2026-12-25`).
 - [ ] Mac widget'ları: hedefler ve Bugün.
 
 Biten parçalar "Tamamlanan aşamalar" tablosundadır. Biten maddelerin cihaz denemesi Y11 satırındadır.
@@ -170,8 +169,7 @@ Numaralama SemVer'dir; kuralı `AGENTS.md` sürüm tablosu verir. **Varsayım:**
 | Tema | İçerik | Bağımlılık |
 |---|---|---|
 | Saha düzeltmeleri | Y33, Y34, Y35; ilk kullanıcı geri bildirimi | Yok |
-| Eşitleme sağlamlığı | Çakışan sürüm çözümleme (Y30); `conflicts/` bakımı (Y39) | Yok |
-| İç borç | Core'da indekssiz yazma (Y36) | Yok |
+| Eşitleme sağlamlığı | `conflicts/` bakımı (Y39) | Yok |
 
 ### 1.1: Mac, Duo ve otomasyon
 
@@ -195,6 +193,7 @@ Numaralama SemVer'dir; kuralı `AGENTS.md` sürüm tablosu verir. **Varsayım:**
 | Şirket şema paketi | Şirket yapısı, çalışanlar, sorumluluklar | Özel tipler bitti |
 | Android ve Windows | Ayrı istemci | Talep |
 | Format ve dil | Format sürümü yükseltme planı (Y38); yeni dil ve Obsidian rehberi (Y40) | Karar |
+| İç borç | Core'da indekssiz yazma (Y36) | Açık soru 13 |
 
 Format sürümü, `conflicts/` bakımı ve yeni dil [açık sorular](decisions.md#açık-sorular) 17, 18 ve 20'dedir. Hiçbiri karar değildir.
 

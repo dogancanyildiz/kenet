@@ -150,7 +150,7 @@ class GateCommandTests(unittest.TestCase):
         tested = dict(docs, **{"app-macos": "success"})
         tree_cases = [
             ("sınanmış ağaç, ağır işler atlandı", docs, "true", 0),
-            ("sınanmış ağaç, dev itmesinde Mac koştu", tested, "true", 0),
+            ("sınanmış ağaç, Mac işi yine de koştu", tested, "true", 0),
             ("sınanmış ağaçta düşen Mac işi", dict(tested, **{"app-macos": "failure"}), "true", 1),
             ("sınanmış ağaçta atlanan biçim işi", dict(docs, lint="skipped"), "true", 1),
             ("işaret boşken atlanan iş", docs, "", 1),
@@ -217,9 +217,6 @@ class WorkflowWiringTests(unittest.TestCase):
 
     def test_only_document_or_tested_tree_skipping_can_skip_a_job(self):
         skip = "needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.tested != 'true'"
-        # Mac işi dev itmesinde sınanmış ağaçta da koşar: tam Auckland kümesi ve ölçek bütçesi itmeye özgü.
-        mac = ("needs.changes.outputs.docs_only != 'true' && "
-               "(needs.changes.outputs.tested != 'true' || github.event_name == 'push')")
         for name in self.gate_needs:
             job = self.jobs[name]
             with self.subTest(job=name):
@@ -227,7 +224,7 @@ class WorkflowWiringTests(unittest.TestCase):
                     self.assertNotIn("if", job)
                     self.assertNotIn("needs", job)
                 else:
-                    self.assertEqual(job.get("if"), mac if name == "app-macos" else skip)
+                    self.assertEqual(job.get("if"), skip)
                     self.assertEqual(job.get("needs"), "changes")
 
     def test_gate_reads_results_and_the_documents_only_flag(self):

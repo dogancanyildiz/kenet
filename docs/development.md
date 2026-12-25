@@ -290,7 +290,7 @@ Tam uygulama akışı için XCUITest dumanı kalır. CI dumanı `-only-testing:K
 | Değişen dosyalar | Linux | Yalnız belge mi: `.github/scripts/ci-changes.py`. Ağaç daha önce sınandı mı: `.github/scripts/ci-tree-tested.py` | Her zaman |
 | Biçim ve kurallar | Linux kabı, Swift 6.4 | `swift format lint`, dört denetim betiği (`check-docs.sh` kaynak–katalog denetimini de çalıştırır), görüntü tavanı denetimi (`check-snapshot-budget.sh`), CI betiklerinin testleri (`test-record-snapshots.py` hariç; CI onu koşmaz) | Her zaman; belge PR'ında da |
 | Core (Linux) | Linux kabı, Swift 6.4 | `swift test` | Belge dışı her koşu; sınanmış ağaçta atlanır |
-| Uygulama (macOS ve Core) | macOS | Core `swift test` yalnız Darwin dalı olan kümeler (tamamı Linux'ta), ölçek bütçesi, Mac testleri `TZ=UTC`, Mac testleri `TZ=Pacific/Auckland` (PR'da yalnız `timezone-suites.sh` kümeleri, `dev`'e itmede tam) | Belge dışı her koşu; sınanmış ağaçta yalnız `dev` itmesinde koşar. Ölçek bütçesi yalnız `dev` itmesinde koşar ve düşse de iş geçer |
+| Uygulama (macOS ve Core) | macOS | Core `swift test` yalnız Darwin dalı olan kümeler (tamamı Linux'ta), ölçek bütçesi, Mac testleri `TZ=UTC`, Mac testleri `TZ=Pacific/Auckland` (PR'da yalnız `timezone-suites.sh` kümeleri, `dev`'e itmede tam) | Belge dışı her koşu; sınanmış ağaçta atlanır. Ölçek bütçesi yalnız `dev` itmesinde koşar ve düşse de iş geçer. Tam Auckland kümesi ve ölçek bütçesi her gece `mac-nightly.yml` ile de koşar |
 | Uygulama (iPhone) | macOS | Derle, iPhone simülatörünü aç, birim testleri, iPhone görüntü kümeleri | Belge dışı her koşu; sınanmış ağaçta atlanır |
 | Uygulama (iPhone arayüz) | macOS | Derle, iPhone simülatörünü aç, arayüz akışı (`KenetUITests`, `ui-audit-suites.sh` kümeleri hariç) | Belge dışı her koşu; sınanmış ağaçta atlanır |
 | Uygulama (iPhone arayüz denetimi) | macOS | Derle, iPhone simülatörünü aç, iPhone'a özgü erişilebilirlik denetimi kümeleri (`.github/scripts/ui-audit-suites.sh --iphone`: adı `AccessibilityUITests` ya da `AuditUITests` ile biten sınıflar, iPad'in koştuğu ortak küme hariç); süre dengesi için `CloseDayUITests` ve `SettingsHubUITests` | Belge dışı her koşu; sınanmış ağaçta atlanır |
@@ -318,7 +318,7 @@ Tam uygulama akışı için XCUITest dumanı kalır. CI dumanı `-only-testing:K
 |---|---|
 | `dev`'e açılan PR | 5 |
 | `main` PR'ı | 6: CodeQL `swift` işiyle; ağaç sınandıysa 1 (yalnız CodeQL) |
-| `dev` itmesi | 7: iki TestFlight denetimiyle (iOS ve Mac arşivi); ağaç PR'da sınandıysa 3 (Mac işi ve iki denetim); yalnız belge değiştiyse 2 (iki denetim) |
+| `dev` itmesi | 7: iki TestFlight denetimiyle (iOS ve Mac arşivi); ağaç PR'da sınandıysa 2 (iki denetim); yalnız belge değiştiyse 2 (iki denetim) |
 
 **Varsayım:** GitHub aynı anda en çok beş macOS işi koşturur; fazlası sıra bekler.
 
@@ -352,7 +352,7 @@ Tam uygulama akışı için XCUITest dumanı kalır. CI dumanı `-only-testing:K
 
 | Durum | Koşan işler |
 |---|---|
-| Squash sonrası `dev` itmesi, PR güncelken | Değişen dosyalar, Biçim ve kurallar, Mac işi (tam Auckland kümesi ve ölçek bütçesi itmeye özgü) |
+| Squash sonrası `dev` itmesi, PR güncelken | Değişen dosyalar, Biçim ve kurallar |
 | `dev`'den `main`'e sürüm PR'ı, `main` `dev`'in atasıyken | Değişen dosyalar, Biçim ve kurallar |
 | İşaret yok ya da okunamadı | Hepsi |
 

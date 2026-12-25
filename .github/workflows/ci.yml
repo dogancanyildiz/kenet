@@ -22,8 +22,8 @@ jobs:
   # önceki dev commit'inin itme koşusu yeşilse yapılır: art arda birleştirmelerde önceki koşu iptal
   # edilir (concurrency), o durumda son koşu ağacın tamamını sınar (ağaç daha önce sınanmadıysa).
   # Aynı ağaç daha önce tam ve yeşil sınandıysa (ci-tree-tested.py; squash sonrası dev itmesi,
-  # dev'den main'e sürüm PR'ı) ağır işler atlanır; dev itmesinde yalnız Mac işi itmeye özgü adımları
-  # için koşar. Ağaç aynıysa kaynak, testler ve iş akışı da aynıdır.
+  # dev'den main'e sürüm PR'ı) ağır işler atlanır; tam Auckland kümesi ve ölçek bütçesi o zaman
+  # gece koşar (mac-nightly.yml). Ağaç aynıysa kaynak, testler ve iş akışı da aynıdır.
   changes:
     name: Değişen dosyalar
     runs-on: ubuntu-latest
@@ -108,13 +108,14 @@ jobs:
   # görünür. Core'un tamamı Linux işinde koşar (yetkili); burada yalnız `#if os(macOS)` /
   # `canImport(Darwin)` dalı olan kümeler koşar (2026-10-23 kısaltması). Mac testleri iki saat
   # diliminde koşar (olay saati / gün kayması): UTC tam; Pacific/Auckland PR'da yalnız saat dilimine
-  # duyarlı kümeler (timezone-suites.sh), dev'e itmede tam. Ölçek bütçesi yalnız dev'e birleşince.
+  # duyarlı kümeler (timezone-suites.sh), dev'e itmede tam. Ölçek bütçesi yalnız dev itmesinde.
+  # Sınanmış ağaçta iş atlanır; ikisi her gece mac-nightly.yml'de koşar.
   # İmza yok (CODE_SIGNING_ALLOWED=NO); runner'da sertifika bulunmaz. Süre: PR ~18, itme ~26 dk
   # (tahmin); iş sınırı bunun ~1,5 katı.
   app-macos:
     name: Uygulama (macOS ve Core)
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true' && (needs.changes.outputs.tested != 'true' || github.event_name == 'push')
+    if: needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.tested != 'true'
     runs-on: macos-26
     timeout-minutes: 45
     steps:

@@ -5128,22 +5128,6 @@
         }
       }
     },
-    "Açık işler" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open tasks"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Açık işler"
-          }
-        }
-      }
-    },
     "Açık uçlu" : {
       "localizations" : {
         "en" : {
@@ -8996,22 +8980,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geri"
-          }
-        }
-      }
-    },
-    "Geç" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Late"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geç"
           }
         }
       }

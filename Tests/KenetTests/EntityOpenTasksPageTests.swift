@@ -8,7 +8,7 @@
 
     @testable import Kenet
 
-    /// The entity page's "Açık işler" section, read from the accessibility tree of the mounted
+    /// The entity page's "Açık görevler" section, read from the accessibility tree of the mounted
     /// page: the open tasks linking to the entity, in the list's order, as the old filter of the
     /// read model's task rows gave them. Done, cancelled and unlinked tasks stay out.
     @MainActor @Suite(.timeLimit(.minutes(1)))

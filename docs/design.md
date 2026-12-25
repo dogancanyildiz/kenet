@@ -630,7 +630,7 @@ Yazılan günün çubuğu en az 3 pt genişlik alır. Eşit oranda olay sayısı
 | Sol çubuk | 4 pt (`timelineBar`) | Proje rengi; projesiz görevde `control`, olayda kişi bağlantısı varsa `person`, konum varsa `place`, yoksa `accent` |
 | Etiket | Kartın içinde proje adı ya da "Olay"; durum metni: "14 Eyl'den", "Bitti" | İkincil metin |
 | Seçili | `accentSoft` dolgu, 1 pt `line` sınır | — |
-| Devreden görev | 1 pt uyarı çerçevesi ve "Geç" etiketi | `warning` |
+| Devreden görev | 1 pt uyarı çerçevesi ve "Devreden" etiketi | `warning` |
 | Biten | Metin ikincil renkte; "Bitti" etiketi | `secondaryText` |
 | Şimdi çizgisi | Yatay vurgu çizgisi ve saat rozeti | `accent`, rozet yazısı `onAccent` |
 
@@ -825,8 +825,8 @@ Teşekkür anında rozet yaylanır ve `accent` ile `accentSoft` halkası açıl�
 |---|---|---|---|
 | olay | etkinlik, kayıt (olay yerine) | Event | Kullanıcının gün dosyasına yazdığı satır |
 | takvim etkinliği | olay | Calendar event | Cihaz takviminden okunan, kasaya yazılmayan öğe |
-| görev | iş, yapılacak (görev yerine) | Task | Kutulu satır: `- [ ]`. Katalogdaki "Açık işler" başlığı istisnadır. |
-| devreden | geciken, gecikmiş | Carried over | Bitişi geçmiş, açık görev. Zaman kartındaki etiketi "Geç"tir (Late). |
+| görev | iş, yapılacak (görev yerine) | Task | Kutulu satır: `- [ ]`. |
+| devreden | geciken, gecikmiş | Carried over | Bitişi geçmiş, açık görev. |
 | kart | yüzey, kutu (kart yerine) | Card | Bölümü taşıyan `surface` kap. Görev kutusu, simge kutusu ve yüzey katmanı ayrı adlardır. |
 | künye cümlesi | özet cümlesi, alt başlık | Summary line | Bugün'ün gün başlığının altındaki sayılı cümle |
 | künye çipi | içgörü çipi | (çipin kendi metni) | Künye cümlesinin altındaki 3 çip |

@@ -754,7 +754,7 @@ Manşetin altında görünüm sekmesi durur. Sekmenin altında görünüme göre
 | İçerik | Ortak kişi, konum ve proje filtreleriyle tarihli görevler. Tarihsizler ayrı listededir. Bu liste yalnız açık tarihsiz görevleri sayar; sayı Liste'nin "Tarihsiz" bölümüyle aynıdır. |
 | Ölçek | Altı çizili sekme: Gün \| Hafta \| Çeyrek. Bütün platformlarda aynıdır. |
 | Gün ölçeği | Dikey saat ekseni: varsayılan 09:00–18:00; o günün en erken ve en geç saatli kaydı aralığı genişletir. Saatli görevler ve olaylar zaman kartlarındadır; "şimdi" çizgisi ve saat rozeti durur. Saatsiz görevler eksenin altında ayrı listededir. |
-| Gün ölçeği: devreden | Devreden görevin kartı "Geç" etiketi taşır. |
+| Gün ölçeği: devreden | Devreden görevin kartı "Devreden" etiketi taşır. |
 | Hafta ölçeği | 7 gün sütunu. Her sütunda o günün olayları ve görevleri zaman kartındadır; çubuk yoktur. Boş sütunda "Görev veya olay yok." yazar. |
 | Hafta ölçeği: çok günlük görev | Haftadaki her gününde durur: ilk günde tam kart, sonraki günlerde devam rozeti. Sürükleme yoktur. |
 | Çeyrek ölçeği | Kartlı Gantt: yuvarlak uçlu çubuklar, tek günlük görev yuvarlak rozet, "Bugün" çizgisi. |
@@ -876,7 +876,7 @@ Manşetin altında görünüm sekmesi durur. Sekmenin altında görünüme göre
 | 4a | Bağlar: etiket | Etiketli giden satır "eşi · Selin Korkmaz", etiketli gelen satır "Mert Aksu · iş arkadaşı" biçimindedir. Karşı varlık geri bağ kurduysa bir kez görünür: sayfa aynı varlığa etiketsiz ya da aynı etiketle gelen bağı ayrı satır yapmaz. |
 | 4b | Bağı kaldır | Uzun basma ya da Mac ikincil tık yalnız giden bağda "Bağı kaldır" sunar. Özel tipin şema alanından gelen bağda kaldırma yoktur; o bağ Alanlar’da düzenlenir. Kaldırma hatası bölümde bilgi bandıdır. |
 | 4c | Bağ kur sheet’i | Üstte isteğe bağlı etiket ve kasadaki etiket önerileri, altında aramalı liste: kendisi hariç kişi, konum ve özel tip. Çubukta solda Vazgeç, sağda Kaydet durur; Kaydet hedef seçilince etkindir. Çakışan alan ve ayrılmış ad hatası sheet’te kalır. |
-| 5 | Açık görevler | Bu varlığa bağlı tamamlanmamış görevler; başlık "Açık işler" ve sayı, satırlar ayraçlı tek kartta. |
+| 5 | Açık görevler | Bu varlığa bağlı tamamlanmamış görevler; başlık "Açık görevler" ve sayı, satırlar ayraçlı tek kartta. |
 | 5a | Yaklaşan etkinlikler | Yalnız kişide ve takvim okuma izni varken. Bugünden sonraki 365 günde kişiyle eşleşen etkinlikler, en çok 5. Her etkinlik Zaman akışı satırı gibi ayrı karttır ve etkinlik ayrıntısını açar. |
 | 5a | Etkinlik eşleşmesi | Çok sözcüklü ad ya da takma ad başlıkta bitişik tam sözcüklerle ya da katılımcının tam adıyla eşleşir. Tek sözcüklü ad yalnız katılımcının tam adıyla eşleşir. Harf boyuna bakılmaz; Türkçe `İ`/`ı` kuralı geçerlidir. |
 | 5a | Etkinlik başlığının sağı | Doğum günü etkinliği yoksa küçük "Doğum günü ekle" bağlantısı durur; eşleşen etkinlik yoksa bölüm yalnız bu düğmedir. Bağlantı yoksa sayı durur: "2 etkinlik". |

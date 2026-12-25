@@ -59,6 +59,15 @@ enum AccessibilityAuditPolicy {
         assertTouchTargets(in: app, screen: screen)
     }
 
+    /// Settles the screen and runs only the clipped text check (``LargeTextAuditUITests``).
+    @MainActor
+    static func auditClippedText(_ app: XCUIApplication, screen: String) throws {
+        let chrome = Chrome(settle(app))
+        try run(app, types: .textClipped, screen: screen, secondTimeout: .skip) { issue in
+            MainActor.assumeIsolated { handle(issue, screen: screen, chrome: chrome) }
+        }
+    }
+
     /// Runs one audit, once more after a -56 timeout.
     ///
     /// CI simulators occasionally report "Audit failed to complete in time" (code -56): the audit's

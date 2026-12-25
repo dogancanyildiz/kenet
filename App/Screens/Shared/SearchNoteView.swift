@@ -5,7 +5,7 @@ import VaultFormat
 struct SearchNoteView: View {
     let store: IndexStore
     let file: String
-    @State private var bodyText = ""
+    @State private var bodyText = AttributedString()
     @State private var errorText: String?
     @State private var isLoaded = false
     /// Days whose events and paragraphs link to this note, newest first (the entity timeline query).
@@ -29,7 +29,7 @@ struct SearchNoteView: View {
                     } else if isLoaded {
                         VStack(alignment: .leading, spacing: InkSpacing.section) {
                             // Reading text stays on the page, full width; only the backlinks are a card.
-                            Text(verbatim: bodyText).textSelection(.enabled)
+                            Text(bodyText).textSelection(.enabled)
                                 .font(.ink.content)
                                 .inkDiaryParagraph()
                                 .foregroundStyle(.ink.text)
@@ -71,14 +71,14 @@ struct SearchNoteView: View {
         .task(id: store.lastUpdated) {
             isLoaded = false
             errorText = nil
-            bodyText = ""
+            bodyText = AttributedString()
             backlinks = []
             do {
                 let document = try await store.document(at: file)
                 try Task.checkCancellation()
                 let raw = document.lines.dropFirst(document.frontmatterLineRange?.upperBound ?? 0)
                     .map(\.displayText).joined(separator: "\n")
-                bodyText = VaultDisplayText.multiline(raw)
+                bodyText = VaultDisplayText.noteBody(raw)
                 backlinks = (try? await store.computeEntityTimeline(for: file)) ?? []
                 isLoaded = true
             } catch is CancellationError {

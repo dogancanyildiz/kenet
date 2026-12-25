@@ -452,12 +452,15 @@ enum UITestSupport {
         }
         func isClear() -> Bool { element.isHittable && element.frame.maxY <= capsuleTop() }
         var tries = 0
+        var still = 0
         var lastY = element.frame.minY
         while !isClear() && tries < attempts {
             app.swipeUp(velocity: .slow)
             tries += 1
-            // The page has ended: another swipe would not move the element.
-            if abs(element.frame.minY - lastY) < 1 { break }
+            // Two swipes in a row that move nothing: the page has ended. One alone can be a swipe the
+            // slow runner lost, with the page still at its top (run 51798993531).
+            still = abs(element.frame.minY - lastY) < 1 ? still + 1 : 0
+            if still == 2 { break }
             lastY = element.frame.minY
         }
         XCTAssertTrue(isClear(), "\(element) stays under the quick entry capsule")

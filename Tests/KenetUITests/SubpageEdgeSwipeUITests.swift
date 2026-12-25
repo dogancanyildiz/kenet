@@ -56,7 +56,10 @@ final class SubpageEdgeSwipeUITests: XCTestCase {
         XCTAssertTrue(origin.waitForNonExistence(timeout: 10), "Alt sayfa geçişi bitmedi", file: file, line: line)
         let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5))
         let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))
-        start.press(forDuration: 0.05, thenDragTo: end)
+        // The first move draws the page underneath, which held a slow runner's main thread for 0.7 s
+        // (run 51783363649): a fast drag was over by then and UIKit cancelled the pop. Slow, with a hold
+        // at the end, the drag is still down when the app catches up.
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 1)
         let gone = NSPredicate(format: "exists == false")
         let result = XCTWaiter.wait(for: [expectation(for: gone, evaluatedWith: back)], timeout: 5)
         XCTAssertEqual(result, .completed, "Kenardan kaydırma alt sayfadan dönmedi", file: file, line: line)

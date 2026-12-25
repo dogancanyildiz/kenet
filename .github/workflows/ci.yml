@@ -22,8 +22,8 @@ jobs:
   # önceki dev commit'inin itme koşusu yeşilse yapılır: art arda birleştirmelerde önceki koşu iptal
   # edilir (concurrency), o durumda son koşu ağacın tamamını sınar (ağaç daha önce sınanmadıysa).
   # Aynı ağaç daha önce tam ve yeşil sınandıysa (ci-tree-tested.py; squash sonrası dev itmesi,
-  # dev'den main'e sürüm PR'ı) ağır işler atlanır; dev itmesinde yalnız Mac işi itmeye özgü adımları
-  # için koşar. Ağaç aynıysa kaynak, testler ve iş akışı da aynıdır.
+  # dev'den main'e sürüm PR'ı) ağır işler atlanır; tam Auckland kümesi ve ölçek bütçesi o zaman
+  # gece koşar (mac-nightly.yml). Ağaç aynıysa kaynak, testler ve iş akışı da aynıdır.
   changes:
     name: Değişen dosyalar
     runs-on: ubuntu-latest
@@ -33,7 +33,7 @@ jobs:
       tested: ${{ steps.tested.outputs.tested }}
       tree: ${{ steps.tested.outputs.tree }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Fark ortak atadan alınır; sığ kopyada betik "kod değişti" der.
           fetch-depth: 0
@@ -88,9 +88,9 @@ jobs:
       # Kabın varsayılan DNS'i 2026-11-11'de Ubuntu aynalarını çözemedi; açık çözücüler apt'i ayakta tutar.
       options: --dns 1.1.1.1 --dns 8.8.8.8
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: SwiftPM önbelleği
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: Packages/Core/.build
           key: spm-${{ runner.os }}-${{ hashFiles('Packages/Core/Package.swift', 'Packages/Core/Package.resolved') }}
@@ -108,27 +108,28 @@ jobs:
   # görünür. Core'un tamamı Linux işinde koşar (yetkili); burada yalnız `#if os(macOS)` /
   # `canImport(Darwin)` dalı olan kümeler koşar (2026-10-23 kısaltması). Mac testleri iki saat
   # diliminde koşar (olay saati / gün kayması): UTC tam; Pacific/Auckland PR'da yalnız saat dilimine
-  # duyarlı kümeler (timezone-suites.sh), dev'e itmede tam. Ölçek bütçesi yalnız dev'e birleşince.
+  # duyarlı kümeler (timezone-suites.sh), dev'e itmede tam. Ölçek bütçesi yalnız dev itmesinde.
+  # Sınanmış ağaçta iş atlanır; ikisi her gece mac-nightly.yml'de koşar.
   # İmza yok (CODE_SIGNING_ALLOWED=NO); runner'da sertifika bulunmaz. Süre: PR ~18, itme ~26 dk
   # (tahmin); iş sınırı bunun ~1,5 katı.
   app-macos:
     name: Uygulama (macOS ve Core)
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true' && (needs.changes.outputs.tested != 'true' || github.event_name == 'push')
+    if: needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.tested != 'true'
     runs-on: macos-26
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Xcode
         uses: ./.github/actions/xcode
       - name: SwiftPM önbelleği (Core)
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: Packages/Core/.build
           key: spm-${{ runner.os }}-${{ hashFiles('Packages/Core/Package.swift', 'Packages/Core/Package.resolved') }}
           restore-keys: spm-${{ runner.os }}-
       - name: Paket önbelleği (uygulama)
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           # .github/actions/ios-build ile aynı anahtar: iOS ve macOS işleri aynı paketleri indirir.
           # Yalnız paket indirmeleri; derleme ürünleri önbelleklenmez (bayat test paketi riski).
@@ -189,7 +190,7 @@ jobs:
       # koşuda yüklenmez (boş paket üretiyordu).
       - name: macOS test sonuç paketi (yalnız düşünce)
         if: failure() && (steps.mac_utc.outcome == 'failure' || steps.mac_auckland.outcome == 'failure')
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mac-test-results
           path: |
@@ -219,7 +220,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Derle
         id: build
         uses: ./.github/actions/ios-build
@@ -280,7 +281,7 @@ jobs:
           sh .github/scripts/ios-test-diagnostics.sh ios-test-diagnostics "${{ steps.build.outputs.udid }}"
       - name: iOS test sonuç paketi (düşünce ya da zaman aşımında)
         if: failure() && (steps.ios_boot.outcome == 'failure' || steps.ios_unit.outcome == 'failure')
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-test-results
           path: |
@@ -318,7 +319,7 @@ jobs:
             | python3 -I .github/scripts/case-durations.py --title "iPhone ekran görüntüsü"
       - name: Ekran görüntüsü farkları (yalnız düşünce)
         if: failure() && steps.screen_snapshots.outcome == 'failure'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: screen-snapshot-diffs
           path: |
@@ -349,7 +350,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Derle
         id: build
         uses: ./.github/actions/ios-build
@@ -390,7 +391,7 @@ jobs:
         run: python3 -I .github/scripts/a11y-issues.py UIFlowTests.xcresult --title "iOS arayüz akışı"
       - name: Arayüz akışı sonuç paketi (yalnız düşünce)
         if: failure() && steps.ios_ui.outcome == 'failure'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ui-flow-results
           path: UIFlowTests.xcresult
@@ -406,7 +407,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Derle
         id: build
         uses: ./.github/actions/ios-build
@@ -445,7 +446,7 @@ jobs:
         run: python3 -I .github/scripts/a11y-issues.py UIAuditTests.xcresult --title "iOS arayüz denetimi"
       - name: Arayüz denetimi sonuç paketi (yalnız düşünce)
         if: failure() && steps.ios_audit.outcome == 'failure'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ui-audit-results
           path: UIAuditTests.xcresult
@@ -461,7 +462,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Derle
         id: build
         uses: ./.github/actions/ios-build
@@ -493,7 +494,7 @@ jobs:
             | python3 -I .github/scripts/case-durations.py --title "iPad ekran görüntüsü"
       - name: iPad ekran görüntüsü farkları (yalnız düşünce)
         if: failure() && steps.pad_snapshots.outcome == 'failure'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pad-snapshot-diffs
           path: |
@@ -536,7 +537,7 @@ jobs:
         run: python3 -I .github/scripts/a11y-issues.py PadAccessibility.xcresult --title "iPad erişilebilirlik denetimi"
       - name: iPad erişilebilirlik sonuç paketi (yalnız düşünce)
         if: failure() && steps.pad_a11y.outcome == 'failure'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pad-a11y-results
           path: PadAccessibility.xcresult
@@ -552,7 +553,7 @@ jobs:
       # Kabın varsayılan DNS'i 2026-11-11'de Ubuntu aynalarını çözemedi; açık çözücüler apt'i ayakta tutar.
       options: --dns 1.1.1.1 --dns 8.8.8.8
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Biçim ve lint
         run: swift format lint --strict --recursive Packages App Tests Widgets ShareExtension Shared
       - name: Core içinde yasak import
@@ -606,7 +607,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Tüm işler başarılı mı
         env:
           NEEDS: ${{ toJSON(needs) }}
@@ -624,7 +625,7 @@ jobs:
       - name: Sınanan ağaç işareti
         if: needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.tested != 'true'
         continue-on-error: true
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ci-tree-${{ needs.changes.outputs.tree }}
           path: tree.txt

@@ -326,6 +326,7 @@ Tam uygulama akışı için XCUITest dumanı kalır. CI dumanı `-only-testing:K
 
 | Konu | Kural |
 |---|---|
+| Action sürümü ve izin | İş akışı dış action'ı commit SHA'sıyla çağırır; satır sonundaki yorum sürümü yazar. Dependabot ikisini haftada bir günceller. İş akışları varsayılan olarak yalnız okur; yazma isteyen iş akışı `permissions` yazar. |
 | Xcode | macOS işleri, `ios-build`, `testflight-check` ve `testflight` Xcode'u `.github/actions/xcode` eylemiyle seçer. Sürümü yalnız bu eylem seçer: Xcode 26.6, macOS 26 imajı. `record-snapshots.yml` PR gövdesi ve `mac-snapshots.yml` yorumu aynı sürümü sabit metinle yineler. Eylem sürümü günlüğe yazar; sürüm imajdan kalkarsa iş açık bir hatayla düşer. |
 | İş bölme | Her `xcodebuild test-without-building` çağrısının kurulum ve ilk açılış için ~3–4 dk sabit maliyeti vardır. Bu yüzden bölme yalnız uzun test adımında kazandırır. iPhone arayüz testleri iki işe bölünür. Bölme ad kuralıyla yapılır (alt klasörler dahil); bölme süre dengesidir, anlam ayrımı değildir. Akış işi uzarsa küme `ui-audit-suites.sh` içindeki `balanced` listesine eklenir; üçüncü iş açılmaz, çünkü PR beş macOS işinin tamamını tutar. |
 | Ortak denetim kümesi | `AccessibilityAuditUITests` aynı ekranları iPad'de bölünmüş kabukta denetler ve yalnız orada koşar. Adı kurala uymayan ve `balanced` listesinde olmayan kümeler akış işinde koşar. |

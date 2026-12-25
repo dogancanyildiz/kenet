@@ -2,7 +2,8 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directory: /
+    # "/" yalnız iş akışlarına bakar; ortak eylemler ayrıca yazılır.
+    directories: ["/", "/.github/actions/*"]
     schedule:
       interval: weekly
     groups:

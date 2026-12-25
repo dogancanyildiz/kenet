@@ -25,16 +25,12 @@ struct MacEmptyDetail: View {
             #endif
     }
 
-    /// iOS: the card stands where a page's cards do, inside the page margin and the reading
-    /// column. Without them it ran from the list column's edge to the screen's edge.
-    @ViewBuilder private var card: some View {
-        #if os(iOS)
-            EmptyState(message)
-                .padding(.horizontal, InkSpacing.margin)
-                .inkPageColumn()
-        #else
-            EmptyState(message)
-        #endif
+    /// The card stands where a page's cards do, inside the page margin and the reading column.
+    /// Without them it ran from the list column's edge to the window's or screen's edge.
+    private var card: some View {
+        EmptyState(message)
+            .padding(.horizontal, InkSpacing.margin)
+            .inkPageColumn()
     }
 
     #if os(iOS)

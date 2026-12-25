@@ -405,7 +405,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.tested != 'true'
     runs-on: macos-26
-    timeout-minutes: 30
+    # Koşular 19-26 dk sürdü, biri 30 dk sınırında kesildi (51808262556); sınır bunun ~1,5 katı.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Derle
@@ -420,7 +421,7 @@ jobs:
       # Liste boşsa betik düşer: -only-testing verilmezse xcodebuild bütün testleri koşar.
       - name: iOS arayüz denetimi
         id: ios_audit
-        timeout-minutes: 20
+        timeout-minutes: 27
         run: |
           AUDIT=$(sh .github/scripts/ui-audit-suites.sh --iphone)
           sh .github/scripts/xcodebuild-retry.sh "${{ steps.build.outputs.udid }}" test-without-building \

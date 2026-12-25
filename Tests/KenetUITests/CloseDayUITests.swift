@@ -36,14 +36,12 @@ final class CloseDayUITests: XCTestCase {
         XCTAssertFalse(apply.isEnabled)
         try audit(app)
 
-        UITestSupport.element(in: app, identifier: "button.closeDay.next").tap()
         let back = UITestSupport.element(in: app, identifier: "button.closeDay.back")
-        UITestSupport.waitForExistence(back)
+        UITestSupport.tap(UITestSupport.element(in: app, identifier: "button.closeDay.next"), bringing: back)
         try audit(app)
 
-        UITestSupport.element(in: app, identifier: "button.closeDay.next").tap()
         let write = UITestSupport.element(in: app, identifier: "button.closeDay.write")
-        UITestSupport.waitForExistence(write)
+        UITestSupport.tap(UITestSupport.element(in: app, identifier: "button.closeDay.next"), bringing: write)
         XCTAssertFalse(write.isEnabled)
         try audit(app)
 

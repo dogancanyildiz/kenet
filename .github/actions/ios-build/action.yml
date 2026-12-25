@@ -24,7 +24,7 @@ runs:
     - name: Xcode
       uses: ./.github/actions/xcode
     - name: Paket önbelleği
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         # Yalnız paket indirmeleri; derleme ürünleri önbelleklenmez (bayat test paketi riski).
         # iOS ve macOS işleri aynı anahtarı paylaşır: içerik aynıdır. project.yml anahtara girer:

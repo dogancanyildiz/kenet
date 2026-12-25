@@ -1,0 +1,61 @@
+name: Mac gecelik
+
+# dev'in tam Pacific/Auckland kümesi ve ölçek bütçesi. PR'da yalnız saat dilimine duyarlı kümeler
+# koşar; sınanmış ağacın dev itmesinde Mac işi atlanır (ci.yml). Kaçan bir gün kayması burada görülür.
+# ci kapısı değildir. Zamanlanmış koşu varsayılan daldan (dev) gelir.
+on:
+  schedule:
+    - cron: "30 1 * * *" # her gece 01:30 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mac-nightly:
+    name: Tam Auckland ve ölçek bütçesi
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Xcode
+        uses: ./.github/actions/xcode
+      - name: Paket önbelleği (uygulama)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          # ci.yml ve .github/actions/ios-build ile aynı anahtar.
+          path: ~/Library/Developer/Xcode/DerivedData/**/SourcePackages
+          key: spm-xcode-${{ hashFiles('Packages/Core/Package.resolved', 'project.yml') }}
+          restore-keys: spm-xcode-
+      - name: XcodeGen
+        run: brew install xcodegen
+      - name: Projeyi üret
+        run: xcodegen generate
+      - name: macOS testleri (Pacific/Auckland, tam)
+        id: mac_auckland
+        timeout-minutes: 30
+        env:
+          TZ: Pacific/Auckland
+          TEST_RUNNER_KENET_REQUIRE_AX: "1"
+        run: |
+          skip=$(sh .github/scripts/snapshot-suites.sh --mac | sed 's#^#-skip-testing:KenetTests_macOS/#' | tr '\n' ' ')
+          xcodebuild test -project Kenet.xcodeproj -scheme Kenet_macOS -destination 'platform=macOS,arch=arm64' $skip -resultBundlePath MacTestsAuckland.xcresult CODE_SIGNING_ALLOWED=NO -quiet
+      # Paylaşılan runner'da kırılgandır: adım düşse de iş geçer.
+      - name: Ölçek bütçesi (isteğe bağlı)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          SCALE_BUDGET_SECONDS: "1"
+        run: >
+          swift test --package-path Packages/Core
+          --filter ScaleBudgetTests.fiveYearVaultStaysWithinOptInBudgets
+          -Xswiftc -warnings-as-errors
+      - name: Test sonuç paketi (yalnız düşünce)
+        if: failure() && steps.mac_auckland.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mac-nightly-results
+          path: MacTestsAuckland.xcresult
+          if-no-files-found: warn
+          retention-days: 14

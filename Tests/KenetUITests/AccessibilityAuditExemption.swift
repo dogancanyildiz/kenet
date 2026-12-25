@@ -197,6 +197,10 @@ extension AccessibilityAuditExemption {
             type: .textClipped, element: .identifier("sectionHeader.count"),
             reason: "position-dependent like the section title; the counter is fixedSize and drawn whole",
             screens: ["unlinkedMentions"]),
+        .init(
+            type: .textClipped, element: .identifier("field.quickEntry"),
+            reason: "the placeholder ends in a written \"…\" (\"Gününden bir an…\") and is drawn whole",
+            screens: ["todayAX3"]),
         // MARK: hitRegion
         .init(
             type: .hitRegion, element: .systemLabel(["Hide Sidebar", "Kenar Çubuğunu Gizle", "Kenar çubuğunu gizle"]),

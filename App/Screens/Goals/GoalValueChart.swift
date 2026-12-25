@@ -305,10 +305,13 @@ struct GoalValueChart: View {
                     .foregroundStyle(Color.ink.accent)
                     .cornerRadius(2)
                     .annotation(position: .top, spacing: 2) {
-                        Text(verbatim: bucket.total.formatted(Self.axisNumber.locale(locale)))
-                            .font(.ink.meta.monospacedDigit())
-                            .foregroundStyle(Color.ink.secondaryText)
-                            .accessibilityHidden(true)
+                        // Twelve large numbers collide; at accessibility sizes the value axis speaks for the bars.
+                        if !stacksSpan {
+                            Text(verbatim: bucket.total.formatted(Self.axisNumber.locale(locale)))
+                                .font(.ink.meta.monospacedDigit())
+                                .foregroundStyle(Color.ink.secondaryText)
+                                .accessibilityHidden(true)
+                        }
                     }
                 }
             }

@@ -201,7 +201,9 @@ struct EntityView: View {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) { headChips(wraps: false) }
                 // Also the choice when neither fits: there the date chip wraps, not runs off the page.
-                VStack(alignment: .leading, spacing: 0) { headChips(wraps: true) }
+                VStack(alignment: .leading, spacing: dynamicTypeSize.isAccessibilitySize ? 8 : 0) {
+                    headChips(wraps: true)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .inkListRow()

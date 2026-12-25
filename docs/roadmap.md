@@ -81,7 +81,7 @@ Sınıflar `2026-11-23` kullanıcı onayıyla kilitlidir. Ayrıntı [karar günl
 | Y30 | `NSFileVersion` sürüm çözümleme | Kod | - | Yayın sonrası | Aşama 11 |
 | Y31 | Mac widget'ları: hedefler ve Bugün | Kod | Widget hedefinin macOS'a açılması | Yayın sonrası | Aşama 11 |
 | Y32 | Duo iOS 27.1 API uyarlaması | Kod | Y8 | Yayın sonrası | Aşama 13 |
-| Y33 | Büyük yazıda kalan üç kusur: yıllık çubuk grafik, Kanban sütun başlığı, doğum günü çipi. Erişilebilirlik boyutunda kırpılma denetimi. | Kod | - | Yayın sonrası | Büyük yazı turları |
+| Y33 | Büyük yazıda kalan üç kusur düzeldi (`2026-12-25`): yıllık çubuk grafik, Kanban sütun başlığı, doğum günü çipi. Kalan: erişilebilirlik boyutunda kırpılma denetimi. | Kod | - | Yayın sonrası | Büyük yazı turları |
 | Y34 | iPad'de 320 pt sütunda görev satırı, Görevler'in "Yaklaşan"a dönmesi, Graph başlığı; iPhone'da tek satırlık görev başlığı | Kod; iki karar kullanıcıda | - | Yayın sonrası | Test turu |
 | Y35 | Mac'te boş ayrıntı kartı; küçük kod kusurları; ekran turunda atlanan kareler | Kod | - | Yayın sonrası | Test turu; belge denetimi |
 | Y36 | Core'da indekssiz yazma (açık soru 13). GRDB yükseltmesi #425 ile bitti. | Kod | - | Yayın sonrası | Karar günlüğü |

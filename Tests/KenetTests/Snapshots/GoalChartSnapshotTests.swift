@@ -12,6 +12,8 @@
         /// AX3 keeps the last 30 days and two end labels (docs/design.md).
         @Test func dailyAX3() async throws { try await run("kitap", "dailyAX3", type: .accessibility3) }
         @Test func yearlyLight() async throws { try await run("okunan", "yearlyLight") }
+        /// AX3 drops the numbers over the bars (docs/design.md).
+        @Test func yearlyAX3() async throws { try await run("okunan", "yearlyAX3", type: .accessibility3) }
 
         private func run(
             _ key: String, _ name: String,

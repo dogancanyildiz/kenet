@@ -764,6 +764,9 @@ Parıltı bilgi taşımaz. Bu yüzden kalktığında hiçbir bilgi kaybolmaz.
 | Hızlı giriş: saat çipi ve öneri düğmesi | AX2 tavanı | AX2 boyutundan sonra büyümez. |
 | Sheet çubuğunun metin düğmeleri | AX2 tavanı | Çubuk sabit yükseklikte tek satırdır; sözcükler AX2 boyutundan sonra büyümez (`InkSheetButtonStyle`). Paylaşım formunun çubuğu aynı kurala uyar. |
 | Metin | AX1–AX5 | Sözcük ortasından bölünmez; 320 pt ekranda AX5'te de sözcük arasından sarar. |
+| Kanban sütun başlığı ve kartı, telefon | AX1–AX5 | Sütun adı satır kırar; sayı hapı adın altına iner. Kartta tarih proje çipinin altına geçer. |
+| Yıllık hedef grafiği | AX1–AX5 | Çubuk üstünde sayı yoktur; değeri dikey eksen verir. |
+| Doğum günü çipi | AX1–AX5 | Kapsül yerine 20 pt köşe kullanır; "Graph'ta göster" ile arası 8 pt'dir. |
 | Satırdan geniş tek sözcük | AX1–AX5 | Bölünmez, yazı küçülür: bölüm başlığında ve Kanban kartında en çok yarısına kadar. Küçülme ilk çizimde, tek yerleşim geçişinde olur (`InkWordFit`). |
 | Kart iç boşluğu | AX1–AX5 | En çok 22 pt olur: `accessibilityCardPaddingCeiling`. |
 | İşaret sütunu | AX1–AX5 | Metnin üstüne iner. |

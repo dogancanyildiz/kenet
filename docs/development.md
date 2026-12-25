@@ -622,7 +622,7 @@ flowchart TD
 
 | Denetim betiği | Ne denetler |
 |---|---|
-| `.github/scripts/check-docs.sh` | Karar tablosu, README belge tablosu, roadmap kutu sayıları; çeviri tamlığı (yalnız `Localizable.xcstrings`); katalog biçimi (`App/Resources/*.xcstrings`); koddaki sabit metinlerin katalogda olması (`check-catalog-keys.py`); uzun cümle tavanı; sır kalıpları |
+| `.github/scripts/check-docs.sh` | Karar tablosu, README belge tablosu, roadmap kutu sayıları; çeviri tamlığı ve katalog biçimi (`App/Resources/*.xcstrings`); koddaki sabit metinlerin katalogda olması (`check-catalog-keys.py`); uzun cümle tavanı; sır kalıpları |
 | `.github/scripts/check-doc-locations.sh` | `.md` yeri: yalnız `docs/`, `Fixtures/` ve kökteki `README.md`, `AGENTS.md`, `CLAUDE.md` |
 | `.github/scripts/check-core-imports.sh` | `Core` içindeki yasak import'lar |
 | `.github/scripts/check-team-id.sh` | Belgelerdeki gerçek takım kimliği |

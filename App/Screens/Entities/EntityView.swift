@@ -472,15 +472,15 @@ struct EntityView: View {
         Section {
             SectionHeader(title: PresentationLocalization.string(localized: "Serbest notlar", locale: locale))
                 .inkListRow()
-            let display = VaultDisplayText.multiline(model.body)
-            if display.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            let display = VaultDisplayText.noteBody(model.body)
+            if display.characters.allSatisfy(\.isWhitespace) {
                 Text(verbatim: "\u{2014}")
                     .font(.ink.meta)
                     .foregroundStyle(.ink.secondaryText)
                     .inkListRow()
             } else {
                 InkCard {
-                    Text(verbatim: display).font(.ink.content).inkDiaryParagraph()
+                    Text(display).font(.ink.content).inkDiaryParagraph()
                         .foregroundStyle(.ink.text).textSelection(.enabled)
                 }.inkListRow()
             }

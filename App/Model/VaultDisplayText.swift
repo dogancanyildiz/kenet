@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import VaultFormat
 
 /// Display-only transforms for vault text. Never used on write paths.
@@ -17,6 +18,29 @@ enum VaultDisplayText {
     /// Applies ``line(_:)`` to each line (empty lines preserved; CRLF normalized for display).
     static func multiline(_ text: String) -> String {
         transform(text, stripBlockIDs: true)
+    }
+
+    /// ``multiline(_:)`` for a note body: Markdown headings lose their `#` marks and read as headings.
+    /// Everything else, fenced code included, stays as written.
+    static func noteBody(_ text: String) -> AttributedString {
+        var result = AttributedString()
+        var fenceOpen = false
+        var fenceMarker: UInt8?
+        var fenceCount = 0
+        for (index, line) in multiline(text).split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
+            if index > 0 { result.append(AttributedString("\n")) }
+            let isCode = updateFence(
+                bytes: Array(line.utf8), fenceOpen: &fenceOpen, fenceMarker: &fenceMarker, fenceCount: &fenceCount)
+            if !isCode, let heading = line.wholeMatch(of: /\ {0,3}(#{1,6})[\ \t]+(.*\S)\s*/) {
+                var value = AttributedString(String(heading.2))
+                value.font = .ink.section
+                value.accessibilityHeadingLevel = .init(rawValue: heading.1.count) ?? .unspecified
+                result.append(value)
+            } else {
+                result.append(AttributedString(String(line)))
+            }
+        }
+        return result
     }
 
     private static func transform(_ text: String, stripBlockIDs: Bool) -> String {

@@ -18,7 +18,7 @@
 | Kod işi biten aşamalar | 0–7, 9, 10, 12, 14–17 |
 | Sürüm | `v1.0.1` `main` dalındadır (`2026-12-16`, #442). `v1.0.0` `main`'e `2026-12-07` çıktı. |
 | Mağaza durumu | iOS `1.0.1` yayında (`2026-12-16`). Mac `1.0.1` yayında (`2026-12-23`). 3 destek ürünü onaylı (`2026-12-17`). |
-| Kullanıcıda bekleyen | Kararlar: Y15 onayı, Y19, Y34, Y39 |
+| Kullanıcıda bekleyen | Kararlar: Y15 onayı, Y34, Y39 |
 | Dağıtım kanalı | `main` App Store; `dev` TestFlight. Kullanıcı `2026-11-23` teyit etti. |
 | Mağaza yükleme | `testflight.sh --store` `main`'den yükler (#434). iOS ve Mac birlikte, elle yayına girer. CD (Y29) açık. |
 
@@ -67,7 +67,7 @@ Sınıflar `2026-11-23` kullanıcı onayıyla kilitlidir. Ayrıntı [karar günl
 | Y16 | Not gövdesi Markdown başlığını ham gösterir | Kod | Bitti `2026-12-25` | İyi olur | Test turu |
 | Y17 | iPad arama sheet'inde klavye son sonucu keser. Yeniden üretilemedi: 13 inç iPad'de (iOS 27.3) dik ve yatayda son sonuç klavyenin üstüne kayar. | Kod | Bitti `2026-12-25`: hata yok | İyi olur | Test turu |
 | Y18 | iPad arayüz testleri CI kapısına girer: 5 test ve haftalık inceleme denetimi | Kod | - | İyi olur | Test turu |
-| Y19 | Hedef `target` türü kararı: ayrıştırıcı metin değeri kabul ediyor | Kullanıcı kararı; sonra kod | - | İyi olur | Belge denetimi |
+| Y19 | Hedef `target` türü: uygulama yalnız sayı yazar; dosyadaki tırnaklı sayı da okunur | Karar | Bitti `2026-12-25`: kod gerekmedi | İyi olur | Belge denetimi |
 | Y20 | Çeviri tamlığı denetimi `AppShortcuts.xcstrings` ve `InfoPlist.xcstrings` dosyalarını kapsar | Kod | Bitti `2026-12-25` | İyi olur | Belge denetimi |
 | Y21 | Terim tutarsızlıkları: "Geç" ile "devreden", "Açık işler" ile "Açık görevler" | Kod | Bitti `2026-12-25`: "Devreden" ve "Açık görevler" kaldı | İyi olur | Belge denetimi |
 | Y22 | İlk kullanım: bildirim izni yalnız Ayarlar'da istenir; ilk açılış ana değeri ve iPad'i anmaz | Kod | Bitti `2026-11-29` | İyi olur | İnceleme |

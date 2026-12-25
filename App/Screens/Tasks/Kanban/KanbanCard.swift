@@ -95,7 +95,10 @@ struct KanbanCard: View {
                         )
                         .modifier(InkWordFitModifier(wordWidth: wordWidth))
                     }
-                    HStack(spacing: 8) {
+                    // At accessibility sizes the date goes under the project instead of being cut ("14 E…").
+                    let metaLayout =
+                        stacks ? AnyLayout(InkFlowLayout()) : AnyLayout(HStackLayout(spacing: 8))
+                    metaLayout {
                         if let project = row.project {
                             KanbanProjectChip(project: project)
                         }

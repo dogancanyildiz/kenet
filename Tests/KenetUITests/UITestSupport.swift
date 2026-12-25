@@ -207,6 +207,19 @@ enum UITestSupport {
         XCTAssertTrue(element.waitForExistence(timeout: timeout), "Missing element: \(element)")
     }
 
+    /// Taps `element` and waits for what the tap brings. On a slow runner a touch-up can get lost:
+    /// the button stayed drawn as pressed for 22 s while the app answered queries (run
+    /// 51762877723). One more tap is sent only then, and the report names it; a button that does
+    /// nothing still fails.
+    @MainActor
+    static func tap(_ element: XCUIElement, bringing expected: XCUIElement) {
+        element.tap()
+        if !expected.waitForExistence(timeout: 5), element.isHittable {
+            XCTContext.runActivity(named: "Lost touch: second tap on \(element)") { _ in element.tap() }
+        }
+        waitForExistence(expected)
+    }
+
     /// Taps a text field until it holds keyboard focus, then returns. A tap that lands while the sheet
     /// holding the field is still rising selects nothing, and `typeText` then fails with "Neither element
     /// nor any descendant has keyboard focus" (dev run 43079654060, CalendarEventUITests).

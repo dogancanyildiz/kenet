@@ -106,6 +106,10 @@ struct VaultSettingsView: View {
                 }
                 .inkListRow()
 
+                Text("Yedek almak için kasa klasörünü başka bir yere kopyala. Bütün kayıtların bu klasördedir.")
+                    .font(.ink.meta)
+                    .foregroundStyle(Color.ink.secondaryText)
+                    .inkListRow()
                 if store.retainedLocalVault {
                     Text("Yerel kasa bu cihazın Belgeler → Vault klasöründe korundu.")
                         .font(.ink.meta)

@@ -146,7 +146,7 @@ struct DefinitionDeletionTests {
 
 extension StoreVault {
     /// Every regular file under the vault root, hidden ones included, by relative path.
-    fileprivate func allFileBytes() throws -> [String: Data] {
+    func allFileBytes() throws -> [String: Data] {
         let base = root.standardizedFileURL.resolvingSymlinksInPath().path + "/"
         var files: [String: Data] = [:]
         let enumerator = FileManager.default.enumerator(
@@ -160,7 +160,7 @@ extension StoreVault {
     }
 }
 
-private final class DeleteBoundary: FileCoordination, @unchecked Sendable {
+final class DeleteBoundary: FileCoordination, @unchecked Sendable {
     enum Failure: Error { case denied }
     private let lock = NSLock()
     private var recorded: FileCoordinationOperation?

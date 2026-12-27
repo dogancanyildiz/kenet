@@ -87,7 +87,7 @@ Sınıflar `2026-11-23` kullanıcı onayıyla kilitlidir. Ayrıntı [karar günl
 | Y36 | Core'da indekssiz yazma (açık soru 13). GRDB yükseltmesi #425 ile bitti. | Kod | Ertelendi `2026-12-25`: `1.2` ve sonrası | Yayın sonrası | Karar günlüğü |
 | Y37 | Gerçek kullanım ölçütleri | Kullanıcı | Haftalar süren kullanım | Yayın sonrası | "Gerçek kullanım ölçütleri" |
 | Y38 | Kasa format sürümü yükseltme planı: eski istemcili cihaz ne görür | Kullanıcı kararı; sonra kod | - | Yayın sonrası | Açık soru 17 |
-| Y39 | `conflicts/` kopyalarını Tanılama'dan onayla silme ve yedek anlatımı (karar `2026-12-27`) | Kod | - | Yayın sonrası | Açık soru 18 |
+| Y39 | `conflicts/` kopyalarını Tanılama'dan onayla silme ve yedek anlatımı | Kod | Bitti `2026-12-27` | Yayın sonrası | Karar günlüğü |
 | Y40 | Yeni dilin maliyeti ve "kasanı Obsidian'da aç" rehberi | Kullanıcı; rehber taslağı kod | - | Yayın sonrası | Açık soru 20 |
 | Y41 | İlk açılış tanıtımı: üç kaydırılan sayfa, kasa seçiminden önce; Ayarlar → Hakkında'dan yeniden açılır | Kod | Bitti `2026-11-30` | İyi olur | kullanıcı 2026-11-30 |
 
@@ -169,7 +169,6 @@ Numaralama SemVer'dir; kuralı `AGENTS.md` sürüm tablosu verir. **Varsayım:**
 | Tema | İçerik | Bağımlılık |
 |---|---|---|
 | Saha düzeltmeleri | Y33, Y34, Y35; ilk kullanıcı geri bildirimi | Yok |
-| Eşitleme sağlamlığı | `conflicts/` bakımı (Y39) | Yok |
 
 ### 1.1: Mac, Duo ve otomasyon
 
@@ -195,7 +194,7 @@ Numaralama SemVer'dir; kuralı `AGENTS.md` sürüm tablosu verir. **Varsayım:**
 | Format ve dil | Format sürümü yükseltme planı (Y38); yeni dil ve Obsidian rehberi (Y40) | Karar |
 | İç borç | Core'da indekssiz yazma (Y36) | Açık soru 13 |
 
-Format sürümü, `conflicts/` bakımı ve yeni dil [açık sorular](decisions.md#açık-sorular) 17, 18 ve 20'dedir. Hiçbiri karar değildir.
+Format sürümü ve yeni dil [açık sorular](decisions.md#açık-sorular) 17 ve 20'dedir. Hiçbiri karar değildir.
 
 ## Gerçek kullanım ölçütleri
 

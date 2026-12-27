@@ -17,6 +17,8 @@ struct DiagnosticsView: View {
     /// Counts returns to the foreground: an iCloud conflict may arrive without a vault folder event.
     @State private var activations = 0
     @State private var sharePreview: String?
+    @State private var copyDeletion = DestructiveConfirmation<String>()
+    @State private var copyDeletionError: String?
 
     var body: some View {
         List {
@@ -132,7 +134,10 @@ struct DiagnosticsView: View {
             ShareListProblemsSection(names: store.shareListProblems)
             CopyFilesSection(copies: copies)
             ConflictedFilesSection(files: conflictedFiles)
-            ConflictCopiesSection(copies: conflictCopies)
+            ConflictCopiesSection(
+                copies: conflictCopies, canDelete: store.canAddEvent && !store.isProcessing,
+                errorText: copyDeletionError
+            ) { copyDeletion.request($0.copy) }
             Section {
                 licensesLink
             }
@@ -144,14 +149,39 @@ struct DiagnosticsView: View {
         .task(id: SyncListReload(lastUpdated: store.lastUpdated, activations: activations)) {
             await reloadSyncLists()
         }
+        .onChange(of: store.vaultURL) {
+            // A name asked about in one vault must not delete its namesake in another.
+            copyDeletion.cancel()
+            copyDeletionError = nil
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { activations += 1 }
+        }
+        .destructiveConfirmationDialog(
+            "Çakışma kopyasını sil?", confirmation: $copyDeletion,
+            message:
+                "\(copyDeletion.pending ?? "") silinecek. Bu sürüm yalnız bu kopyada kalmış olabilir. Bu işlem geri alınamaz."
+        ) { path in
+            Task { await deleteConflictCopy(path) }
         }
         .sheet(isPresented: Binding(get: { sharePreview != nil }, set: { if !$0 { sharePreview = nil } })) {
             if let sharePreview {
                 DiagnosticsSharePreview(text: sharePreview) { self.sharePreview = nil }
             }
         }
+    }
+
+    /// `conflicts/` is not watched, so the lists are read again here.
+    private func deleteConflictCopy(_ path: String) async {
+        copyDeletionError = nil
+        do {
+            try await store.deleteConflictCopy(path: path)
+            // Before the reload: it asks iCloud about every file first.
+            conflictCopies.removeAll { $0.copy == path }
+        } catch {
+            copyDeletionError = String(localized: "Dosya silinemedi. Kasayı kontrol edip yeniden dene.")
+        }
+        await reloadSyncLists()
     }
 
     /// Each list loads on its own: one that fails is empty, the others still show.
@@ -374,39 +404,62 @@ struct ConflictedFilesSection: View {
 }
 
 /// The versions a day copy merge saved under `conflicts/`, each with its day file, in the
-/// `CopyFilesSection` layout. The app reads and removes none of them; no copies, no section.
+/// `CopyFilesSection` layout. The app reads none of them and removes one only when
+/// the user confirms it; no copies, no section.
 struct ConflictCopiesSection: View {
     let copies: [CopyFile]
+    var canDelete = true
+    var errorText: String?
+    var delete: (CopyFile) -> Void = { _ in }
 
     var body: some View {
         if !copies.isEmpty {
             Section {
                 SectionHeader("Çakışma kopyaları")
                     .inkListRow()
-                InkCard(padded: false) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        ForEach(Array(copies.enumerated()), id: \.element.copy) { index, copy in
-                            if index > 0 { InkCardDivider() }
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(verbatim: copy.copy)
-                                    .font(.ink.meta)
-                                    .foregroundStyle(Color.ink.text)
-                                    .lineLimit(2)
-                                    .truncationMode(.middle)
-                                    .textSelection(.enabled)
-                                Text("Gün dosyası: \(copy.original)")
-                                    .font(.ink.meta)
-                                    .foregroundStyle(Color.ink.secondaryText)
-                                    .lineLimit(2)
-                                    .truncationMode(.middle)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, InkSpacing.cardPadding)
-                            .padding(.vertical, 10)
-                            .accessibilityElement(children: .combine)
+                // One list row per copy: a List row takes one tap target, and two trash buttons in one
+                // row could ask about the wrong copy.
+                ForEach(Array(copies.enumerated()), id: \.element.copy) { index, copy in
+                    HStack(spacing: 8) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: copy.copy)
+                                .font(.ink.meta)
+                                .foregroundStyle(Color.ink.text)
+                                .lineLimit(2)
+                                .truncationMode(.middle)
+                                .textSelection(.enabled)
+                            Text("Gün dosyası: \(copy.original)")
+                                .font(.ink.meta)
+                                .foregroundStyle(Color.ink.secondaryText)
+                                .lineLimit(2)
+                                .truncationMode(.middle)
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityElement(children: .combine)
+                        Button {
+                            delete(copy)
+                        } label: {
+                            Image(systemName: "trash")
+                                .foregroundStyle(Color.ink.secondaryText)
+                                .tapTarget()
+                        }
+                        .buttonStyle(.borderless)
+                        .disabled(!canDelete)
+                        .accessibilityLabel(Text("Kopyayı sil: \(copy.copy)"))
                     }
+                    .padding(.horizontal, InkSpacing.cardPadding)
+                    .padding(.vertical, 10)
+                    .inkListRow(cardSegment: .position(index, of: copies.count))
                 }
+                if let errorText {
+                    InfoBand(kind: .error, verbatim: errorText)
+                        .inkListRow()
+                }
+                Text(
+                    "Gerekeni gün dosyasına aldıktan sonra kopyayı silebilirsin. Kenet kopyaları kendiliğinden silmez."
+                )
+                .font(.ink.meta)
+                .foregroundStyle(Color.ink.secondaryText)
                 .inkListRow()
             }
         }

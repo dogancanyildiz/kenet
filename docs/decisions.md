@@ -407,6 +407,7 @@ CI (sürekli bütünleştirme) her PR'da (çekme isteği) `check-docs.sh` ile ka
 | 2026-12-25 | Uygulama iCloud'un çakışan sürümlerini çözmez; `2026-10-20` kararı kalıcıdır ve Y30 kapanır. Önceki değer: çözümleme yol haritasında açık işti. Geri alma: `docs/roadmap.md` içinde Y30'u yeniden aç | Kendiliğinden birleştirme ve sürüm silme veri kaybı riski taşır; Tanılama çakışmayı gösterir |
 | 2026-12-25 | Core'da indekssiz yazma (Y36) `1.2` ve sonrasına ertelendi. Önceki değer: `1.0.x`. Geri alma: `docs/roadmap.md` içinde satırı `1.0.x` tablosuna taşı | İş kullanıcı verisi yazan kodu değiştirir; kullanıcıya görünür kazancı yoktur |
 | 2026-12-27 | Görevler listesinde görev başlığı en çok iki satırdır. Kenar çubuğundaki Görevler listeyi son seçilen bölümünde açar. Önceki değer: başlık tek satırda kesiliyordu; Görevler listeyi hep Yaklaşan'a döndürüyordu. Geri alma: `TasksListRow` satır sınırını 1, `TasksShellState` içinde `sidebarTasks` bölümünü Yaklaşan yap | Kullanıcı kararı (Y34). Dar sütunda başlıkların çoğu okunmuyordu; bölüm seçimi her gidişte kayboluyordu |
+| 2026-12-27 | Kullanıcı çakışma kopyasını Tanılama'dan tek tek, onaylayarak siler. Kasa ayarları yedeği tek cümleyle anlatır. Önceki değer: uygulama kopyayı yalnız listeliyordu; yedek anlatımı yoktu. Geri alma: `ConflictCopiesSection` içindeki silme düğmesini ve `deletingConflictCopy` işlevini kaldır | Kullanıcı kararı (Y39, açık soru 18). `conflicts/` büyüyordu ve uygulamada temizleme yolu yoktu. Kendiliğinden silme veri kaybı riski taşır |
 
 Satır sırası ekleme sırasıdır; tablonun ilk satırları tarih sırasında değildir. Birleşen satır son kararın tarihini taşır; gerekçesi önceki tarihleri anar. Yerini başka karar almış satırlar [Arşiv](#arşiv) tablosundadır.
 
@@ -420,7 +421,6 @@ Satır sırası ekleme sırasıdır; tablonun ilk satırları tarih sırasında 
 | 10 | Türkçe ad tanıma ve arama | Açık konu: sık geçen sözcüklerin takma ad olması. İ ve ı eşlemesi 2026-10-21'de, kesme işaretsiz ek 2026-10-13'te karara bağlandı |
 | 13 | Core'da indekssiz yazma | Uzantıların atılacak indeksi Core'un "boş indeks tam kurulum yapar" iç kuralına dayanır (`docs/architecture.md`, "Widget'lar"). Seçenek: Core'a indekssiz yazma girişi; uzantılar GRDB'siz kalır |
 | 17 | Kasa format sürümü yükseltme planı | Eski istemcili ikinci cihaz salt okunur kalır; uygulama o kullanıcıya ne gösterir? İş: `docs/roadmap.md` Y38 |
-| 18 | `conflicts/` klasörünün bakımı ve yedek anlatımı | `conflicts/` büyür; inceleme ve temizleme yolu tanımlı değildir. Yerel kasa yedeğinin anlatımı belli değildir. İş: `docs/roadmap.md` Y39 |
 | 20 | Yeni dil ve Obsidian rehberi | Tarih ve ek ayrıştırma dile bağlıdır; üçüncü dilin maliyeti tanımsızdır. "Kasanı Obsidian'da aç" rehberi yoktur. İş: `docs/roadmap.md` Y40 |
 
 Numaralar eski listenin numaralarıdır; kapanan soruların numaraları boş kalır. Bir soru kapanınca satırı bu tablodan sil ve kararı karar günlüğüne ekle.

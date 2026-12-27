@@ -1743,7 +1743,7 @@ flowchart TD
 | Alınmış ad | `conflicts/2026-10-02 (conflict 20261002T110533Z 2).md`, sonra `3`. Uygulama var olan dosyanın üstüne yazmaz. |
 | Aynı baytlar | Ad dizisinde aynı baytları taşıyan kopya varsa uygulama yeniden yazmaz. Böylece yarım kalmış bir birleştirmenin tekrarı yeni kopya üretmez. |
 | Tarama | Uygulama `conflicts/` klasörünü taramaz. Kopyalar indekste yoktur. Kopyalardaki satırlar olay ya da görev değildir. Tanılama listesi yalnız klasördeki adları okur. |
-| Kullanıcı | Kullanıcı gerekeni ana dosyaya aldıktan sonra kopyayı siler. Kopyaların ekranı: [Ayarlar — Tanılama](screens.md#ayarlar--tanılama). |
+| Kullanıcı | Kullanıcı gerekeni ana dosyaya aldıktan sonra kopyayı siler. Uygulama kopyayı yalnız kullanıcı onaylayınca siler; kendiliğinden silmez. Silinebilen dosya yalnız listedeki kopyadır. Kopyaların ekranı: [Ayarlar — Tanılama](screens.md#ayarlar--tanılama). |
 | Liste kapsamı | Yalnız tam `conflicts/` klasörünün doğrudan içindeki, ad kuralına uyan sıradan dosyalar. Kural: `ConflictCopyName`. |
 | Listeye girmeyenler | Alt klasör, sembolik bağlantı, yer tutucu ve kuralı tutmayan ad. |
 | Liste sırası | [Ayarlar — Tanılama](screens.md#ayarlar--tanılama) belgesindedir. |

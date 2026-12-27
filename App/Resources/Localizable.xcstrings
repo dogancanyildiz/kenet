@@ -21734,6 +21734,86 @@
           }
         }
       }
+    },
+    "Kopyayı sil: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete copy: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopyayı sil: %@"
+          }
+        }
+      }
+    },
+    "Çakışma kopyasını sil?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this conflict copy?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çakışma kopyasını sil?"
+          }
+        }
+      }
+    },
+    "Bu sürüm yalnız bu kopyada kalmış olabilir. Bu işlem geri alınamaz." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version may exist only in this copy. This cannot be undone."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sürüm yalnız bu kopyada kalmış olabilir. Bu işlem geri alınamaz."
+          }
+        }
+      }
+    },
+    "Gerekeni gün dosyasına aldıktan sonra kopyayı silebilirsin. Kenet kopyaları kendiliğinden silmez." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can delete a copy once you've moved what you need into the day file. Kenet never deletes copies on its own."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerekeni gün dosyasına aldıktan sonra kopyayı silebilirsin. Kenet kopyaları kendiliğinden silmez."
+          }
+        }
+      }
+    },
+    "Yedek almak için kasa klasörünü başka bir yere kopyala. Bütün kayıtların bu klasördedir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To back up, copy the vault folder somewhere else. All your entries are in it."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yedek almak için kasa klasörünü başka bir yere kopyala. Bütün kayıtların bu klasördedir."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

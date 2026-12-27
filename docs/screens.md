@@ -1496,6 +1496,7 @@ stateDiagram-v2
 | iCloud’a taşı | Varsayılan yerel kasada ve iCloud kullanılabiliyorsa görünür; taşıma onay sheet’ini açar. Doğrulanmış kopya tamamlanınca yeni kasa açılır. Kaynak cihazda korunur; bilgi satırı kalır. |
 | Eşitlenen klasör | Kasa eşitlenen bir klasördeyse yolun altında kalıcı bilgi bandı durur. Ayrıntı: [Eşitlenen klasör bandı](#eşitlenen-klasör-bandı). |
 | Mac'e özgü | Finder'da göster. |
+| Yedek | Konum kartının altında cümle: "Yedek almak için kasa klasörünü başka bir yere kopyala. Bütün kayıtların bu klasördedir." |
 | Klasör | Klasör seç ya da değiştir. |
 | Sayılar | Kartta yan yana dört sayı: dosya, gün, kişi, konum. Yan yana sığmazsa iki satıra iner. |
 | İndeks | "Son güncelleme 11 Kas 14:32 · dosyalara dokunmaz" ve ikincil "İndeksi yeniden kur" düğmesi. |
@@ -1520,7 +1521,8 @@ stateDiagram-v2
 | Çakışan sürümler: satır | Her satır dosyanın yolunu, "N sürüm" ve en yeni sürümün kayıt zamanını, altında sürümü kaydeden cihazların adlarını gösterir. Zamanı bilinmeyen sürümün satırında zaman yoktur. |
 | Çakışan sürümler: sıra | Dosyalar yolun bayt sırasıyla gelir. Sürümler yeniden eskiye gelir. Aynı saniyedeki sürümler cihaz adına göre gelir; adsız sürüm sondadır. |
 | Çakışan sürümler: cümle | Bölümün altında tek cümle durur: "Kenet sürümleri birleştirmez ve silmez." Cümle bir çözüm yolu vaat etmez. |
-| Çakışma kopyaları | Gün kopyası birleştirmesinin `conflicts/` altına sakladığı sürümler. Her satır kopyanın yolunu ve altında gün dosyasının yolunu gösterir. Kopya yoksa bölüm görünmez. Uygulama kopyayı açmaz ve silmez. Kural: [Çakışma kopyası](vault-format.md#çakışma-kopyası). |
+| Çakışma kopyaları | Gün kopyası birleştirmesinin `conflicts/` altına sakladığı sürümler. Her satır kopyanın yolunu ve altında gün dosyasının yolunu gösterir. Kopya yoksa bölüm görünmez. Uygulama kopyayı açmaz. Kural: [Çakışma kopyası](vault-format.md#çakışma-kopyası). |
+| Çakışma kopyaları: silme | Satırın sağındaki çöp kutusu onay sorar ve yalnız o kopyayı siler. Onay, sürümün yalnız bu kopyada kalmış olabileceğini söyler. Kasa salt okunurken düğme kapalıdır. Silinemezse listenin altında hata bandı durur. |
 | Çakışma kopyaları: sıra | Gün, addaki zaman, sonra sayı; sayısız ad önce gelir. |
 | Üçüncü taraf lisansları | Salt okunur alt ekran. Uygulamaya giren her paketin adı, lisans türü ve paketlenmiş lisans metni. Uygulama metni çevirmez. |
 | Lisans alt ekranı | iPhone alt ekranı gezinme yığınına iter. Mac'te alt ekran Tanılama sekmesinin içeriğinin yerine geçer. En üstteki "Tanılama" düğmesi geri döndürür. Sekme şeridi değişmez. |

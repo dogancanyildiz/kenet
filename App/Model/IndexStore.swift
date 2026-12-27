@@ -1575,6 +1575,24 @@ extension IndexStore {
         try await deleteDefinition(path: path) { try await $0.deletingGoal(path: path) }
     }
 
+    /// Deletes a saved version under `conflicts/`. It was never indexed: nothing to publish.
+    func deleteConflictCopy(path: String) async throws {
+        let root = vaultURL
+        try await withWriteSlot {
+            try await awaitEditTurn(in: root)
+            guard canAddEvent, let writer else { throw VaultStoreError.staleTarget }
+            isProcessing = true
+            isWriting = true
+            do {
+                try await writer.deletingConflictCopy(path: path)
+                await finishEntityWrite()
+            } catch {
+                await finishEntityWrite()
+                throw error
+            }
+        }
+    }
+
     private func deleteDefinition(
         path: String, operation: (VaultStore) async throws -> Void
     ) async throws {

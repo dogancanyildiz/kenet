@@ -157,6 +157,22 @@ struct SyncConflictTests {
         }
     }
 
+    /// A confirmed deletion removes that one copy; every other file keeps its bytes.
+    @Test func deletingAConflictCopyRemovesOnlyThatFile() async throws {
+        let context = try ConflictVaultTestContext(folder: "Documents", source: Self.source())
+        defer { context.clean() }
+        await context.start()
+        let copy = try #require(try await context.store.computeConflictCopies().first?.copy)
+        var expected = try context.files()
+        #expect(expected.removeValue(forKey: copy) != nil)
+        try await context.store.deleteConflictCopy(path: copy)
+        #expect(try context.files() == expected)
+        #expect(try await context.store.computeConflictCopies().allSatisfy { $0.copy != copy })
+        #expect(!context.store.isProcessing)
+        await #expect(throws: (any Error).self) { try await context.store.deleteConflictCopy(path: copy) }
+        #expect(!context.store.isProcessing, "a failed deletion releases the store")
+    }
+
     /// No conflicts, no section: both Diagnostics sections draw nothing when their list is empty.
     @Test func emptySectionsDrawNothing() {
         #expect(Self.size(ConflictedFilesSection(files: [])).height == 0)

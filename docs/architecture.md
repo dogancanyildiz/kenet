@@ -1417,7 +1417,7 @@ Güncelleme değişen yolların dosya adı ve yol anahtarlarına sahip bağlant�
 | Arayüz | Eşitleme göstergesi `SyncStatusIndicator` ana pencerenin üstünde, yalnız iCloud kasasında. Birleştirme sonucu bandı aynı yerde |
 | Eşitlenen klasör tespiti | `SyncedFolderKind`: yol kalıpları ve `isUbiquitousItemKey`. Sağlayıcılar: iCloud Drive, Dropbox, OneDrive, Google Drive, File Provider |
 | Çakışan sürüm `NSFileVersion` | Var: tespit ve listeleme; çözümleme yok. Yalnız iCloud Drive kasasında. `ConflictVersionSource` |
-| Çakışma kopyası listesi | `VaultIndex.conflictCopies(vaultRoot:)`; her kasada. Ad kuralı `ConflictCopyName` |
+| Çakışma kopyası listesi ve silme | `VaultIndex.conflictCopies(vaultRoot:)`; her kasada. Ad kuralı `ConflictCopyName`. Silme `VaultStore.deletingConflictCopy`; yalnız listedeki yolu kabul eder |
 
 **NOT:** Uygulama her kasada koordineli yazar. İndirme isteği ve gün kopyası birleştirmesi yalnız iCloud kapsayıcısındaki kasada çalışır. Öteki eşitlenen klasörde uygulama gün kopyasını birleştirmez; kopyayı Tanılama'da listeler.
 

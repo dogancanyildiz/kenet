@@ -94,7 +94,8 @@ struct TasksListRowMetaTests {
             let rows = try await context.store.allTasks().sorted { $0.sourceLine < $1.sourceLine }
             try #require(rows.count == titles.count)
             return rows.map { row in
-                func view(width: CGFloat) -> some View {
+                // CI's Swift 6.3 does not carry the main actor into a local function.
+                @MainActor func view(width: CGFloat) -> some View {
                     TasksListRow(
                         store: context.store, row: row, day: CalendarDate("2026-09-20")!, isOverdue: false,
                         isBusy: false, allowsReopening: true, namesMissingProject: true

@@ -190,7 +190,7 @@ struct MacNavigation: View {
             selection: Binding(
                 get: { shellSelection.sidebarEntry },
                 set: { entry in if let entry { selectSidebarEntry(entry) } }),
-            // A click on the selected "Görevler" row still returns the list to its first section.
+            // A click on the selected "Görevler" row still leaves a project for the list.
             onClick: { entry in if entry == .section(.tasks) { tasksEvent(.sidebarTasks) } },
             restoresFocus: $sidebarRestoresFocus
         )

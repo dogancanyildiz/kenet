@@ -120,7 +120,7 @@ extension TasksModel.Section {
 /// iPhone does not use this; there the last tab is remembered.
 struct TasksShellState: Equatable {
     enum Event: Equatable {
-        /// "Görevler" clicked in the sidebar: the list, on its first section.
+        /// "Görevler" clicked in the sidebar: the list, on its last section.
         case sidebarTasks
         /// "Kanban" / "Zaman çizelgesi" clicked in the sidebar.
         case sidebarBoard(TasksViewState.Mode)
@@ -160,7 +160,7 @@ struct TasksShellState: Equatable {
         switch event {
         case .sidebarTasks:
             project = nil
-            view.apply(.upcoming)
+            view.selectTab(.list)
         case .sidebarBoard(let mode):
             project = nil
             view.selectTab(mode)

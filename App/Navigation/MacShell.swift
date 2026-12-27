@@ -36,7 +36,7 @@ struct MacShellSelection: Equatable {
         let before = layout
         switch entry {
         case .section(let value):
-            // "Görevler" opens the list on its first section; leaving it resets the board.
+            // "Görevler" opens the list on its last section; leaving it resets the board.
             tasks.handle(value == .tasks ? .sidebarTasks : .sectionLeft)
             section = value
         case .kanban:

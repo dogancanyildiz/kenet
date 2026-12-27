@@ -793,7 +793,7 @@ Manşetin altında görünüm sekmesi durur. Sekmenin altında görünüme göre
 | Konu | Davranış |
 |---|---|
 | Sıra | Aynı gündeki görevler yüksek, orta, normal, düşük öncelik sırasındadır. Eşitlikte dosya ve satır sırası geçerlidir. |
-| Satır | Öncelik kutunun içindedir. Tekrar rozeti vardır. Başlık tek satırda kesilir; projesiz görev "Projesiz" yazar. |
+| Satır | Öncelik kutunun içindedir. Tekrar rozeti vardır. Başlık en çok iki satırdır, sığmazsa kesilir; projesiz görev "Projesiz" yazar. |
 | Satır: devreden | Alt satır devri söyler: "→ mobil · 14 Eyl'den devretti". Satır tek satır kalır ve tarihi kesilir; tekrar rozeti varsa rozet alt satıra iner. |
 | Satır: sığmayan alt satır | Alt satırın parçaları yan yana sığmazsa sığmayan parça bütün olarak alt satıra iner; sözcük bölünmez. |
 | Dokunma (Liste) | Telefonda kart içindeki satırın boş alanına dokunma bağlantısız görevi tamamlar. Bağlantıya dokunma bağlantıyı açar. Bölünmüş kabukta ve Mac'te satıra dokunma satırı seçer; yalnız kutu tamamlar. |
@@ -1308,7 +1308,7 @@ Kabuk cihaz türüne bakmaz; yalnız boyut sınıflarına ve genişliğe bakar. 
 | Kenar çubuğu | Mac, bölünmüş kabuk | Girdiler [Gezinme haritası](#gezinme-haritası) tablosundadır. Görevler'in altında Kanban, Zaman çizelgesi ve proje adları ayrı satırdır. Bölünmüş kabukta sistem sekme kenar çubuğu değildir. |
 | Kenar çubuğu çizimi ve genişliği | Mac, bölünmüş kabuk | `design.md` kural 12, "Mac kenar çubuğu satırı" bölümü ve boşluk tablosu. |
 | Kenar çubuğu seçimi | Mac | Kenar çubuğu yalnız seçili girdiyi vurgular. Ok tuşları alt girdiler dahil bütün satırları gezer. |
-| Kenar çubuğu seçimi | Bölünmüş kabuk, iki sütun | Bir girdi seçilince kenar çubuğu gizlenir; liste ve ayrıntı yeniden yan yana durur. Seçili Görevler'e yeniden dokunmak listeyi ilk bölümüne döndürür. |
+| Kenar çubuğu seçimi | Bölünmüş kabuk, iki sütun | Bir girdi seçilince kenar çubuğu gizlenir; liste ve ayrıntı yeniden yan yana durur. Görevler'e dokunmak listeyi son seçilen bölümünde açar. |
 | Gizlenen kenar çubuğu | Bölünmüş kabuk, üç sütun | Kullanıcının düğmeyle gizlediği kenar çubuğu, düzen değişince ya da pencere aynı kademede boyut değiştirince gizli kalır. Kademeye yeniden girilince (1000 pt altından dönünce) üç sütun geri gelir. |
 | Düzen geçişi | Bölünmüş kabuk, üç sütun | Sütunlu düzene geçişte liste sütunu her zaman ayrıntıyla birlikte açılır. Panoya ya da tam sayfaya geçişte sayfa bütün genişliği alır. |
 | Kenar çubuğu düğmesi | Bölünmüş kabuk | Sol sütunun gezinme çubuğundadır. Kök sayfalar bu kabukta gezinme çubuğunu gizlemez. |

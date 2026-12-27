@@ -18,6 +18,32 @@ struct ConflictCopyDeletionTests {
         try vault.check()
     }
 
+    /// The removal runs inside the coordinator's delete boundary; a denial keeps the copy.
+    @Test func coordinationDenialKeepsTheCopy() async throws {
+        let vault = try StoreVault(sample: true)
+        defer { vault.remove() }
+        try vault.write(Self.copy, "- 09:00 Kurgusal\n")
+        let boundary = DeleteBoundary()
+        let denied = VaultStore(vaultRoot: vault.root, index: vault.index, fileCoordination: boundary)
+        await #expect(throws: DeleteBoundary.Failure.denied) {
+            try await denied.deletingConflictCopy(path: Self.copy)
+        }
+        #expect(boundary.operation == .delete(vault.root.appendingPathComponent(Self.copy)))
+        #expect(try vault.bytes(Self.copy) == Data("- 09:00 Kurgusal\n".utf8))
+    }
+
+    @Test func aNewerVaultFormatKeepsTheCopy() async throws {
+        let vault = try StoreVault(sample: true)
+        defer { vault.remove() }
+        try vault.write(Self.copy, "- 09:00 Kurgusal\n")
+        try vault.write(".app/vault.json", "{ \"formatVersion\": 999 }\n")
+        let store = VaultStore(vaultRoot: vault.root, index: vault.index)
+        await #expect(throws: VaultStoreError.readOnlyVault) {
+            try await store.deletingConflictCopy(path: Self.copy)
+        }
+        #expect(try vault.bytes(Self.copy) == Data("- 09:00 Kurgusal\n".utf8))
+    }
+
     /// Anything Diagnostics does not list stays: other files, foreign names, paths that climb out
     /// of the folder, a folder and a link with a copy's name, and a copy that is already gone.
     @Test func rejectsEverythingOutsideTheList() async throws {

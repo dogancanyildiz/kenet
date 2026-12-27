@@ -1522,7 +1522,7 @@ stateDiagram-v2
 | Çakışan sürümler: sıra | Dosyalar yolun bayt sırasıyla gelir. Sürümler yeniden eskiye gelir. Aynı saniyedeki sürümler cihaz adına göre gelir; adsız sürüm sondadır. |
 | Çakışan sürümler: cümle | Bölümün altında tek cümle durur: "Kenet sürümleri birleştirmez ve silmez." Cümle bir çözüm yolu vaat etmez. |
 | Çakışma kopyaları | Gün kopyası birleştirmesinin `conflicts/` altına sakladığı sürümler. Her satır kopyanın yolunu ve altında gün dosyasının yolunu gösterir. Kopya yoksa bölüm görünmez. Uygulama kopyayı açmaz. Kural: [Çakışma kopyası](vault-format.md#çakışma-kopyası). |
-| Çakışma kopyaları: silme | Satırın sağındaki çöp kutusu onay sorar ve yalnız o kopyayı siler. Onay, sürümün yalnız bu kopyada kalmış olabileceğini söyler. Kasa salt okunurken düğme kapalıdır. Silinemezse listenin altında hata bandı durur. |
+| Çakışma kopyaları: silme | Satırın sağındaki çöp kutusu onay sorar ve yalnız o kopyayı siler. Onay kopyanın yolunu yazar ve sürümün yalnız bu kopyada kalmış olabileceğini söyler. Kasa değişince bekleyen onay kapanır. Kasa salt okunurken düğme kapalıdır. Silinemezse listenin altında hata bandı durur. |
 | Çakışma kopyaları: sıra | Gün, addaki zaman, sonra sayı; sayısız ad önce gelir. |
 | Üçüncü taraf lisansları | Salt okunur alt ekran. Uygulamaya giren her paketin adı, lisans türü ve paketlenmiş lisans metni. Uygulama metni çevirmez. |
 | Lisans alt ekranı | iPhone alt ekranı gezinme yığınına iter. Mac'te alt ekran Tanılama sekmesinin içeriğinin yerine geçer. En üstteki "Tanılama" düğmesi geri döndürür. Sekme şeridi değişmez. |

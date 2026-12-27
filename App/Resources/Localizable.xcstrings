@@ -21767,18 +21767,18 @@
         }
       }
     },
-    "Bu sürüm yalnız bu kopyada kalmış olabilir. Bu işlem geri alınamaz." : {
+    "%@ silinecek. Bu sürüm yalnız bu kopyada kalmış olabilir. Bu işlem geri alınamaz." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This version may exist only in this copy. This cannot be undone."
+            "value" : "%@ will be deleted. This version may exist only in this copy. This cannot be undone."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu sürüm yalnız bu kopyada kalmış olabilir. Bu işlem geri alınamaz."
+            "value" : "%@ silinecek. Bu sürüm yalnız bu kopyada kalmış olabilir. Bu işlem geri alınamaz."
           }
         }
       }

@@ -149,12 +149,18 @@ struct DiagnosticsView: View {
         .task(id: SyncListReload(lastUpdated: store.lastUpdated, activations: activations)) {
             await reloadSyncLists()
         }
+        .onChange(of: store.vaultURL) {
+            // A name asked about in one vault must not delete its namesake in another.
+            copyDeletion.cancel()
+            copyDeletionError = nil
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { activations += 1 }
         }
         .destructiveConfirmationDialog(
             "Çakışma kopyasını sil?", confirmation: $copyDeletion,
-            message: "Bu sürüm yalnız bu kopyada kalmış olabilir. Bu işlem geri alınamaz."
+            message:
+                "\(copyDeletion.pending ?? "") silinecek. Bu sürüm yalnız bu kopyada kalmış olabilir. Bu işlem geri alınamaz."
         ) { path in
             Task { await deleteConflictCopy(path) }
         }
@@ -170,6 +176,8 @@ struct DiagnosticsView: View {
         copyDeletionError = nil
         do {
             try await store.deleteConflictCopy(path: path)
+            // Before the reload: it asks iCloud about every file first.
+            conflictCopies.removeAll { $0.copy == path }
         } catch {
             copyDeletionError = String(localized: "Dosya silinemedi. Kasayı kontrol edip yeniden dene.")
         }
@@ -409,43 +417,40 @@ struct ConflictCopiesSection: View {
             Section {
                 SectionHeader("Çakışma kopyaları")
                     .inkListRow()
-                InkCard(padded: false) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        ForEach(Array(copies.enumerated()), id: \.element.copy) { index, copy in
-                            if index > 0 { InkCardDivider() }
-                            HStack(spacing: 8) {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(verbatim: copy.copy)
-                                        .font(.ink.meta)
-                                        .foregroundStyle(Color.ink.text)
-                                        .lineLimit(2)
-                                        .truncationMode(.middle)
-                                        .textSelection(.enabled)
-                                    Text("Gün dosyası: \(copy.original)")
-                                        .font(.ink.meta)
-                                        .foregroundStyle(Color.ink.secondaryText)
-                                        .lineLimit(2)
-                                        .truncationMode(.middle)
-                                }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .accessibilityElement(children: .combine)
-                                Button {
-                                    delete(copy)
-                                } label: {
-                                    Image(systemName: "trash")
-                                        .foregroundStyle(Color.ink.secondaryText)
-                                        .tapTarget()
-                                }
-                                .buttonStyle(.plain)
-                                .disabled(!canDelete)
-                                .accessibilityLabel(Text("Kopyayı sil: \(copy.copy)"))
-                            }
-                            .padding(.horizontal, InkSpacing.cardPadding)
-                            .padding(.vertical, 10)
+                // One list row per copy: a List row takes one tap target, and two trash buttons in one
+                // row could ask about the wrong copy.
+                ForEach(Array(copies.enumerated()), id: \.element.copy) { index, copy in
+                    HStack(spacing: 8) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: copy.copy)
+                                .font(.ink.meta)
+                                .foregroundStyle(Color.ink.text)
+                                .lineLimit(2)
+                                .truncationMode(.middle)
+                                .textSelection(.enabled)
+                            Text("Gün dosyası: \(copy.original)")
+                                .font(.ink.meta)
+                                .foregroundStyle(Color.ink.secondaryText)
+                                .lineLimit(2)
+                                .truncationMode(.middle)
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityElement(children: .combine)
+                        Button {
+                            delete(copy)
+                        } label: {
+                            Image(systemName: "trash")
+                                .foregroundStyle(Color.ink.secondaryText)
+                                .tapTarget()
+                        }
+                        .buttonStyle(.borderless)
+                        .disabled(!canDelete)
+                        .accessibilityLabel(Text("Kopyayı sil: \(copy.copy)"))
                     }
+                    .padding(.horizontal, InkSpacing.cardPadding)
+                    .padding(.vertical, 10)
+                    .inkListRow(cardSegment: .position(index, of: copies.count))
                 }
-                .inkListRow()
                 if let errorText {
                     InfoBand(kind: .error, verbatim: errorText)
                         .inkListRow()

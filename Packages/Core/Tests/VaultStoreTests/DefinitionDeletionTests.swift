@@ -160,7 +160,7 @@ extension StoreVault {
     }
 }
 
-private final class DeleteBoundary: FileCoordination, @unchecked Sendable {
+final class DeleteBoundary: FileCoordination, @unchecked Sendable {
     enum Failure: Error { case denied }
     private let lock = NSLock()
     private var recorded: FileCoordinationOperation?

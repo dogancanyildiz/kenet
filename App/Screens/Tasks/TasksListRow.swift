@@ -83,7 +83,7 @@ struct TasksListRow: View {
                 }
             }
         } primary: {
-            // One line, cut at the end (the detail shows the whole text); accessibility sizes wrap.
+            // Two lines, cut at the end (the detail shows the whole text); accessibility sizes wrap.
             LinkedTextView(
                 text: row.text, store: store, isMuted: presentation.usesSecondaryText
             )
@@ -92,7 +92,7 @@ struct TasksListRow: View {
                     ? Color.ink.secondaryText
                     : Color.ink.text
             )
-            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
             .strikethrough(false)
         } secondary: {
             metaRow

@@ -11,14 +11,14 @@
 
 | Konu | Değer |
 |---|---|
-| Son güncelleme | `2026-12-25` |
+| Son güncelleme | `2026-12-27` |
 | Aktif aşama | Yayın sonrası `1.0.x`: Düzeltmeler |
 | Aktif aşamanın işi | "1.0.x: Düzeltmeler" tablosu ve "Yayına kalanlar" tablosunun açık "İyi olur" satırları |
 | Birlikte yürüyen | Aşama 8 ve 11'in Şart kutuları Y6, Y7, Y10 kapandı (`2026-12-08`). Y8 yayın sonrası. |
 | Kod işi biten aşamalar | 0–7, 9, 10, 12, 14–17 |
 | Sürüm | `v1.0.1` `main` dalındadır (`2026-12-16`, #442). `v1.0.0` `main`'e `2026-12-07` çıktı. |
 | Mağaza durumu | iOS `1.0.1` yayında (`2026-12-16`). Mac `1.0.1` yayında (`2026-12-23`). 3 destek ürünü onaylı (`2026-12-17`). |
-| Kullanıcıda bekleyen | Kararlar: Y15 onayı, Y34, Y39 |
+| Kullanıcıda bekleyen | Karar: Y15 onayı |
 | Dağıtım kanalı | `main` App Store; `dev` TestFlight. Kullanıcı `2026-11-23` teyit etti. |
 | Mağaza yükleme | `testflight.sh --store` `main`'den yükler (#434). iOS ve Mac birlikte, elle yayına girer. CD (Y29) açık. |
 
@@ -82,12 +82,12 @@ Sınıflar `2026-11-23` kullanıcı onayıyla kilitlidir. Ayrıntı [karar günl
 | Y31 | Mac widget'ları: hedefler ve Bugün | Kod | Widget hedefinin macOS'a açılması | Yayın sonrası | Aşama 11 |
 | Y32 | Duo iOS 27.1 API uyarlaması | Kod | Y8 | Yayın sonrası | Aşama 13 |
 | Y33 | Büyük yazıda kalan üç kusur düzeldi (`2026-12-25`): yıllık çubuk grafik, Kanban sütun başlığı, doğum günü çipi. Kırpılma denetimi: `LargeTextAuditUITests`, AX3. | Kod | Bitti `2026-12-25` | Yayın sonrası | Büyük yazı turları |
-| Y34 | iPad'de 320 pt sütunda görev satırı, Görevler'in "Yaklaşan"a dönmesi, Graph başlığı; iPhone'da tek satırlık görev başlığı | Kod; iki karar kullanıcıda | - | Yayın sonrası | Test turu |
+| Y34 | Kalan: iPad'de Graph başlığı. Görev başlığı iki satır oldu; Görevler son bölümünde açılır (`2026-12-27`). | Kod | - | Yayın sonrası | Test turu |
 | Y35 | Mac'te boş ayrıntı kartı; küçük kod kusurları; ekran turunda atlanan kareler | Kod | - | Yayın sonrası | Test turu; belge denetimi |
 | Y36 | Core'da indekssiz yazma (açık soru 13). GRDB yükseltmesi #425 ile bitti. | Kod | Ertelendi `2026-12-25`: `1.2` ve sonrası | Yayın sonrası | Karar günlüğü |
 | Y37 | Gerçek kullanım ölçütleri | Kullanıcı | Haftalar süren kullanım | Yayın sonrası | "Gerçek kullanım ölçütleri" |
 | Y38 | Kasa format sürümü yükseltme planı: eski istemcili cihaz ne görür | Kullanıcı kararı; sonra kod | - | Yayın sonrası | Açık soru 17 |
-| Y39 | `conflicts/` klasörünün bakımı ve yedek anlatımı | Kod; karar kullanıcıda | - | Yayın sonrası | Açık soru 18 |
+| Y39 | `conflicts/` kopyalarını Tanılama'dan onayla silme ve yedek anlatımı (karar `2026-12-27`) | Kod | - | Yayın sonrası | Açık soru 18 |
 | Y40 | Yeni dilin maliyeti ve "kasanı Obsidian'da aç" rehberi | Kullanıcı; rehber taslağı kod | - | Yayın sonrası | Açık soru 20 |
 | Y41 | İlk açılış tanıtımı: üç kaydırılan sayfa, kasa seçiminden önce; Ayarlar → Hakkında'dan yeniden açılır | Kod | Bitti `2026-11-30` | İyi olur | kullanıcı 2026-11-30 |
 

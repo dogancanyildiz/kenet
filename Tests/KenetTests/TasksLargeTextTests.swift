@@ -53,30 +53,60 @@ struct TasksListRowMetaTests {
 
         /// "No project · Sep 26 ↓" shared a short line out at xxxL and drew "No / proje / ct". The
         /// parts now flow: the row is at most one meta line taller than it is with room to spare.
+        /// The title is one word: a title that wraps grows the row too.
         @Test(arguments: [DynamicTypeSize.large, .xxxLarge])
         func metaLineFlowsInsteadOfBreakingWords(_ size: DynamicTypeSize) async throws {
-            let context = try TaskTestContext(sample: true)
-            defer { context.clean() }
-            await context.start()
-            let row = try #require(
-                try await context.store.allTasks().first {
-                    $0.sourceText.contains("Hafta sonu dinlenme planı yap")
-                })
-            let day = CalendarDate("2026-09-20")!
-            func view(width: CGFloat) -> some View {
-                TasksListRow(
-                    store: context.store, row: row, day: day, isOverdue: false, isBusy: false,
-                    allowsReopening: true, namesMissingProject: true
-                ) {}
-                .environment(\.shellKind, .tabs)
-                .frame(width: width)
-            }
             let locale = Locale(identifier: "en_US")
-            let narrow = Self.height(of: view(width: Self.cardWidth), size: size, locale: locale)
-            let wide = Self.height(of: view(width: 700), size: size, width: 700, locale: locale)
+            let heights = try await Self.rowHeights(titles: ["Dinlen"], size: size, locale: locale)
             let line = Self.height(
                 of: Text(verbatim: "Sep").font(.ink.meta).fixedSize(), size: size, locale: locale)
+            let (narrow, wide) = (heights[0].narrow, heights[0].wide)
             #expect(narrow <= wide + line + 3, "the meta line broke a word at \(size): \(narrow) > \(wide) + \(line)")
+        }
+
+        /// A long title takes a second line and is cut there (Y34); accessibility sizes cut nothing.
+        @Test(arguments: [DynamicTypeSize.large, .xxxLarge, .accessibility1])
+        func titleTakesTwoLinesAtMost(_ size: DynamicTypeSize) async throws {
+            let words = "Hafta sonu dinlenme planı yap"
+            let long = Array(repeating: words, count: 4).joined(separator: " ")
+            let longer = Array(repeating: words, count: 8).joined(separator: " ")
+            let heights = try await Self.rowHeights(titles: ["Dinlen", long, longer], size: size).map(\.narrow)
+            #expect(heights[1] > heights[0] + 10, "the title was cut to one line at \(size)")
+            if size.isAccessibilitySize {
+                #expect(heights[2] > heights[1], "the title was cut at \(size)")
+            } else {
+                #expect(heights[2] == heights[1], "the title went past its limit at \(size)")
+                #expect(heights[1] < heights[0] * 1.8, "the title took more than two lines at \(size)")
+            }
+        }
+
+        /// Each title's row on a narrow phone card and with room to spare.
+        private static func rowHeights(
+            titles: [String], size: DynamicTypeSize, locale: Locale = Locale(identifier: "tr_TR")
+        ) async throws -> [(narrow: CGFloat, wide: CGFloat)] {
+            let context = try TaskTestContext()
+            defer { context.clean() }
+            try FileManager.default.createDirectory(
+                at: context.file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            let lines = titles.map { "- [ ] \($0) 🔽 📅 2026-09-26\n" }.joined()
+            try Data("# 2026-10-03\n\n## Tasks\n\n\(lines)".utf8).write(to: context.file)
+            await context.start()
+            let rows = try await context.store.allTasks().sorted { $0.sourceLine < $1.sourceLine }
+            try #require(rows.count == titles.count)
+            return rows.map { row in
+                func view(width: CGFloat) -> some View {
+                    TasksListRow(
+                        store: context.store, row: row, day: CalendarDate("2026-09-20")!, isOverdue: false,
+                        isBusy: false, allowsReopening: true, namesMissingProject: true
+                    ) {}
+                    .environment(\.shellKind, .tabs)
+                    .frame(width: width)
+                }
+                return (
+                    height(of: view(width: cardWidth), size: size, locale: locale),
+                    height(of: view(width: 700), size: size, width: 700, locale: locale)
+                )
+            }
         }
 
         private static func height(

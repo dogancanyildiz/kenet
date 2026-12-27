@@ -209,8 +209,8 @@ struct TasksShellStateTests {
         #expect(board.project == nil)
     }
 
-    /// Only "Görevler" itself goes back to the first list section; the other ways of landing
-    /// on the list keep the section, and the boards keep their menu choices throughout.
+    /// Every way of landing on the list keeps its section, "Görevler" itself included, and the
+    /// boards keep their menu choices throughout.
     @Test func menuChoicesSurviveTheShellEvents() {
         var start = TasksShellState()
         start.view.listSection = .completed
@@ -221,7 +221,7 @@ struct TasksShellStateTests {
         #expect(left.view.kanbanGrouping == .person)
         #expect(left.view.timelineScale == .week)
         let clicked = state(after: [.sidebarBoard(.kanban), .sidebarTasks], from: start)
-        #expect(clicked.view.listSection == .upcoming)
+        #expect(clicked.view.listSection == .completed)
         #expect(clicked.view.kanbanGrouping == .person)
     }
 

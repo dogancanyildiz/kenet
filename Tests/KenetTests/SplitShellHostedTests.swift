@@ -246,7 +246,7 @@
         }
 
         /// A tap on the selected row is still a choice (Mac: a click on the selected "Görevler"
-        /// returns the list to its first section). Measured through the list's delegate path
+        /// leaves an open project for the list). Measured through the list's delegate path
         /// (`didSelectItemAt`), not a real touch: whether UIKit sends a touch on the selected
         /// row there is for the device check.
         @Test func tapOnTheSelectedRowRunsItsClick() async throws {

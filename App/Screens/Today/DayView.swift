@@ -364,7 +364,7 @@ struct DayView: View {
             .inkAdaptiveFormPresentation()
         }
         .onChange(of: intentNavigation?.goalRequest, initial: true) { openRequestedGoal() }
-        .onChange(of: intentNavigation?.isShellSheetUp) { openRequestedGoal() }
+        .onChange(of: intentNavigation?.shellSheets) { openRequestedGoal() }
         .onChange(of: notifications.navigationRequest?.id, initial: true) { openCloseDayFromReminder() }
         .onChange(of: store.lastUpdated == nil) { openCloseDayFromReminder() }
         .onChange(of: tasksModel.isCurrent) { openCloseDayFromReminder() }
@@ -514,7 +514,7 @@ struct DayView: View {
     /// through the shell; a new page takes it from its route, as the shell's request could reach
     /// the same goal's page in another tab first.
     private func openRequestedGoal() {
-        guard isToday, let intentNavigation, !intentNavigation.isShellSheetUp,
+        guard isToday, let intentNavigation, intentNavigation.shellSheets.isEmpty,
             intentNavigation.goalRequest != nil, let goal = intentNavigation.takeGoal()
         else { return }
         weekDestination = nil

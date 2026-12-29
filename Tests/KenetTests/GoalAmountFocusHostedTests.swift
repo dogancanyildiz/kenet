@@ -105,7 +105,7 @@
             }
             let (window, field) = try #require(editor, "the goal editor did not open")
             defer { window.orderOut(nil) }
-            #expect(PresentedSheet.isOpen, "the app's own check sees the sheet")
+            #expect(PresentedSheet.depth == 1, "the app's own check sees the sheet")
             window.makeFirstResponder(field)
             (window.firstResponder as? NSTextView)?
                 .insertText("Yarım ", replacementRange: NSRange(location: 0, length: 0))
@@ -114,6 +114,7 @@
 
             shell.intents.openToday()
             shell.intents.openGoal(other)
+            shell.notifications.open(.tasks)
             await shell.mount.settle(rounds: 30)
             #expect(window.isVisible && field.window === window, "the editor closed")
             #expect(field.stringValue.contains("Yarım"), "field: \(field.stringValue)")
@@ -128,13 +129,28 @@
             let water = try #require(try await shell.context.store.goalDefinitions().first { $0.key == "su" })
             shell.orderIn()
             shell.navigation.showingSettings = true
-            for _ in 0..<60 where !PresentedSheet.isOpen { await shell.mount.settle(rounds: 1) }
-            try #require(PresentedSheet.isOpen && shell.intents.isShellSheetUp, "Settings did not open")
+            for _ in 0..<60 where PresentedSheet.depth == 0 { await shell.mount.settle(rounds: 1) }
+            try #require(PresentedSheet.depth == 1 && shell.intents.shellSheets.count == 1, "Settings did not open")
+            // A sheet of a window that is no shell (Mac Settings) holds nothing back.
+            let other = NSWindow(
+                contentRect: mount(offscreen: 300), styleMask: [.titled], backing: .buffered, defer: false)
+            other.isReleasedWhenClosed = false
+            let extra = NSWindow(
+                contentRect: mount(offscreen: 200), styleMask: [.titled], backing: .buffered, defer: false)
+            extra.isReleasedWhenClosed = false
+            other.alphaValue = 0.01
+            other.orderBack(nil)
+            other.beginSheet(extra, completionHandler: { _ in })
+            defer {
+                other.endSheet(extra)
+                other.close()
+            }
+            #expect(other.attachedSheet === extra && PresentedSheet.depth == 1)
             shell.intents.openToday()
             shell.intents.openGoal(water)
             #expect(shell.intents.goalRequest != nil, "waits for Settings")
             guard await shell.showsField() else { return }
-            #expect(!PresentedSheet.isOpen && !shell.navigation.showingSettings)
+            #expect(PresentedSheet.depth == 0 && !shell.navigation.showingSettings)
             #expect(await shell.focuses())
         }
 
@@ -160,6 +176,10 @@
             #expect(shell.navigation.goalAmountRequest == nil, "no request left for the other tab")
         }
 
+        private func mount(offscreen side: CGFloat) -> NSRect {
+            NSRect(x: -20_000, y: -20_000, width: side, height: side)
+        }
+
         private static func textField(in view: NSView?) -> NSTextField? {
             guard let view else { return nil }
             if let field = view as? NSTextField, field.isEditable { return field }
@@ -170,6 +190,7 @@
             let context: TaskTestContext
             let navigation = ShellNavigationState()
             let intents = IntentNavigation()
+            let notifications: NotificationService
             let mount: HostedLayout.Mount
             private let release: @MainActor () -> Void
 
@@ -178,6 +199,11 @@
                 self.context = context
                 await context.start()
                 let navigation = navigation
+                let intents = intents
+                let notifications = NotificationService(
+                    center: FakeNotificationCenter(), defaults: context.defaults.defaults)
+                notifications.canLeavePage = { intents.canLeavePage() }
+                self.notifications = notifications
                 let mount = HostedLayout.Mount(
                     GoalScreenEnvironment.wrap(
                         Group {
@@ -189,6 +215,7 @@
                             }
                         }
                         .environment(intents)
+                        .environment(notifications)
                         .environment(\.locale, Locale(identifier: "tr_TR")),
                         context: context),
                     size: CGSize(width: 1280, height: 800), bridgesToolbar: true)

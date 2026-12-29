@@ -22,6 +22,7 @@ final class NotificationService {
             queueReplan(after: .zero)
         }
     }
+    @ObservationIgnored var canLeavePage: () -> Bool = { true }
     @ObservationIgnored private let center: any NotificationScheduling
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let now: () -> Date
@@ -114,9 +115,7 @@ final class NotificationService {
     private func activate() {
         guard !active else { return }
         active = true
-        center.activate { [weak self] destination in
-            self?.navigationRequest = NotificationNavigationRequest(destination: destination)
-        }
+        center.activate { [weak self] destination in self?.open(destination) }
     }
     /// `isOpen`: the vault is open and published (``IndexStore/lastUpdated`` is set). Not open with
     /// a vault means that vault is loading; a nil vault means there is none, as when access is lost.
@@ -140,7 +139,9 @@ final class NotificationService {
         queueReplan(after: changedVault ? .zero : debounce)
     }
     func clearNavigationRequest() { navigationRequest = nil }
+    /// A tapped notification; dropped while an editor is open (``IntentNavigation/canLeavePage()``).
     func open(_ destination: NotificationDestination) {
+        guard canLeavePage() else { return }
         navigationRequest = NotificationNavigationRequest(destination: destination)
     }
 

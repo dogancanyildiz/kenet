@@ -587,8 +587,8 @@ struct WidgetSnapshotTests {
         var locked = true
         let actions = IntentActions(store: store, permitsStart: { true }, isLocked: { locked })
         let navigation = IntentNavigation()
-        var sheetIsOpen = false
-        navigation.isSheetOpen = { sheetIsOpen }
+        var sheets = 0
+        navigation.sheetDepth = { sheets }
         let handler = WidgetLinkHandler(actions: actions, navigation: navigation)
         let water = try #require(try await store.goalDefinitions().first { $0.key == "su" })
         let id = IntentGoal(definition: water, root: try #require(store.vaultURL)).id
@@ -612,15 +612,26 @@ struct WidgetSnapshotTests {
         await handler.unlocked()
         #expect(navigation.goalRequest == nil)
 
-        // An open editor: Today only. Settings or Search on screen closes by itself.
-        sheetIsOpen = true
+        // An open editor: no route at all. Settings or Search closes by itself, unless a second
+        // sheet is over it. A shell swap can show the new sheet before the old one goes.
+        sheets = 1
+        let stays = navigation.todayRequest
         await handler.open(url)
-        #expect(navigation.goalRequest == nil && navigation.hasOpenEditor)
-        navigation.isShellSheetUp = true
+        #expect(navigation.goalRequest == nil && navigation.todayRequest == stays)
+        let (old, new) = (UUID(), UUID())
+        navigation.shellSheets = [old]
+        navigation.shellSheets.insert(new)
+        navigation.shellSheets.remove(old)
         await handler.open(url)
         #expect(navigation.takeGoal() == water)
-        navigation.isShellSheetUp = false
-        sheetIsOpen = false
+        sheets = 2
+        let kept = navigation.todayRequest
+        await handler.open(url)
+        #expect(navigation.goalRequest == nil && navigation.todayRequest == kept)
+        // Its sheet never reported that it is gone: nothing is presented, so an editor counts again.
+        sheets = 0
+        await handler.open(url)
+        #expect(navigation.takeGoal() == water && navigation.shellSheets.isEmpty)
 
         // The goal is gone: Today, no page.
         try FileManager.default.removeItem(at: context.root.appendingPathComponent(water.id))
@@ -645,7 +656,7 @@ struct WidgetSnapshotTests {
                 return openChecks < 0
             })
         let navigation = IntentNavigation()
-        navigation.isSheetOpen = { false }
+        navigation.sheetDepth = { 0 }
         let handler = WidgetLinkHandler(actions: actions, navigation: navigation)
         let water = try #require(try await store.goalDefinitions().first { $0.key == "su" })
         let id = IntentGoal(definition: water, root: try #require(store.vaultURL)).id

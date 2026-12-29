@@ -84,8 +84,7 @@ struct MacNavigation: View {
         // bridge tells a shell rebuilt after the request (the Duo closed and opened again) to
         // leave it alone.
         .onChange(of: intentNavigation.todayRequest, initial: true) { _, request in
-            // Another section takes the detail page down, and an open editor with it: the shell stays.
-            guard navigation.claimTodayRequest(request), !intentNavigation.hasOpenEditor else { return }
+            guard navigation.claimTodayRequest(request) else { return }
             navigation.detailPath = NavigationPath()
             navigation.selectedDay = nil
             navigation.selectedTask = nil

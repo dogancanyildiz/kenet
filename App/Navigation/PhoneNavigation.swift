@@ -60,8 +60,7 @@ struct PhoneNavigation: View {
         .onChange(of: intentNavigation.todayRequest, initial: true) { _, request in
             guard navigation.claimTodayRequest(request) else { return }
             navigation.showingSettings = false
-            // An open editor goes with the page that presents it.
-            if !intentNavigation.hasOpenEditor { navigation.todayPath = NavigationPath() }
+            navigation.todayPath = NavigationPath()
             navigation.selectedTab = .today
         }
         .onChange(of: notifications.navigationRequest?.id, initial: true) { _, id in

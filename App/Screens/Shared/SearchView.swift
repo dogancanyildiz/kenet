@@ -144,6 +144,7 @@ struct SearchView: View {
                 }
             }
             .listStyle(.plain)
+            .accessibilityIdentifier("sheet.search")
             .inkPage()
             .onChange(of: model.selectedID) { _, id in
                 if let id { proxy.scrollTo(id) }
@@ -195,7 +196,10 @@ struct SearchView: View {
         if case .entity(let file) = item.destination, item.group != .entities,
             let entity = store.content.entities.first(where: { $0.id == file })
         {
+            // The card's ground under the badge's 12% tint: on the selected row's accent-soft the
+            // initials fall to 4.2:1.
             EntityInitialBadge(entity: entity)
+                .background(Circle().fill(Color.ink.surface))
         } else {
             resultSymbol(item.group)
         }

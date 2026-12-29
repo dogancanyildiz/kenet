@@ -7,8 +7,8 @@
 # Üç kip:
 #   (kipsiz)   bütün denetim kümeleri; akış işi (app-iphone-ui) bu listeyi -skip-testing ile koşar.
 #   --iphone   ortak küme dışındakiler; iPhone denetim işi (app-iphone-audit) -only-testing ile koşar.
-#   --shared   iPad işinin (app-ipad) de koştuğu ortak küme; iPhone denetim işi onu atlar, iPad işi
-#              -only-testing ile koşar. Aynı ekranlar iPad'de bölünmüş kabukta denetlenir; iPhone'da
+#   --shared   iPad işinin (app-ipad) -only-testing ile koştuğu liste: ortak kümeler (iPhone denetim
+#              işi onları atlar) ve iki aygıtta da koşan vakalar (`both`). Ortak kümelerde aynı ekranlar iPad'de bölünmüş kabukta denetlenir; iPhone'da
 #              yinelemek denetim işine ~6 dk ekliyordu (koşu 40427534859: 6 vaka 370 sn).
 # Ad kuralına uymayan yeni küme akış işine düşer, hiçbir küme kaybolmaz. Bölme bir süre dengesidir,
 # anlam ayrımı değil. Kuralı test-ui-audit-suites.sh sınar.
@@ -23,7 +23,15 @@ case ${1:-} in
 esac
 root=${1:-$(cd "$(dirname "$0")/../.." && pwd)}
 # iPad işinin de koştuğu ortak kümeler (boşlukla ayrılır).
-shared="AccessibilityAuditUITests"
+shared="AccessibilityAuditUITests PadPagesAuditUITests"
+# iPhone işlerine ek olarak iPad işinde de koşan vakalar (küme ya da küme/vaka): bölünmüş kabukta
+# başka davranan akışlar ve haftalık inceleme. Yalnız --shared listesine girer; iPhone'dan düşmez.
+both="DayGraphAccessibilityUITests
+GoalCardTapUITests/testPastDayCardEditsThatDayAndBackWritesTypedValue
+TaskRowTapUITests/testRowMenuReopensCompletedTask
+TaskRowTapUITests/testTouchOnEmptyRowAreaCompletesTask
+UnlinkedMentionsAccessibilityUITests/testLinkButtonLinksItsOwnRow
+WeeklyReviewAuditUITests"
 # Süre dengesi: akış işinden denetim işine taşınan kümeler (`|` ile ayrılır).
 balanced="CloseDayUITests|SettingsHubUITests"
 list=$(find "$root/Tests/KenetUITests" -type f -name '*.swift' -exec cat {} + 2>/dev/null \
@@ -34,7 +42,15 @@ shared_patterns=
 for name in $shared; do shared_patterns="$shared_patterns -e $name"; done
 case $mode in
   shared) list=$(printf '%s\n' "$list" | grep -xF $shared_patterns) \
-    || { echo "ortak denetim kümesi yok ($shared; $root/Tests/KenetUITests)" >&2; exit 1; } ;;
+    || { echo "ortak denetim kümesi yok ($shared; $root/Tests/KenetUITests)" >&2; exit 1; }
+    # Var olmayan ad sessizce hiçbir şey koşturmaz: sınıfı depoda olmayan satır listeye girmez,
+    # test-ui-audit-suites.sh gerçek depoda her satırı arar.
+    for name in $both; do
+      if grep -rqE "class[[:space:]]+${name%%/*}[[:space:]]*:" "$root/Tests/KenetUITests"; then
+        list="$list
+$name"
+      fi
+    done ;;
   iphone) list=$(printf '%s\n' "$list" | grep -vxF $shared_patterns) \
     || { echo "ortak küme dışında denetim kümesi yok ($root/Tests/KenetUITests)" >&2; exit 1; } ;;
 esac

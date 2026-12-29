@@ -7191,6 +7191,22 @@
         }
       }
     },
+    "Bugün bir satırla başla." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start today with a single line."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün bir satırla başla."
+          }
+        }
+      }
+    },
     "Bugün bekleyen hedefler: %@" : {
       "extractionState" : "manual",
       "localizations" : {

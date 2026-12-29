@@ -76,7 +76,7 @@ struct TodayPresentation: Sendable {
         isTasksExpanded: Bool = false, foldsOpenTasks: Bool = false,
         foldViewportHeight: CGFloat = TodayAboveFoldBudget.mastheadHeight + 500,
         calendarEventCount: Int = 0,
-        greeting: TodayGreeting? = nil
+        greeting: TodayGreeting? = nil, invitesReturn: Bool = false
     ) {
         let resolved = PresentationLocalization.resolvedLocale(locale)
         self.locale = resolved
@@ -139,7 +139,7 @@ struct TodayPresentation: Sendable {
             events: eventCount, tasks: remainingTaskCount, goals: remainingCountedGoalCount, locale: resolved)
         summaryParts = TodaySummaryCopy.parts(
             greeting: greeting, events: eventCount, tasks: remainingTaskCount,
-            goals: remainingCountedGoalCount, locale: resolved)
+            goals: remainingCountedGoalCount, invites: invitesReturn, locale: resolved)
     }
 
     var carriedOverTasks: [TaskRow] { isCarriedOverExpanded ? carriedOver : Array(carriedOver.prefix(3)) }

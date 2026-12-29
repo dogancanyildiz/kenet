@@ -1703,7 +1703,8 @@ Widget galeride "Zincir" adıyla görünür. Widget yalnız günlük evet/hayır
 |---|---|---|
 | Bekleyen evet/hayır hedefi | iCloud | Widget hedefi bugün için kendisi işaretler; uygulama açılmaz. |
 | Bekleyen evet/hayır hedefi | Yerel ya da seçili klasör | Uygulama açılır ve hedefi bugün için işaretler. |
-| Sayı hedefi, yapılmış hedef | Her kasa | Uygulama Bugün'de açılır. |
+| Sayı hedefi | Her kasa | Uygulama hedefin ayrıntısını Bugün'ün üstünde, miktar alanı odaklı açar. |
+| Yapılmış evet/hayır hedefi | Her kasa | Uygulama Bugün'de açılır. |
 | Satır dışı | Her kasa | Uygulama Bugün'de açılır. |
 
 - Bekleyen hedefler önce gelir. Bekleyen hedefin adı metin rengindedir, halkası vurgu rengindedir. Sayı hedefinin halkası günün ilerlemesini yay olarak çizer.
@@ -1711,7 +1712,7 @@ Widget galeride "Zincir" adıyla görünür. Widget yalnız günlük evet/hayır
 - Zincir günü rozeti Bugün'deki rozetle aynıdır; bakiye 0 iken rozet yoktur.
 - Gece yarısı widget kendiliğinden yeni güne geçer ve bütün hedefler bekleyen olur.
 - iCloud kasasında widget içinde işaretlenen hedef hemen yapılmış görünür: halka dolar, satır sona iner, zincir bir artar. Zincir 7'nin katına varırsa zincir günü rozeti de bir artar, en çok 3. Uygulama sonraki açılışta günü yeniden okur ve kendi hesabını yazar. İşaretleme yazılamazsa (iCloud kapalı, gün dosyası henüz inmedi) widget değişmez. Cihaz kilitliyken düğme önce cihaz kilidinin açılmasını ister.
-- Uygulama kilitliyse ve dokunma uygulamayı açtıysa uygulama hedefi kilit açılınca işaretler. Kilit gecikmesi dolunca widget "Kenet'i aç" gösterir ve işaretlemez. Kilit ve gün değişimi mekaniği: [Mimari](architecture.md#widgetlar).
+- Uygulama kilitliyse ve dokunma uygulamayı açtıysa uygulama hedefi kilit açılınca işaretler. Sayı hedefinin ayrıntısı da kilit açılınca açılır. Hedef silinmişse uygulama Bugün'de kalır. Kilit gecikmesi dolunca widget "Kenet'i aç" gösterir ve işaretlemez. Kilit ve gün değişimi mekaniği: [Mimari](architecture.md#widgetlar).
 - Boş durum metni: "Hedeflerini görmek için Kenet'i aç." Veri yoksa, kasa erişilemezse ya da kilit gecikmesi dolduysa görünür. Günlük hedef yoksa widget "Günlük hedef yok" der.
 
 ## Yükleme durumları

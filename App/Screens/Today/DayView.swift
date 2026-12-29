@@ -323,6 +323,8 @@ struct DayView: View {
                 store: store, goal: route.goal, day: LocalDay.today(at: clockNow()),
                 focusesAmount: route.focusesAmount, amountDay: route.amountDay
             )
+            // Another goal over an open page is a new page (the chain widget).
+            .id(route)
             .modifier(DayBackTitle(title: isToday ? nil : backTitle))
         }
         .navigationDestination(item: $weekDestination) { day in
@@ -353,6 +355,7 @@ struct DayView: View {
             }
             .inkAdaptiveFormPresentation()
         }
+        .onChange(of: intentNavigation?.goalRequest, initial: true) { openRequestedGoal() }
         .onChange(of: notifications.navigationRequest?.id, initial: true) { openCloseDayFromReminder() }
         .onChange(of: store.lastUpdated == nil) { openCloseDayFromReminder() }
         .onChange(of: tasksModel.isCurrent) { openCloseDayFromReminder() }
@@ -492,6 +495,17 @@ struct DayView: View {
             CloseDayReminder.claim(notifications.navigationRequest?.closeDayRequestID)
         else { return }
         closeDayRoute = CloseDayRoute(step: .diary)
+    }
+
+    /// The chain widget's number goal: its page over Today, whatever page was there, with the amount
+    /// focused through the shell so that the page already open takes it too.
+    private func openRequestedGoal() {
+        guard isToday, intentNavigation?.goalRequest != nil, let goal = intentNavigation?.takeGoal() else { return }
+        weekDestination = nil
+        chipEntityDestination = nil
+        showsDayGraph = false
+        navigation?.goalAmountRequest = goal.id
+        goalDestination = GoalDetailRoute(goal: goal, focusesAmount: navigation == nil)
     }
 
     /// The back item of a page pushed from this past day: "17 Eyl" (drawing).

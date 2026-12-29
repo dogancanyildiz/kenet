@@ -1,5 +1,6 @@
 import AppIntents
 import Foundation
+import GoalTracking
 import Observation
 
 @MainActor @Observable
@@ -15,6 +16,8 @@ final class IntentNavigation {
     private(set) var todayRequest: UUID?
     private(set) var focusRequest: UUID?
     private(set) var pendingFocus = false
+    /// A number goal the Today page opens on its amount (the chain widget); the page takes it.
+    private(set) var goalRequest: GoalDefinition?
 
     func openTodayForWriting(isLocked: Bool = IntentActions.shared.isLocked()) {
         if isLocked {
@@ -40,10 +43,18 @@ final class IntentNavigation {
         return mentionRequest?.entity
     }
     func openToday() {
+        pendingFocus = false
         mentionRequest = nil
         navigateToday()
     }
+    /// After ``openToday()``: Today's page pushes the goal.
+    func openGoal(_ goal: GoalDefinition) { goalRequest = goal }
+    func takeGoal() -> GoalDefinition? {
+        defer { goalRequest = nil }
+        return goalRequest
+    }
     private func navigateToday() {
+        goalRequest = nil
         onOpenToday?()
         todayRequest = UUID()
     }

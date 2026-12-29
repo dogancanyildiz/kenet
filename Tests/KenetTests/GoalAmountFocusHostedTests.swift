@@ -1,5 +1,6 @@
 #if os(macOS)
     import AppKit
+    import GoalTracking
     import SwiftUI
     import Testing
     import VaultFormat
@@ -40,6 +41,39 @@
             #expect(!shell.isFocused, "a plain selection")
         }
 
+        /// The chain widget's number goal: from another section to its page over Today, focused; asked
+        /// again while open, focused again; another goal replaces the page.
+        @Test func widgetGoalOpensOverTodayWithTheFieldFocused() async throws {
+            let shell = try await Shell()
+            defer { shell.close() }
+            let goals = try await shell.context.store.goalDefinitions()
+            let water = try #require(goals.first { $0.key == "su" })
+            let other = try #require(goals.first { $0.kind == .number && $0.key != "su" })
+            shell.navigation.section = .goals
+            await shell.mount.settle(rounds: 8)
+
+            shell.intents.openToday()
+            shell.intents.openGoal(water)
+            guard await shell.showsField() else { return }
+            #expect(shell.navigation.section == .today)
+            #expect(await shell.focuses())
+            #expect(shell.intents.goalRequest == nil && shell.navigation.goalAmountRequest == nil)
+
+            shell.mount.window.makeFirstResponder(nil)
+            await shell.mount.settle(rounds: 8)
+            shell.intents.openToday()
+            shell.intents.openGoal(water)
+            #expect(await shell.focuses(), "the same goal again")
+            #expect(HostedControls.node("field.goal.amount", in: shell.mount) != nil)
+
+            shell.intents.openToday()
+            shell.intents.openGoal(other)
+            for _ in 0..<60 where !shell.fieldLabel.contains(shell.target(of: other)) {
+                await shell.mount.settle(rounds: 1)
+            }
+            #expect(shell.fieldLabel.contains(shell.target(of: other)), "field: \(shell.fieldLabel)")
+        }
+
         @MainActor private struct Shell {
             let context: TaskTestContext
             let navigation = ShellNavigationState()
@@ -67,6 +101,11 @@
                 release()
                 mount.close()
                 context.clean()
+            }
+            var fieldLabel: String { HostedControls.node("field.goal.amount", in: mount)?.label ?? "" }
+            /// The goal's target and unit, as the field's label says them.
+            func target(of goal: GoalDefinition) -> String {
+                goal.target.formatted(.number.locale(Locale(identifier: "tr_TR"))) + (goal.unit.map { " " + $0 } ?? "")
             }
             /// The field editor of a text field holds the window's focus.
             var isFocused: Bool { (mount.window.firstResponder as? NSTextView)?.isFieldEditor == true }

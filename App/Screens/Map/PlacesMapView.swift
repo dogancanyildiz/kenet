@@ -54,8 +54,10 @@ struct PlacesMapView: View {
             .byline(bylineText)
             content
         }
-        .inkGlow()
+        // The page inside the glow: in the split shell its opaque paper covers the glow, which the
+        // title's own paper strip would otherwise cut.
         .inkPage()
+        .inkGlow()
         .inkPageNavigationTitle("Harita")
         .entityListActivity(store: store, into: $activity)
         .task {

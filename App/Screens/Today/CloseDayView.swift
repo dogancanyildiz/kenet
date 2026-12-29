@@ -172,13 +172,14 @@ struct CloseDayView: View {
             .background(Color.ink.elevated)
     }
 
-    /// One line, or one button per line when accessibility sizes leave no room for it.
+    /// One line; one button per line at accessibility sizes. Not `ViewThatFits`: the same content in
+    /// two branches fails the XCUI Dynamic Type audit.
     private func buttonRow(@ViewBuilder _ buttons: () -> some View) -> some View {
-        let buttons = buttons()
-        return ViewThatFits(in: .horizontal) {
-            HStack(spacing: InkSpacing.section) { buttons }
-            VStack(alignment: .leading, spacing: InkSpacing.row) { buttons }
-        }
+        let layout =
+            dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: InkSpacing.row))
+            : AnyLayout(HStackLayout(spacing: InkSpacing.section))
+        return layout { buttons() }
     }
 
     // MARK: - Tasks

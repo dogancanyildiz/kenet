@@ -357,12 +357,14 @@ struct DayView: View {
             NavigationStack {
                 CloseDayView(
                     store: store, today: date, tasks: tasksModel.rows ?? [],
-                    goals: goalModels.model(store: store, day: date), day: day, step: route.step)
-                    .successBand(store.success)
+                    goals: goalModels.model(store: store, day: date), day: day, step: route.step
+                )
+                .successBand(store.success)
             }
             .inkAdaptiveFormPresentation()
         }
         .onChange(of: intentNavigation?.goalRequest, initial: true) { openRequestedGoal() }
+        .onChange(of: intentNavigation?.isShellSheetUp) { openRequestedGoal() }
         .onChange(of: notifications.navigationRequest?.id, initial: true) { openCloseDayFromReminder() }
         .onChange(of: store.lastUpdated == nil) { openCloseDayFromReminder() }
         .onChange(of: tasksModel.isCurrent) { openCloseDayFromReminder() }
@@ -507,15 +509,22 @@ struct DayView: View {
         closeDayRoute = CloseDayRoute(step: .diary)
     }
 
-    /// The chain widget's number goal: its page over Today, whatever page was there, with the amount
-    /// focused through the shell so that the page already open takes it too.
+    /// The chain widget's number goal: its page over Today, whatever page was there, once Settings
+    /// or Search is gone. The page already open keeps what is typed and only takes the focus,
+    /// through the shell; a new page takes it from its route, as the shell's request could reach
+    /// the same goal's page in another tab first.
     private func openRequestedGoal() {
-        guard isToday, intentNavigation?.goalRequest != nil, let goal = intentNavigation?.takeGoal() else { return }
+        guard isToday, let intentNavigation, !intentNavigation.isShellSheetUp,
+            intentNavigation.goalRequest != nil, let goal = intentNavigation.takeGoal()
+        else { return }
         weekDestination = nil
         chipEntityDestination = nil
         showsDayGraph = false
-        navigation?.goalAmountRequest = goal.id
-        goalDestination = GoalDetailRoute(goal: goal, focusesAmount: navigation == nil)
+        if let navigation, goalDestination?.goal.id == goal.id {
+            navigation.goalAmountRequest = goal.id
+        } else {
+            goalDestination = GoalDetailRoute(goal: goal, focusesAmount: true)
+        }
     }
 
     /// The back item of a page pushed from this past day: "17 Eyl" (drawing).

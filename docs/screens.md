@@ -1718,6 +1718,7 @@ Widget galeride "Zincir" adıyla görünür. Widget yalnız günlük evet/hayır
 - Gece yarısı widget kendiliğinden yeni güne geçer ve bütün hedefler bekleyen olur.
 - iCloud kasasında widget içinde işaretlenen hedef hemen yapılmış görünür: halka dolar, satır sona iner, zincir bir artar. Zincir 7'nin katına varırsa zincir günü rozeti de bir artar, en çok 3. Uygulama sonraki açılışta günü yeniden okur ve kendi hesabını yazar. İşaretleme yazılamazsa (iCloud kapalı, gün dosyası henüz inmedi) widget değişmez. Cihaz kilitliyken düğme önce cihaz kilidinin açılmasını ister.
 - Uygulama kilitliyse ve dokunma uygulamayı açtıysa uygulama hedefi kilit açılınca işaretler. Sayı hedefinin ayrıntısı da kilit açılınca açılır. Hedef silinmişse uygulama Bugün'de kalır. Kilit gecikmesi dolunca widget "Kenet'i aç" gösterir ve işaretlemez. Kilit ve gün değişimi mekaniği: [Mimari](architecture.md#widgetlar).
+- Açık bir düzenleyici dokunmada kapanmaz ve altındaki sayfa yerinde kalır; sayı hedefi de açılmaz. Sekmeli düzende uygulama Bugün sekmesine geçer. Sütunlu düzende bölüm değişmez. Ayarlar ve Arama kapanır; hedef onlar kapanınca açılır.
 - Boş durum metni: "Hedeflerini görmek için Kenet'i aç." Veri yoksa, kasa erişilemezse ya da kilit gecikmesi dolduysa görünür. Günlük hedef yoksa widget "Günlük hedef yok" der.
 
 ## Başarı bildirimi

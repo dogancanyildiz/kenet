@@ -60,7 +60,8 @@ struct PhoneNavigation: View {
         .onChange(of: intentNavigation.todayRequest, initial: true) { _, request in
             guard navigation.claimTodayRequest(request) else { return }
             navigation.showingSettings = false
-            navigation.todayPath = NavigationPath()
+            // An open editor goes with the page that presents it.
+            if !intentNavigation.hasOpenEditor { navigation.todayPath = NavigationPath() }
             navigation.selectedTab = .today
         }
         .onChange(of: notifications.navigationRequest?.id, initial: true) { _, id in
@@ -88,7 +89,7 @@ struct PhoneNavigation: View {
 extension View {
     /// Both iOS shells present the same settings stack and close action.
     func phoneSettingsSheet(store: IndexStore, isPresented: Binding<Bool>) -> some View {
-        sheet(isPresented: isPresented) {
+        shellSheet(isPresented: isPresented) {
             NavigationStack {
                 PhoneSettingsView(store: store)
                     .inkSheet(

@@ -16,6 +16,7 @@ struct GoalDetailView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.locale) private var locale
     @Environment(ShellNavigationState.self) private var navigation: ShellNavigationState?
+    @State private var isVisible = false
     @State private var isEditing = false
     /// "Son kayıtlar" lists the newest ``recentLimit`` rows until the reader asks for all of them.
     @State private var showsAllLogs = false
@@ -182,7 +183,10 @@ struct GoalDetailView: View {
             pickedInitialDay = true
             await edit(day, focuses: focusesInitialDay)
         }
-        .onChange(of: navigation?.goalAmountRequest, initial: true) { _, request in
+        // Only the page on screen: the same goal can be open in a hidden tab too.
+        .onAppear { isVisible = true }
+        .onDisappear { isVisible = false }
+        .onChange(of: isVisible ? navigation?.goalAmountRequest : nil, initial: true) { _, request in
             guard request == original.id else { return }
             navigation?.goalAmountRequest = nil
             Task { await edit(history.day) }

@@ -587,6 +587,8 @@ struct WidgetSnapshotTests {
         var locked = true
         let actions = IntentActions(store: store, permitsStart: { true }, isLocked: { locked })
         let navigation = IntentNavigation()
+        var sheetIsOpen = false
+        navigation.isSheetOpen = { sheetIsOpen }
         let handler = WidgetLinkHandler(actions: actions, navigation: navigation)
         let water = try #require(try await store.goalDefinitions().first { $0.key == "su" })
         let id = IntentGoal(definition: water, root: try #require(store.vaultURL)).id
@@ -610,12 +612,49 @@ struct WidgetSnapshotTests {
         await handler.unlocked()
         #expect(navigation.goalRequest == nil)
 
+        // An open editor: Today only. Settings or Search on screen closes by itself.
+        sheetIsOpen = true
+        await handler.open(url)
+        #expect(navigation.goalRequest == nil && navigation.hasOpenEditor)
+        navigation.isShellSheetUp = true
+        await handler.open(url)
+        #expect(navigation.takeGoal() == water)
+        navigation.isShellSheetUp = false
+        sheetIsOpen = false
+
         // The goal is gone: Today, no page.
         try FileManager.default.removeItem(at: context.root.appendingPathComponent(water.id))
         await store.refreshAndSettle()
         let before = navigation.todayRequest
         #expect(await handler.open(url))
         #expect(navigation.todayRequest != before && navigation.goalRequest == nil)
+    }
+
+    /// The app locks while the vault answers: the goal waits for the unlock.
+    @Test func numberGoalWaitsWhenTheAppLocksDuringTheRead() async throws {
+        let context = try TaskTestContext(sample: true)
+        defer { context.clean() }
+        await context.start()
+        let store = context.store
+        // Open for the handler's first check and the read's own, locked from then on.
+        var openChecks = 2
+        let actions = IntentActions(
+            store: store, permitsStart: { true },
+            isLocked: {
+                openChecks -= 1
+                return openChecks < 0
+            })
+        let navigation = IntentNavigation()
+        navigation.isSheetOpen = { false }
+        let handler = WidgetLinkHandler(actions: actions, navigation: navigation)
+        let water = try #require(try await store.goalDefinitions().first { $0.key == "su" })
+        let id = IntentGoal(definition: water, root: try #require(store.vaultURL)).id
+
+        await handler.open(WidgetLink.openGoal(id: id).url)
+        #expect(navigation.goalRequest == nil && handler.pendingGoal == id)
+        openChecks = .max
+        await handler.unlocked()
+        #expect(navigation.goalRequest == water && handler.pendingGoal == nil)
     }
 
     /// A tap on an open yes/no goal opens Today and marks it through the App Intent path; a tap

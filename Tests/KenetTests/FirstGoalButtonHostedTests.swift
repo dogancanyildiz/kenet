@@ -71,7 +71,13 @@
                         context: context),
                     size: CGSize(width: 720, height: 1200))
                 defer { mount.close() }
-                HostedControls.enableTree()
+                // The page has drawn its loaded day: the strip's goal, or the past day itself.
+                let drawn = {
+                    sample
+                        ? HostedControls.texts(in: mount).contains { $0.contains("Su") }
+                        : HostedControls.node("screen.day", in: mount) != nil
+                }
+                guard await HostedControls.isAvailable(mount, until: drawn) else { return }
                 for _ in 0..<30 {
                     await mount.settle(rounds: 1)
                     #expect(HostedControls.node("button.firstGoal", in: mount) == nil)

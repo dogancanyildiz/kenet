@@ -20,7 +20,7 @@ struct DayTasksView: View {
 
     var body: some View {
         let rows = deskPlan?.dayListTaskRows(presentation.rows) ?? presentation.rows
-        let carriedIDs = Set(presentation.carriedOverTasks.map(\.id))
+        let carriedIDs = Set(presentation.carriedOver.map(\.id))
         if !rows.isEmpty {
             VStack(alignment: .leading, spacing: InkSpacing.row) {
                 SectionHeader(

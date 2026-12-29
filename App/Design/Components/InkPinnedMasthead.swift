@@ -147,8 +147,10 @@ private struct InkPinnedMastheadModifier<Masthead: View>: ViewModifier {
                     masthead
                         .frame(maxWidth: columnWidth, alignment: .leading)
                         .frame(maxWidth: .infinity)
+                        // Only the glow uses it. The Days column's calendar changes height while the
+                        // split view settles, and each change redrew the page for nothing.
                         .onGeometryChange(for: CGFloat.self) {
-                            $0.size.height
+                            glow ? $0.size.height : 0
                         } action: {
                             stripHeight = $0
                         }

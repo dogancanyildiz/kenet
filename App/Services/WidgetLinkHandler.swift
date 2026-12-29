@@ -61,7 +61,12 @@ import Foundation
         let asked = navigation.todayRequest
         let goal = try? await actions.goals().first { $0.id == id }?.definition
         // Opening the vault took time: a later tap (Today, write) or a new lock comes first.
-        guard let goal, goal.kind == .number, navigation.todayRequest == asked else { return }
+        guard navigation.todayRequest == asked else { return }
+        guard !actions.isLocked() else {
+            pendingGoal = id
+            return
+        }
+        guard let goal, goal.kind == .number else { return }
         navigation.openGoal(goal)
     }
 

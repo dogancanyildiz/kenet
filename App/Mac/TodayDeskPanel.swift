@@ -13,6 +13,7 @@ import VaultFormat
         let statuses: [String: GoalStatus]
         let onThisDay: OnThisDay?
         let closeDayLabel: String?
+        let closeDaySymbol: String
         let onCloseDay: () -> Void
         let onOpenGoal: (GoalDefinition) -> Void
         /// Blocks to draw, in order (``TodayDeskPlan/panelSections(isFolded:)``); each still hides
@@ -247,7 +248,7 @@ import VaultFormat
                 Label {
                     Text(verbatim: label)
                 } icon: {
-                    Image(systemName: "moon.fill")
+                    Image(systemName: closeDaySymbol)
                 }
                 .font(.ink.byline.weight(.semibold))
                 .foregroundStyle(Color.ink.onAccent)

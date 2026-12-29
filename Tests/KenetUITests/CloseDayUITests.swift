@@ -1,7 +1,7 @@
 import XCTest
 
-/// "Günü kapat" opened from Today on a temporary copy of the sample vault: both steps are
-/// reachable by identifier and pass the accessibility audit. Nothing is applied.
+/// "Günü kapat" opened from Today on a temporary copy of the sample vault: every step is
+/// reachable by identifier and passes the accessibility audit. Nothing is applied.
 final class CloseDayUITests: XCTestCase {
     private var vaultURL: URL!
 
@@ -18,7 +18,7 @@ final class CloseDayUITests: XCTestCase {
     }
 
     @MainActor
-    func testBothStepsPassAccessibilityAudit() throws {
+    func testEveryStepPassesAccessibilityAudit() throws {
         // The sample vault's open tasks are all behind the wall clock, so the entry row is offered.
         let app = UITestSupport.launchApp(vaultURL: vaultURL, quickEntryText: nil)
         UITestSupport.waitForExistence(UITestSupport.element(in: app, identifier: "screen.today"), timeout: 30)
@@ -45,7 +45,12 @@ final class CloseDayUITests: XCTestCase {
         XCTAssertFalse(write.isEnabled)
         try audit(app)
 
-        UITestSupport.element(in: app, identifier: "button.closeDay.close").tap()
+        // No sentence: the last step opens all the same, and its one button closes the flow.
+        let finish = UITestSupport.element(in: app, identifier: "button.closeDay.finish")
+        UITestSupport.tap(UITestSupport.element(in: app, identifier: "button.closeDay.next"), bringing: finish)
+        try audit(app)
+
+        finish.tap()
         XCTAssertTrue(back.waitForNonExistence(timeout: 15))
     }
 

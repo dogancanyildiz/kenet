@@ -2507,6 +2507,22 @@
         }
       }
     },
+    "Gün tamam" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day complete"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gün tamam"
+          }
+        }
+      }
+    },
     "Güncel zincir: 4" : {
       "localizations" : {
         "en" : {
@@ -4727,6 +4743,22 @@
         }
       }
     },
+    "Anılan kişiler" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People mentioned"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anılan kişiler"
+          }
+        }
+      }
+    },
     "Anmalar bağlanamadı. Metni kontrol edip yeniden dene." : {
       "localizations" : {
         "en" : {
@@ -6234,6 +6266,22 @@
         }
       }
     },
+    "Bitir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitir"
+          }
+        }
+      }
+    },
     "Bitti" : {
       "localizations" : {
         "en" : {
@@ -7110,6 +7158,46 @@
         }
       }
     },
+    "Bugün %lld olay yazdın." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You wrote %lld event today."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You wrote %lld events today."
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bugün %lld olay yazdın."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bugün %lld olay yazdın."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Bugün açıldı." : {
       "localizations" : {
         "en" : {
@@ -7156,6 +7244,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bugün bekleyen hedefler: %@"
+          }
+        }
+      }
+    },
+    "Bugün bunları yaptın." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You did these today."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün bunları yaptın."
           }
         }
       }
@@ -10218,6 +10322,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Günlüğünün kilidini açmak için kimliğini doğrula."
+          }
+        }
+      }
+    },
+    "İyi geceler." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good night."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İyi geceler."
           }
         }
       }
@@ -18258,6 +18378,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yaz"
+          }
+        }
+      }
+    },
+    "Yazdığın cümle günlüğe eklenmedi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sentence you wrote has not been added to the diary."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazdığın cümle günlüğe eklenmedi."
           }
         }
       }

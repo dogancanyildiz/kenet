@@ -92,11 +92,11 @@ extension DayView {
 
             // Last on the page: above the fold it would push the first event out of sight. The
             // flow decides its goal step from the strip's model, so it waits for its goals.
-            if showsInlineCloseDay, let day, goalModel.hasLoaded,
-                CloseDayEntry.isOffered(
-                    isToday: isToday, presentation: presented, hasDiary: CloseDayEntry.hasDiary(day))
+            if showsInlineCloseDay, let day,
+                let entry = CloseDayEntry.resolve(
+                    isToday: isToday, presentation: presented, day: day, goals: goalModel)
             {
-                closeDayEntry
+                closeDayRow(entry)
             }
         }
         .padding(.horizontal, InkSpacing.margin)

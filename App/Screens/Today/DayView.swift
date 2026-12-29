@@ -349,11 +349,7 @@ struct DayView: View {
             NavigationStack {
                 CloseDayView(
                     store: store, today: date, tasks: tasksModel.rows ?? [],
-                    goals: goalModels.model(store: store, day: date), step: route.step,
-                    summary: CloseDaySummary(
-                        events: presented.eventCount,
-                        completedTasks: presented.completedTaskCount,
-                        remainingTasks: presented.closeDayTaskCount))
+                    goals: goalModels.model(store: store, day: date), day: day, step: route.step)
             }
             .inkAdaptiveFormPresentation()
         }
@@ -544,27 +540,25 @@ struct DayView: View {
             deskPlan: TodayDeskPlan, onThisDay: OnThisDay?, isFolded: Bool
         ) -> TodayDeskPanelSections {
             let goals = loadedGoals?.day == date ? loadedGoals : nil
+            let closeDay = day.flatMap {
+                CloseDayEntry.resolve(isToday: true, presentation: presented, day: $0, goals: goalModel)
+            }
             return TodayDeskPanelSections(
                 store: store, plan: deskPlan, day: date, goals: goals?.goals ?? [],
                 statuses: goals.map { goalModel.shownStatuses($0.statuses) } ?? [:],
                 onThisDay: onThisDay,
-                closeDayLabel: deskCloseDayLabel(presented: presented, goalModel: goalModel, day: day),
-                onCloseDay: { closeDayRoute = CloseDayRoute(step: .tasks) },
+                closeDayLabel: closeDay.map { deskCloseDayLabel($0, presented: presented) },
+                closeDaySymbol: closeDay == .dayDone ? "checkmark.circle.fill" : "moon.fill",
+                onCloseDay: { if let closeDay { closeDayRoute = CloseDayRoute(step: closeDay.step) } },
                 onOpenGoal: { goalDestination = GoalDetailRoute(goal: $0) },
                 sections: TodayDeskPlan.panelSections(isFolded: isFolded),
                 showsHeader: !isFolded)
         }
 
-        /// The panel's "Günü kapat" label, offered as the inline entry would be.
-        func deskCloseDayLabel(
-            presented: TodayPresentation, goalModel: GoalDayModel, day: DaySummary?
-        ) -> String? {
-            guard let day, goalModel.hasLoaded,
-                CloseDayEntry.isOffered(
-                    isToday: true, presentation: presented, hasDiary: CloseDayEntry.hasDiary(day))
-            else { return nil }
+        /// The panel button's label: the inline row's title, with the number of open tasks.
+        func deskCloseDayLabel(_ entry: CloseDayEntry, presented: TodayPresentation) -> String {
             let count = presented.closeDayTaskCount
-            let title = PresentationLocalization.string(localized: "Günü kapat", locale: locale)
+            let title = entry.title(locale: locale)
             if count > 0 {
                 return title + " · " + PresentationLocalization.string(localized: "\(count) görev", locale: locale)
             }
@@ -573,17 +567,22 @@ struct DayView: View {
     #endif
 
     /// A small accent row with a chevron under a full-width rule (the drawing's `--line`, 1 pt).
-    var closeDayEntry: some View {
+    func closeDayRow(_ entry: CloseDayEntry) -> some View {
         VStack(spacing: 4) {
             Rectangle()
                 .fill(Color.ink.line)
                 .frame(height: InkStroke.rule)
                 .accessibilityHidden(true)
             Button {
-                closeDayRoute = CloseDayRoute(step: .tasks)
+                closeDayRoute = CloseDayRoute(step: entry.step)
             } label: {
                 HStack {
-                    Text("Günü kapat")
+                    if entry == .dayDone {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(Color.ink.accent)
+                            .accessibilityHidden(true)
+                    }
+                    Text(verbatim: entry.title(locale: locale))
                         .font(.ink.section)
                         .foregroundStyle(Color.ink.accent)
                     Spacer(minLength: 0)

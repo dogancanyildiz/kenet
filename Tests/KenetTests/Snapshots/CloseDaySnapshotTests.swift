@@ -13,6 +13,7 @@
         @Test func tasksLight() async throws { try await run(.tasks, "tasksLight") }
         @Test func goalsLight() async throws { try await run(.goals, "goalsLight") }
         @Test func diaryLight() async throws { try await run(.diary, "diaryLight") }
+        @Test func summaryLight() async throws { try await run(.summary, "summaryLight") }
 
         private func run(
             _ step: CloseDayStep, _ name: String, scheme: SnapshotColorScheme = .light,
@@ -30,7 +31,7 @@
             let strip = GoalDayModel(store: store, day: day)
             await strip.load()
             #expect(probe.step == step)
-            #expect(step == .diary ? probe.steps == [.tasks, .goals, .diary] : !probe.steps.isEmpty)
+            #expect(step == .diary ? probe.steps == [.tasks, .goals, .diary, .summary] : !probe.steps.isEmpty)
             // Goal rows are drawn disabled until the day's history is read.
             let ready = CloseDayReadyBox()
             await SnapshotHost.assertView(
@@ -76,6 +77,7 @@
         @Test func goalsMacDark() async throws { try await run(.goals, "goalsMacDark", scheme: .dark) }
         @Test func diaryMacLight() async throws { try await run(.diary, "diaryMacLight", scheme: .light) }
         @Test func diaryMacDark() async throws { try await run(.diary, "diaryMacDark", scheme: .dark) }
+        @Test func summaryMacLight() async throws { try await run(.summary, "summaryMacLight", scheme: .light) }
 
         private func run(_ step: CloseDayStep, _ name: String, scheme: ColorScheme) async throws {
             let context = try TaskTestContext(sample: true)

@@ -5,15 +5,16 @@ import VaultFormat
 import VaultStore
 
 /// Steps of the "close the day" flow, in order. Empty task and goal steps are left out of one
-/// opening; the diary step stays.
+/// opening; the diary and summary steps stay.
 enum CloseDayStep: Int, CaseIterable, Sendable {
     case tasks
     case goals
     case diary
+    case summary
 }
 
 /// One opening of the sheet. The row starts on the first step that has something to do; a diary
-/// reminder starts on the diary step.
+/// reminder starts on the diary step, and a finished day's row on the summary.
 struct CloseDayRoute: Identifiable {
     let id = UUID()
     var step: CloseDayStep
@@ -29,8 +30,35 @@ enum CloseDayChoice: Hashable, Sendable {
 
 /// The Today row that opens the flow.
 enum CloseDayEntry {
+    /// "Günü kapat": something is still open.
+    case closeDay
+    /// "Gün tamam": nothing is open and something was finished today.
+    case dayDone
+
+    var step: CloseDayStep { self == .dayDone ? .summary : .tasks }
+    func title(locale: Locale) -> String {
+        self == .dayDone
+            ? PresentationLocalization.string(localized: "Gün tamam", locale: locale)
+            : PresentationLocalization.string(localized: "Günü kapat", locale: locale)
+    }
+
+    /// The row Today shows, or nil when it takes no space. The strip's model also has to say that
+    /// no daily goal is open: the page's own statuses can still be loading, and then count none.
+    @MainActor
+    static func resolve(
+        isToday: Bool, presentation: TodayPresentation, day: DaySummary, goals: GoalDayModel
+    ) -> CloseDayEntry? {
+        guard isToday, goals.hasLoaded else { return nil }
+        if isOffered(isToday: isToday, presentation: presentation, hasDiary: hasDiary(day)) { return .closeDay }
+        guard goals.goals.allSatisfy({ $0.period != .day || goals.status(for: $0).progress.isComplete }),
+            presentation.completedTaskCount > 0
+                || goals.goals.contains(where: { CloseDaySummary.isFinished($0, in: goals) })
+        else { return nil }
+        return .dayDone
+    }
+
     /// Only on Today, while a task the flow lists or a daily goal is still open, or while today
-    /// has no diary entry yet. Otherwise the row takes no space. A past day never offers it.
+    /// has no diary entry yet. A past day never offers it.
     static func isOffered(isToday: Bool, presentation: TodayPresentation, hasDiary: Bool) -> Bool {
         isToday
             && (presentation.closeDayTaskCount > 0 || presentation.remainingGoalCount > 0 || !hasDiary)
@@ -112,7 +140,7 @@ final class CloseDayModel {
     /// Daily goals that were unmarked when the flow opened. A goal marked here stays listed (and
     /// can be unmarked) until the flow is opened again.
     let pendingGoalIDs: [String]
-    /// Steps of this opening. Empty task and goal steps are omitted; the diary step stays.
+    /// Steps of this opening. Empty task and goal steps are omitted; the others stay.
     let steps: [CloseDayStep]
     private(set) var step: CloseDayStep
     private(set) var report: CloseDayReport?
@@ -129,13 +157,15 @@ final class CloseDayModel {
 
     /// The day's candidate rows (``IndexStore/computeDayTasks(on:)``), refreshed after each write.
     private var rows: [TaskRow]
+    /// The day's events and diary, refreshed with `rows`; nil until known.
+    private(set) var day: DaySummary?
 
     /// - Parameters:
     ///   - tasks: the day's rows as Today drew them; the steps are decided from them.
     ///   - goals: the Today strip's loaded model; the goal step is decided from its goals and history.
     init(
         store: IndexStore, today: CalendarDate, tasks: [TaskRow], goals strip: GoalDayModel,
-        step: CloseDayStep = .tasks, calendar: Calendar = .autoupdatingCurrent,
+        day: DaySummary? = nil, step: CloseDayStep = .tasks, calendar: Calendar = .autoupdatingCurrent,
         append: (@MainActor (CalendarDate, [String]) async throws -> Void)? = nil
     ) {
         self.store = store
@@ -153,11 +183,12 @@ final class CloseDayModel {
             .filter { $0.period == .day && statuses[$0.key]?.progress.isComplete != true }
             .map(\.id)
         rows = tasks
+        self.day = day
         let open = Self.openTasks(tasks, today: today)
         var included: [CloseDayStep] = []
         if !open.isEmpty { included.append(.tasks) }
         if !pendingGoalIDs.isEmpty { included.append(.goals) }
-        included.append(.diary)
+        included += [.diary, .summary]
         steps = included
         self.step = included.contains(step) ? step : included[0]
     }
@@ -165,10 +196,21 @@ final class CloseDayModel {
     /// Carried-over tasks, today's tasks and undated tasks written today; closed ones are gone.
     var tasks: [TaskRow] { Self.openTasks(rows, today: today) }
 
-    /// Asks the index for the day's rows again; a reload cancelled or outlived by its vault leaves
-    /// them as they were. The steps stay as the flow opened.
-    func loadTasks() async {
+    /// Asks the index for the day again; a reload cancelled or outlived by its vault leaves it as
+    /// it was. The steps stay as the flow opened.
+    func loadDay() async {
         if let loaded = try? await store.computeDayTasks(on: today) { rows = loaded }
+        if let loaded = try? await store.computeDay(on: today) { day = loaded }
+    }
+
+    /// The opened day as it is now, counted the way Today counts it.
+    func summary(locale: Locale) -> CloseDaySummary {
+        let presentation = TodayPresentation(
+            day: day ?? DaySummary(empty: today), groups: TaskGroups(rows: rows, on: today, isToday: true),
+            goals: [], goalStatuses: [:], goalStatusesDay: nil, today: today, locale: locale, calendar: calendar,
+            completedTasks: rows.filter(\.isClosed))
+        return CloseDaySummary(
+            presentation: presentation, day: day, goals: goals, entities: store.content.entities)
     }
 
     /// Today's open rows except those due later: their due day is already chosen, and Yarına
@@ -198,8 +240,11 @@ final class CloseDayModel {
     /// Blank or whitespace-only text writes nothing and creates no file. Another vault selected
     /// since the flow opened is not written either.
     var canWriteSentence: Bool {
-        !isApplying && store.canAddEvent && store.vaultURL == root && !sentence.allSatisfy(\.isWhitespace)
+        !isApplying && store.canAddEvent && store.vaultURL == root && hasUnwrittenSentence
     }
+
+    /// Typed and not in the diary yet: the field keeps it between steps, and closing asks first.
+    var hasUnwrittenSentence: Bool { !sentence.allSatisfy(\.isWhitespace) }
 
     /// While a write is in flight the sheet stays, so that its result is seen.
     var canClose: Bool { !isApplying }
@@ -207,7 +252,6 @@ final class CloseDayModel {
     /// 1-based place of the current step among the steps this opening actually shows.
     var stepNumber: Int { (steps.firstIndex(of: step) ?? 0) + 1 }
     var stepCount: Int { steps.count }
-    var canAdvance: Bool { (steps.firstIndex(of: step) ?? 0) + 1 < steps.count }
     var canGoBack: Bool { (steps.firstIndex(of: step) ?? 0) > 0 }
 
     func advance() {
@@ -268,7 +312,7 @@ final class CloseDayModel {
         defer { isApplying = false }
         // Choices are matched against the rows as they are now: an outside edit since the list was
         // drawn must not carry a choice onto another task.
-        await loadTasks()
+        await loadDay()
         let root = store.vaultURL
         let chosen = tasks.map { (row: $0, choice: choice(for: $0)) }
         var result = CloseDayReport()
@@ -306,7 +350,7 @@ final class CloseDayModel {
             if result.failureText == nil { result.failureText = moved.failureText }
         }
         // The list shows what is left as soon as the report does.
-        await loadTasks()
+        await loadDay()
         choices = [:]
         report = result
     }

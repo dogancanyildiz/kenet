@@ -2,6 +2,7 @@ import Foundation
 import GoalTracking
 import SwiftUI
 import Testing
+import VaultFormat
 
 @testable import Kenet
 
@@ -220,6 +221,15 @@ struct LargeTextRuleTests {
             let word = Self.size(of: title("değerlendirmesi"), size: size, width: width).height
             let letter = Self.size(of: title("d"), size: size, width: width).height
             #expect(word <= letter, "the word broke at \(size): \(word) pt, one line is \(letter) pt")
+        }
+
+        /// The carried-over date in an iPad column wraps instead of losing its day ("from Se…").
+        @Test func kanbanCarriedDateWrapsInANarrowColumn() throws {
+            let label = KanbanCarriedLabel(
+                date: try #require(CalendarDate("2026-09-14")), today: try #require(CalendarDate("2026-10-01")))
+            let wide = Self.size(of: label, size: .accessibility3, width: 900)
+            let narrow = Self.size(of: label, size: .accessibility3, width: 150)
+            #expect(narrow.height > wide.height)
         }
 
         // MARK: Bölüm başlığı

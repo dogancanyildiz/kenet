@@ -83,6 +83,7 @@ struct WeeklyReviewView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .accessibilityIdentifier("sheet.weeklyReview")
         #if os(macOS)
             // The Mac sheet opens at a fixed size: a long preview would leave "Günlüğe yaz" under
             // the fold, so the step's buttons stay above the bottom bar.
@@ -115,9 +116,7 @@ struct WeeklyReviewView: View {
             dismiss()
         }
         // The page changes under the same title: VoiceOver starts over and reads the new step.
-        .onChange(of: model.step) { AccessibilityNotification.ScreenChanged().post() }
-        .accessibilityIdentifier("screen.weeklyReview")
-    }
+        .onChange(of: model.step) { AccessibilityNotification.ScreenChanged().post() }    }
 
     private var stepDots: some View {
         HStack(spacing: 6) {

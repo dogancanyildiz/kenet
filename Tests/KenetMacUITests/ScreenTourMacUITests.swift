@@ -115,13 +115,13 @@ final class ScreenTourMacUITests: XCTestCase {
             tour.shot("03-gunluk")
         }
         tour.step("02-gun-gecmis") {
-            try tour.sidebar("Günlük")
+            try tour.sidebar("Günlük", id: "sidebar.days")
             try tour.macRow(pastDay, in: tour.mainWindow, scrolls: 0).click()
             try tour.waitFor(ids: ["screen.day"])
             tour.shot("02-gun-gecmis")
             tour.scrolledShot("02-gun-gecmis-asagi")
-            tour.scrollToTop()
-            try tour.macClick(["Günlük yazısını düzenle"])
+            // The diary card sits at the foot of the past day page, below the Program card.
+            try tour.macReach(["Günlük yazısını düzenle"], in: tour.mainWindow).click()
             _ = try tour.macRequire(["Vazgeç", "Kapat"])
             tour.shot("04-gunluk-duzenleyici")
             try tour.macClick(["Vazgeç", "Kapat"])
@@ -186,8 +186,8 @@ final class ScreenTourMacUITests: XCTestCase {
         }
         tour.step("07-proje-sayfasi") {
             // The sidebar lists every project under "Görevler".
-            try tour.sidebar(project)
-            _ = try tour.macRequire(["Açık görevler"])
+            try tour.sidebar(project, id: "sidebar.project.\(project)")
+            _ = try tour.macRequire(["Açık görevler"], in: tour.mainWindow)
             tour.shot("07-proje-sayfasi")
         }
         tour.step("06-gorevler-kanban") {
@@ -210,14 +210,10 @@ final class ScreenTourMacUITests: XCTestCase {
             }
         }
         tour.step("06-gorevler-zaman-cizelgesi") {
-            try tour.sidebar("Zaman çizelgesi")
+            try tour.sidebar("Zaman çizelgesi", id: "sidebar.timeline")
             tour.shot("06-gorevler-zaman-cizelgesi")
-            tour.optional("06-gorevler-zaman-olcek-acik") {
-                try tour.macOpenMenu(
-                    openers: ["Ölçek", "Çeyrek"], ids: ["tasks.menu", "timeline.scale"], expecting: ["Hafta", "Ay"])
-                tour.shot("06-gorevler-zaman-olcek-acik", settle: 1.2)
-                tour.escape()
-            }
+            // The scale control is a row of tabs (Gün | Hafta | Çeyrek, identifier "tasks.timeline.scale"):
+            // it has no open-menu state.
         }
         taskDetail(name: "08-gorev-ayrintisi")
     }
@@ -315,13 +311,15 @@ final class ScreenTourMacUITests: XCTestCase {
             tour.scrollToTop()
             try openEntityEditor()
             tour.shot("10-kisi-duzenleme-sheet")
-            tour.scrollAnchor = CGVector(dx: 0.5, dy: 0.5)
-            tour.scrolledShot("10-kisi-duzenleme-sheet-asagi")
-            tour.scrollToTop()
+            // "Adı değiştir" sits at the top of the sheet: open it before scrolling down.
             tour.optional("10-kisi-ad-degistir-sheet") {
                 try tour.macClick(["Adı değiştir"], in: tour.app.sheets.firstMatch)
+                _ = try tour.macRequire([], ids: ["field.entity.rename.name"])
                 tour.shot("10-kisi-ad-degistir-sheet")
+                try tour.macClick(["Vazgeç"])
             }
+            tour.scrollAnchor = CGVector(dx: 0.5, dy: 0.5)
+            tour.scrolledShot("10-kisi-duzenleme-sheet-asagi")
         }
         tour.step("10-konum-sayfasi") {
             try openEntity(root: "Konumlar", name: place)
@@ -358,8 +356,8 @@ final class ScreenTourMacUITests: XCTestCase {
         }
         tour.step("12-hedef-tanim-formu") {
             try openGoal()
-            tour.scrollToTop()
-            try tour.macClick(["Düzenle"], ids: ["button.goal.edit"], in: tour.mainWindow)
+            // "Hedefi düzenle" sits at the foot of the detail, below the fold.
+            try tour.macReach(["Hedefi düzenle"], ids: ["button.goal.edit"], in: tour.mainWindow).click()
             try tour.waitForSheet()
             tour.shot("12-hedef-tanim-formu")
         }
@@ -370,12 +368,13 @@ final class ScreenTourMacUITests: XCTestCase {
             tour.shot("12-hedef-olusturma-sheet")
         }
         tour.step("12-hedef-miktar-sheet") {
-            // Secondary click: the card's plus button would add to today's value.
-            try tour.sidebar("Bugün")
-            try tour.macRow(numberGoal, in: tour.mainWindow).rightClick()
+            // Secondary click on the card's label area (away from its plus button).
+            try tour.sidebar("Bugün", id: "sidebar.today")
+            let card = try tour.macReachButton(numberGoal, in: tour.mainWindow)
+            card.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8)).rightClick()
             try tour.chooseMenuItem("Miktar gir")
             // The goal page opens with its amount field focused (no separate sheet).
-            _ = try tour.macRequire(["Hedefe tamamla"])
+            _ = try tour.macRequire(["Hedefe tamamla"], ids: ["field.goal.amount", "button.goal.amount.complete"])
             tour.shot("12-hedef-miktar-sheet")
         }
     }
@@ -390,8 +389,10 @@ final class ScreenTourMacUITests: XCTestCase {
 
     @MainActor private func search(prefix: String) {
         tour.step(prefix) {
-            try tour.sidebar("Bugün")
-            try tour.macClick(["Ara"], ids: ["button.search"], in: tour.mainWindow)
+            try tour.sidebar("Bugün", id: "sidebar.today")
+            // On Mac search lives in the sidebar field (manşet rows draw no magnifier outside the
+            // sheet); ⌘K ("Hızlı geçiş") opens the empty search sheet (`KenetApp`).
+            tour.app.typeKey("k", modifierFlags: .command)
             try tour.waitForSheet()
             let field = try tour.field(ids: ["field.search"], placeholders: ["Kişi, konum veya metin ara"])
             tour.shot(prefix + "-bos")
@@ -475,13 +476,19 @@ final class ScreenTourMacUITests: XCTestCase {
             try openSettings()
             try tour.settingsTab("Kasa")
             try tour.macRow("Varlık tipleri", in: tour.settingsWindow).click()
-            _ = try tour.macRequire(["Yeni varlık tipi"])
+            _ = try tour.macRequire(["Yeni varlık tipi"], in: tour.settingsWindow)
             tour.shot("14-ayarlar-varlik-tipleri")
-            try tour.macClick(["Yeni varlık tipi"])
+            try tour.macClick(["Yeni varlık tipi"], in: tour.settingsWindow)
             try tour.waitForSheet()
+            // "Yeni varlık tipi" opens the template gallery first; a template opens the editor.
+            let sheet = tour.app.sheets.firstMatch
+            _ = try tour.macRequire([], ids: ["button.entityTypeGallery.book"], in: sheet)
+            tour.shot("14-ayarlar-varlik-tipi-galerisi")
+            try tour.macClick([], ids: ["button.entityTypeGallery.book"], in: sheet)
+            _ = try tour.macRequire([], ids: ["button.entityType.cancel"], in: sheet)
             tour.shot("14-ayarlar-varlik-tipi-duzenleyici")
             // The editor is a long list in a short sheet: "Alan ekle" is below the fold.
-            _ = try tour.macRow("Alan ekle", in: tour.app.sheets.firstMatch)
+            _ = try tour.macReach(["Alan ekle"], in: sheet, scrolls: 8)
             tour.shot("14-ayarlar-varlik-tipi-duzenleyici-asagi")
         }
         tour.step("14-ayarlar-kasa-geri") {

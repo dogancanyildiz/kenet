@@ -47,7 +47,7 @@ struct TodayPresentation: Sendable {
     /// first so a fraction like `1/3` matches the visible goal cards.
     let countedGoalIDs: [String]
     let eventCount: Int
-    private let carriedOver: [TaskRow]
+    let carriedOver: [TaskRow]
     let datedTasks: [TaskRow]
     let createdTasks: [TaskRow]
     private let cancelled: [TaskRow]

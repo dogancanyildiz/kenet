@@ -226,7 +226,7 @@ Uygulama açılışta Bugün ekranını gösterir. Bölüm 2–9 kartlarda durur
 | Kapsam | Bölüm üç grup gösterir: devreden görevler, bitişi bugün olan görevler ve bugünün dosyasına yazılan açık görevler. Hiçbir görev iki kez görünmez: bitişi geçmiş olan görev devreden grupta durur. Görev sayacı ve künye bu görevleri kalan görev sayar. |
 | Kapsam: bugün yazılan görev | Bitiş tarihi yoksa ya da ileride ise görev üçüncü grupta durur. Bitiş tarihi ileride olan satırın altında tarih yazar: "9 Eki". |
 | Tamamlama | Kutuya ya da bağlantısız satıra dokunma görevi tamamlar. Basılı tutma düzenleme açar. |
-| Devreden görev | Altında geldiği tarih yazar: "30 Eyl'den". En çok 3 tanesi görünür; "N devreden daha" satırı kalanı toplar. Satıra dokununca liste genişler. |
+| Devreden görev | Altında geldiği tarih yazar: "30 Eyl'den". En çok 3 tanesi görünür; "N devreden daha" satırı kalanı toplar. Satıra dokununca liste genişler; açılan satırlar da geldiği tarihi yazar. |
 | İlk ekran katlaması | Yalnız Bugün'de ve sekme kabuğunda. Bölümler ilk ekrana sığmazsa uygulama açık görevlerden 3'ünü gösterir. Bugünün görevi varsa en az biri görünür; devredenler en çok 2 satır alır. Katlama yalnız en az 2 görev saklanacaksa olur. "N görev daha" satırı kalanı toplar; satıra dokununca liste genişler. |
 | İlk ekran katlaması: satır metni | Katlama yalnız devreden görevleri saklıyorsa satır "N devreden daha" yazar ve uyarı rengindedir. Karışıksa "N görev daha" gri yazar. |
 | Tamamlanan görev | Listenin sonuna iner. Uygulama birden çok tamamlanan görevi tek satıra katlar: "N görev tamamlandı". Satıra dokununca liste genişler. |

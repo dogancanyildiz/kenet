@@ -455,7 +455,8 @@ jobs:
 
   # iPad: görüntü kümeleri (snapshot-suites.sh --pad) ve erişilebilirlik denetimi, yeni açılmış
   # tek simülatörde. iPad referansları dik duran simülatörde çizilir; denetim aygıtı yatay döndürür
-  # ve bitince dik bırakır, bu yüzden görüntüler önce koşar. Süre ~20-22 dk (tahmin); iş sınırı ~1,5 katı.
+  # ve bitince dik bırakır, bu yüzden görüntüler önce koşar. İş 13 dk
+  # sürüyordu; 7 sayfa ve 6 vaka eklenince ~25 dk (tahmin). İş sınırı ~1,4 katı.
   app-ipad:
     name: Uygulama (iPad)
     needs: changes
@@ -504,15 +505,17 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       # Aynı derleme ürünü UI test koşucusunu da taşır (ios-build: build-for-testing, Kenet_iOS).
-      # Ortak denetim kümesi (ui-audit-suites.sh --shared: AccessibilityAuditUITests) yalnız burada
-      # koşar; iPhone denetim işi onu atlar. Denetim bölünmüş kabukta kenar çubuğuyla gezer ve aygıtı
-      # yatay döndürür; bitince dik bırakır. Dil ayarı iPhone arayüz işleriyle aynı (verilmez). Yerelde
-      # ~1,5 dk, CI'da ~5 dk (6 vaka 300 sn). Test başına sınır iPhone arayüz işleriyle aynı: sessiz
-      # asılma test adıyla düşer. Liste boşsa betik düşer: boş -only-testing her şeyi koşturur.
+      # Ortak denetim kümeleri (ui-audit-suites.sh --shared: AccessibilityAuditUITests ve
+      # PadPagesAuditUITests) yalnız burada koşar; iPhone denetim işi onları atlar. Listedeki öbür 6
+      # vaka iPhone'da da koşar. Denetim bölünmüş kabukta kenar çubuğuyla gezer ve aygıtı yatay
+      # döndürür; bitince dik bırakır. Dil ayarı iPhone arayüz işleriyle aynı (verilmez). CI'da ilk 6
+      # denetim ~5 dk (300 sn); 7 sayfa ve 6 vakayla ~17 dk (tahmin). Test başına sınır iPhone arayüz
+      # işleriyle aynı: sessiz asılma test adıyla düşer. Liste boşsa betik düşer: boş -only-testing
+      # her şeyi koşturur.
       - name: iPad erişilebilirlik denetimi
         id: pad_a11y
         if: ${{ !cancelled() && steps.pad_boot.outcome == 'success' }}
-        timeout-minutes: 15
+        timeout-minutes: 22
         run: |
           AUDIT=$(sh .github/scripts/ui-audit-suites.sh --shared)
           sh .github/scripts/xcodebuild-retry.sh "${{ steps.build.outputs.udid }}" test-without-building \

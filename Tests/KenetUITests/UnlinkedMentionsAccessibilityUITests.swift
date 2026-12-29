@@ -82,7 +82,9 @@ final class UnlinkedMentionsAccessibilityUITests: XCTestCase {
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
         let window = app.windows.firstMatch.frame
         let band = (window.minY + window.height * 0.25)...(window.minY + window.height * 0.65)
-        let anchor = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        // The split shell (iPad) shows the page in its last column; the screen's centre is the list.
+        let x = UITestSupport.isSplitShell(app) ? 0.75 : 0.5
+        let anchor = app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.5))
         let step: CGFloat = 140
         var misses = 0
         for _ in 0..<40 {

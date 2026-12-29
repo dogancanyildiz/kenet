@@ -43,6 +43,14 @@ final class TaskRowTapUITests: XCTestCase {
         let first = try taskText(textLineTask, in: app)
         let firstFrame = first.frame
         touch(x: firstFrame.midX, y: firstFrame.midY, in: app)
+        if UITestSupport.isSplitShell(app) {
+            // The split shell (iPad) selects the row: its detail opens and the task stays open.
+            XCTAssertTrue(
+                app.staticTexts["Bir görev seç"].firstMatch.waitForNonExistence(timeout: 15),
+                "touch on the row did not open its detail")
+            XCTAssertTrue(first.exists, "touch on the row completed the task instead of selecting it")
+            return
+        }
         // A completed task leaves "Yaklaşan".
         XCTAssertTrue(
             first.waitForNonExistence(timeout: 15),
@@ -89,6 +97,13 @@ final class TaskRowTapUITests: XCTestCase {
                 + ScreenTourDriver.turkish)
         UITestSupport.waitForExistence(UITestSupport.element(in: app, identifier: "screen.today"), timeout: 30)
         UITestSupport.openTab(app, identifier: "tab.tasks", screen: "screen.tasks")
+        if UITestSupport.isSplitShell(app) {
+            // The split shell (iPad) starts on "Yaklaşan": it does not restore the last run's section.
+            app.buttons["tasks.menu"].firstMatch.tap()
+            let completed = app.buttons.matching(NSPredicate(format: "label == %@", "Tamamlanan")).firstMatch
+            UITestSupport.waitForExistence(completed)
+            tapMenuItem(completed)
+        }
 
         let row = try taskText(completedTask, in: app)
         row.press(forDuration: 1.2)

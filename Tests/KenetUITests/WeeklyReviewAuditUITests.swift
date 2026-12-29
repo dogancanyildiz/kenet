@@ -30,6 +30,8 @@ final class WeeklyReviewAuditUITests: XCTestCase {
         UITestSupport.waitForExistence(next)
         UITestSupport.waitForExistence(UITestSupport.element(in: app, identifier: "tabs.weeklyReview.week"))
         UITestSupport.waitForExistence(UITestSupport.element(in: app, identifier: "field.weeklyReview.note"))
+        // The policy finds the sheet's visible frame by this identifier (iPad: the last cards are cut).
+        UITestSupport.waitForExistence(UITestSupport.element(in: app, identifier: "sheet.weeklyReview"))
         try audit(app)
 
         // Step 2: Açık görevler ve hedefler özeti before the preview.

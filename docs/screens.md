@@ -1258,6 +1258,8 @@ Menünün grupları, sırası ve öğe sınırı [Tasarım dili](design.md#8-ba�
 | Gün ekranı | Gün başlığının sayıları | AX1–AX5 | Tarihin altında sarar, kırpılmaz. |
 | Gün ekranı | Saatli program kartı | AX1–AX5 | Simge kutusu ve "›" metnin üstündeki satıra çıkar; metin kartın tüm genişliğini alır. |
 | Günlük | Özetler ve Haftalık inceleme çipleri | AX1–AX5 | Alt alta durur. |
+| Günlük | iPad sütunu: gün sayıları | AX1–AX5 | Tarihin altında sarar, kırpılmaz. |
+| Günlük | iPad sütunu: ay adı ve Özetler | Sığmazsa | Sözcük bölünmez, küçülür. |
 | Özetler | Sayı kartları | AX1–AX5 | Alt alta durur. |
 | Özetler | Ritim şeridi | AX1–AX5 | Sütunlar satıra döner. Kısa ritim şeridinde her satır sayıyı yazar. |
 | Özetler | Yazılan günler haritası | AX1–AX5 | Hücreler büyür ve pazartesi haftalarına dizilir. Harita yatay kayar ve son ölçülen haftayla açılır. |
@@ -1265,6 +1267,7 @@ Menünün grupları, sırası ve öğe sınırı [Tasarım dili](design.md#8-ba�
 | Özetler | Açık görev eğrisi | AX1–AX5 | Grafik yerine birim adı ve sayı listesi durur; VoiceOver özeti aynıdır. |
 | Görevler | Proje kartları | AX1–AX5 | Alt alta durur; nokta sayı satırının başına geçer. |
 | Görevler | Proje kartının adı | Sığmazsa | Ad tek satırdır; karta sığmayan ad önce küçülür. |
+| Görevler, Kanban | Durum çipi ve proje çipi | Sığmazsa | Çip tek satırdır; metin önce küçülür. |
 | Görevler | Görev satırı | AX1–AX5 | Başlık ve devreden satır sarar; "›" kutunun satırında, sağda durur. |
 | Kanban | Kart | AX1–AX5 | Görev kutusu metnin üstüne çıkar. |
 | Kişiler ve Konumlar | Graph ve Harita kartları | AX1–AX5 | Alt alta durur. |

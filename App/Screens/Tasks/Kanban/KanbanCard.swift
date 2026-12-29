@@ -213,6 +213,8 @@ struct KanbanProjectChip: View {
                 .font(.ink.meta)
                 .foregroundStyle(.ink.text)
                 .lineLimit(1)
+                // A project name has nowhere to wrap: a long one shrinks before it is cut.
+                .minimumScaleFactor(0.6)
                 .accessibilityIdentifier("kanban.card.meta")
         }
         .padding(.horizontal, 8)

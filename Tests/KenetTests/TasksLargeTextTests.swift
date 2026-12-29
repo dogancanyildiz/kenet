@@ -51,6 +51,35 @@ struct TasksListRowMetaTests {
             #expect(longWord <= letter, "the long name wrapped at \(size)")
         }
 
+        /// The iPad columns at AX5 cut the state to "Not start…". A chip short of width is drawn
+        /// smaller, so it is lower than with room to spare; a cut one keeps its height.
+        @Test func chipsShrinkInsteadOfBeingCut() {
+            let state = ProjectStateChip(state: .notStarted)
+            let project = KanbanProjectChip(project: "performans")
+            let size = DynamicTypeSize.accessibility5
+            #expect(Self.height(of: state, size: size, width: 170) < Self.height(of: state, size: size, width: 700))
+            #expect(Self.height(of: project, size: size, width: 170) < Self.height(of: project, size: size, width: 700))
+        }
+
+        /// The month asked for more than the iPad's Günlük column has, and the stack it widened cut
+        /// the day rows at both edges.
+        @Test(arguments: [DynamicTypeSize.large, .accessibility3, .accessibility5])
+        func monthStaysInsideTheDaysColumn(_ size: DynamicTypeSize) throws {
+            let context = try TaskTestContext()
+            defer { context.clean() }
+            let column: CGFloat = 304
+            let month = DaysCalendarView(store: context.store) { _ in }.environment(\.dynamicTypeSize, size)
+            let width = UIHostingController(rootView: month)
+                .sizeThatFits(in: CGSize(width: column, height: 4000)).width
+            #expect(width <= column, "the month is \(width) pt wide at \(size)")
+            let day = DayOverview(
+                id: "diary/2026-09-27.md", date: CalendarDate("2026-09-27")!, eventCount: 12, diaryCount: 0,
+                preview: nil, taskCount: 12)
+            let row = UIHostingController(rootView: DayRow(day: day).environment(\.dynamicTypeSize, size))
+                .sizeThatFits(in: CGSize(width: column - 2 * InkSpacing.margin, height: 4000)).width
+            #expect(row <= column - 2 * InkSpacing.margin, "the day row is \(row) pt wide at \(size)")
+        }
+
         /// "No project · Sep 26 ↓" shared a short line out at xxxL and drew "No / proje / ct". The
         /// parts now flow: the row is at most one meta line taller than it is with room to spare.
         /// The title is one word: a title that wraps grows the row too.

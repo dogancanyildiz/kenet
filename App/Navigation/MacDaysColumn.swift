@@ -84,6 +84,9 @@ struct MacDaysColumn: View {
         VStack(alignment: .leading, spacing: 0) {
             Button(action: openSummaries) {
                 Label("Özetler", systemImage: "chart.bar")
+                    // One word: it shrinks in the narrow iPad column instead of breaking ("Sum- / maries").
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
             }
             .accessibilityIdentifier("button.summaries")
             // Like the iPhone row: once this week is reviewed, the link says so.

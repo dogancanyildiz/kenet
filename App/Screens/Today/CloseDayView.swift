@@ -56,7 +56,7 @@ struct CloseDayView: View {
                 case .tasks: tasksStep
                 case .goals: goalsStep
                 case .diary: diaryStep
-                case .summary: summaryStep(summary)
+                case .summary: CloseDaySummaryStep(summary: summary)
                 }
             }
         }
@@ -67,7 +67,10 @@ struct CloseDayView: View {
         .presentationBackground(Color.ink.elevated)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if model.step == .tasks, !model.tasks.isEmpty {
-                bottomApplyBar
+                bottomBar { applyButtons }
+            } else if model.step == .summary {
+                // A long day scrolls: the one button that ends the flow stays in sight.
+                bottomBar { finishButtons }
             }
         }
         .disabled(!model.canClose)
@@ -134,15 +137,26 @@ struct CloseDayView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var bottomApplyBar: some View {
+    @ViewBuilder private var applyButtons: some View {
+        Button("Uygula") { Task { await model.apply() } }
+            .buttonStyle(InkPrimaryButtonStyle())
+            .disabled(!model.canApply)
+            .accessibilityIdentifier("button.closeDay.apply")
+        Button(model.report != nil ? "İleri" : "Atla") { model.advance() }
+            .buttonStyle(InkTextButtonStyle())
+            .accessibilityIdentifier("button.closeDay.next")
+    }
+
+    @ViewBuilder private var finishButtons: some View {
+        backButton
+        Button("Bitir", action: requestClose)
+            .buttonStyle(InkPrimaryButtonStyle())
+            .accessibilityIdentifier("button.closeDay.finish")
+    }
+
+    private func bottomBar(@ViewBuilder _ buttons: () -> some View) -> some View {
         HStack(spacing: InkSpacing.section) {
-            Button("Uygula") { Task { await model.apply() } }
-                .buttonStyle(InkPrimaryButtonStyle())
-                .disabled(!model.canApply)
-                .accessibilityIdentifier("button.closeDay.apply")
-            Button(model.report != nil ? "İleri" : "Atla") { model.advance() }
-                .buttonStyle(InkTextButtonStyle())
-                .accessibilityIdentifier("button.closeDay.next")
+            buttons()
             Spacer(minLength: 0)
         }
         .padding(.horizontal, InkSpacing.margin)
@@ -272,18 +286,6 @@ struct CloseDayView: View {
             .disabled(!model.canWriteSentence)
             .accessibilityIdentifier("button.closeDay.write")
         nextButton
-    }
-
-    // MARK: - Summary
-
-    @ViewBuilder private func summaryStep(_ summary: CloseDaySummary) -> some View {
-        CloseDaySummaryStep(summary: summary)
-        HStack(spacing: InkSpacing.section) {
-            backButton
-            Button("Bitir", action: requestClose)
-                .buttonStyle(InkPrimaryButtonStyle())
-                .accessibilityIdentifier("button.closeDay.finish")
-        }
     }
 
     @ViewBuilder private var stepButtons: some View {

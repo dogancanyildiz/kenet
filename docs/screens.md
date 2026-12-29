@@ -388,7 +388,7 @@ stateDiagram-v2
 | 3 Günlük: hata | Yazma hata verirse hata türüne göre mesaj durur. | İndeks güncellemesi hata verirse cümle dosyadadır. Uygulama cümleyi yeniden eklemez. "Geri" önceki adıma döner. |
 | 4 Özet: görevler | O gün biten görevlerin sayısı ve adları. En çok 5 ad durur, sonra "N görev daha" gelir. | Bu adım hiçbir şey yazmaz. |
 | 4 Özet: hedefler | O günkü kayıtla tamamlanan günlük ve haftalık hedefler, güncel zincir sayısıyla. Kilometre taşı ulaşıldığı gün görünür. | Haftanın önceki günlerinde tamamlanan ve bugün kaydı olmayan hedef görünmez. |
-| 4 Özet: olay ve kişiler | O günkü olay sayısı ile olaylarda ve günlük yazısında anılan kişiler. Her kişi bir kez görünür. | "Bitir" akışı kapatır. "Geri" günlük adımına döner. |
+| 4 Özet: olay ve kişiler | O günkü olay sayısı ile olaylarda ve günlük yazısında anılan kişiler. Her kişi bir kez görünür. | "Bitir" akışı kapatır. "Geri" günlük adımına döner. İkisi ekranın altında sabit durur. |
 | 4 Özet: boş gün | Biten bir şey yoksa yalnız olay sayısı durur. Olay da yoksa "İyi geceler." yazar. | Özet kalan işi saymaz. Biten iş varken adım açılınca iPhone başarı titreşimi verir. |
 
 ### Hızlı giriş

@@ -98,7 +98,43 @@ struct GoalAmountEditorTests {
         #expect(
             String(decoding: try Data(contentsOf: file(context, day)), as: UTF8.self)
                 == before.replacingOccurrences(of: "  su: 8\n", with: ""))
-        #expect(!editor.hasRecord && editor.text == "0")
+        #expect(!editor.hasRecord && editor.text.isEmpty)
+    }
+
+    /// A day without a record: the field is empty (its "0" is a placeholder), and leaving it empty
+    /// writes no record.
+    @Test func dayWithoutARecordStartsEmptyAndWritesNothing() async throws {
+        let context = try TaskTestContext(sample: true)
+        defer { context.clean() }
+        await context.start()
+        let editor = try await editor(context, day: context.today)
+        #expect(!editor.hasRecord && editor.text.isEmpty && !editor.isDirty)
+        #expect(await editor.commit())
+        editor.text = " "
+        #expect(await editor.commit())
+        #expect(editor.text.isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: context.file.path))
+        // The first digits typed are the amount.
+        editor.text = "20"
+        #expect(await editor.commit())
+        #expect(String(decoding: try Data(contentsOf: context.file), as: UTF8.self).contains("  su: 20\n"))
+        #expect(editor.text == "20")
+    }
+
+    /// A record of 0 is a value, not an empty day: it is shown, and clearing the field keeps it.
+    @Test func recordOfZeroIsShownAndClearingTheFieldKeepsIt() async throws {
+        let context = try TaskTestContext(sample: true)
+        defer { context.clean() }
+        await context.start()
+        let setup = try await editor(context, day: context.today)
+        #expect(await setup.dayModel.set(setup.goal, value: .number(0)))
+        let before = try Data(contentsOf: context.file)
+        let editor = try await editor(context, day: context.today)
+        #expect(editor.hasRecord && editor.text == "0")
+        editor.text = ""
+        #expect(await editor.commit())
+        #expect(editor.text == "0" && editor.hasRecord)
+        #expect(try Data(contentsOf: context.file) == before)
     }
 
     @Test func emptyTextGoesBackWithoutWriting() async throws {

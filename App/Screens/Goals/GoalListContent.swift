@@ -16,6 +16,7 @@ struct GoalListContent: View {
     /// The request the status answer on screen was asked for (``PageReadyKey``).
     @State private var answeredRequest: GoalListRequest?
     @Environment(\.locale) private var locale
+    @Environment(ShellNavigationState.self) private var navigation: ShellNavigationState?
 
     init(
         store: IndexStore, day: CalendarDate, selection: Binding<String?>?,
@@ -280,6 +281,7 @@ struct GoalListContent: View {
     private func enterAmount(_ goal: GoalDefinition) {
         if let selection {
             selection.wrappedValue = goal.id
+            navigation?.goalAmountRequest = goal.id
         } else {
             amountRoute = GoalDetailRoute(goal: goal, focusesAmount: true)
         }

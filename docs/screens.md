@@ -1138,7 +1138,7 @@ Konumda koordinat, Alanlar kartında bir satırdır. Okuma ekranında harita yok
 | Yıllık hedef | Kart | Çetele yerine 12 aylık mini çubuk: her ayın katkısı. |
 | Kilometre taşı | Kart | Yıllık, miktarsız kart: yapıldı ya da yapılmadı ve tarih. Dokunma bugünü işaretler ya da bugünkü kaydı kaldırır. Önceki gün tamamlanmış satır salt okunurdur. Zincir ve ısı haritası yoktur. |
 | Platform farkı: yükleme | Mac | Sütun ilk yanıta kadar boştur. Listede olmayan hedef seçiliyse ayrıntı "Bir hedef seç" gösterir. |
-| Platform farkı: sütun kartı | iPad ve Mac | Özet kartı ve "Tüm hedefler" başlığı yoktur. Her hedef kompakt kart: küçük halka, ad, dönem çipi, sağda "**30** / 20 sayfa". "+" yoktur; işaret ve miktar bağlam menüsündedir. |
+| Platform farkı: sütun kartı | iPad ve Mac | Özet kartı ve "Tüm hedefler" başlığı yoktur. Her hedef kompakt kart: küçük halka, ad, dönem çipi, sağda "**30** / 20 sayfa". "+" yoktur; işaret ve miktar bağlam menüsündedir. "Miktar gir" hedefi seçer ve ayrıntıdaki miktar alanını odaklar. |
 | Platform farkı: sütun kartının altı | iPad ve Mac | Günlükte 7 günlük çetele ve "zincir 12", yıllıkta ilerleme çubuğu ve yüzde. Dönem çipi adın yanına sığmazsa adın altına iner. |
 | Uzun basma | Hedef satırı | Boolean hedefte Bugünü işaretle ya da İşareti kaldır; sayısal hedefte Miktar gir (ayrıntıyı miktar alanı odaklı açar); ardından Düzenle ve Sil. Kilometre taşında yalnız Düzenle ve Sil. İkincil tık aynı menüyü açar. Sil onay ister; gün kayıtları kalır. |
 
@@ -1150,6 +1150,7 @@ Konumda koordinat, Alanlar kartında bir satırdır. Okuma ekranında harita yok
 |---|---|
 | Manşet | Hedefin adı; adın satırında sağda dönem çipi ("Günlük · 20 sayfa"). Arama gezinme satırındadır. |
 | Büyük değer | Sayı hedefinde büyük rakam bugünün değeridir ve yazı alanıdır; sağında halka durur. Dokunma sayı klavyesini açar; kullanıcı "7500" ya da "7.500" yazar. Alanın altında okunan değer görünür: "7.500" için "= 7500 adım". |
+| Büyük değer: kayıt yok | Günün kaydı yoksa alan boştur; soluk `0` yalnız yer tutucudur. Boş bırakılan alan kayıt yazmaz. Silinip boş bırakılan alan var olan kaydı korur. |
 | Büyük değer: yazma | Uygulama yalnız kullanıcının değiştirdiği değeri yazar. Değer odak kalkınca, Enter'la, ✓ ile, panel kapanınca ya da uygulama arka plana geçince yazılır. Mac'te sayfada boş yere tıklamak da yazar. |
 | Büyük değer: hata | Yazılamayan değer alanda kalır ve hata bandı çıkar. Kapanmış panelin hatası sayfada ve Bugün'ün hedef şeridinde bant olur. |
 | Halka | Halka dönemin bütün günlerini sayar. |

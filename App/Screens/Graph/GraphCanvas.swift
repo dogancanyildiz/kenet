@@ -74,6 +74,7 @@ struct GraphCanvas: View {
                     Color.clear
                         .accessibilityElement()
                         .accessibilityLabel(Text(verbatim: node.accessibilityLabel()))
+                        .accessibilityIdentifier("graph.node")
                         .accessibilityAddTraits(.isButton)
                         .accessibilityAction { model.select(node.id, recenter: true) }
                 }

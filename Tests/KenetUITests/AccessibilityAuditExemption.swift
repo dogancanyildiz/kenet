@@ -235,15 +235,21 @@ extension AccessibilityAuditExemption {
             type: .hitRegion, element: .systemLabel(["Hide Sidebar", "Kenar Çubuğunu Gizle", "Kenar çubuğunu gizle"]),
             reason: "the split view's own sidebar button (system chrome)"),
         .init(
-            type: .hitRegion, element: .systemLabel(["Legal", "Yasal"]),
-            reason: "MapKit's own attribution link (system chrome)", screens: ["map"]),
-        .init(
             type: .hitRegion, element: .labelPattern("[0-9]+"),
             reason: "value of a read-only list row (EntityView \"Gelen bağlantılar\"); the list cell is the row"),
     ]
 
     /// Controls under 44 × 44 pt that ``AccessibilityAuditPolicy/assertTouchTargets(in:screen:)`` accepts.
-    static let touchTargets: [AccessibilityAuditExemption] = []
+    static let touchTargets: [AccessibilityAuditExemption] = [
+        .init(
+            type: .hitRegion, element: .systemLabel(["Legal", "Yasal"]),
+            reason: "MapKit's own attribution link (system chrome)", screens: ["map"]),
+        // iOS 26 shares the canvas height among them (29 pt each, CI run 52601177289).
+        .init(
+            type: .hitRegion, element: .identifier("graph.node"),
+            reason: "VoiceOver's list of the canvas, drawn nowhere; a finger taps the drawn node"
+                + " (GraphCanvas.minimumHitRadius)", screens: ["graph"]),
+    ]
 }
 
 private enum Reason {

@@ -455,15 +455,14 @@ jobs:
 
   # iPad: görüntü kümeleri (snapshot-suites.sh --pad) ve erişilebilirlik denetimi, yeni açılmış
   # tek simülatörde. iPad referansları dik duran simülatörde çizilir; denetim aygıtı yatay döndürür
-  # ve bitince dik bırakır, bu yüzden görüntüler önce koşar. Koşu
-  # 52554440536: denetimden önceki adımlar 15 dk sürdü, 35 dk'lık iş sınırı denetimi 20. dk'da kesti.
-  # Denetimin tam süresi ölçülünce iki sınır ~1,5 katına iner.
+  # ve bitince dik bırakır, bu yüzden görüntüler önce koşar. İş 36 dk,
+  # denetim 22 dk sürdü (koşu 52601177289). İki sınır ~1,5 katı.
   app-ipad:
     name: Uygulama (iPad)
     needs: changes
     if: needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.tested != 'true'
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Derle
@@ -510,13 +509,13 @@ jobs:
       # PadPagesAuditUITests) yalnız burada koşar; iPhone denetim işi onları atlar. Listedeki öbür 6
       # vaka iPhone'da da koşar. Denetim bölünmüş kabukta kenar çubuğuyla gezer ve aygıtı yatay
       # döndürür; bitince dik bırakır. Dil ayarı iPhone arayüz işleriyle aynı (verilmez). CI'da ilk 6
-      # denetim ~5 dk (300 sn); 7 sayfa ve 6 vakayla 20 dk'yı aşar (koşu 52554440536). Test başına sınır iPhone arayüz
+      # denetim ~5 dk (300 sn); 7 sayfa ve 6 vakayla 22 dk. Test başına sınır iPhone arayüz
       # işleriyle aynı: sessiz asılma test adıyla düşer. Liste boşsa betik düşer: boş -only-testing
       # her şeyi koşturur.
       - name: iPad erişilebilirlik denetimi
         id: pad_a11y
         if: ${{ !cancelled() && steps.pad_boot.outcome == 'success' }}
-        timeout-minutes: 40
+        timeout-minutes: 33
         run: |
           AUDIT=$(sh .github/scripts/ui-audit-suites.sh --shared)
           sh .github/scripts/xcodebuild-retry.sh "${{ steps.build.outputs.udid }}" test-without-building \

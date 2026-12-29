@@ -335,7 +335,7 @@ enum AccessibilityAuditPolicy {
             } else {
                 reason =
                     AccessibilityAuditExemption.touchTargets.first {
-                        $0.matches(identifier: node.identifier, label: node.label)
+                        $0.applies(to: screen) && $0.matches(identifier: node.identifier, label: node.label)
                     }?.logged
             }
             if let reason {

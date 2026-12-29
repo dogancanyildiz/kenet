@@ -456,7 +456,7 @@ jobs:
   # iPad: görüntü kümeleri (snapshot-suites.sh --pad) ve erişilebilirlik denetimi, yeni açılmış
   # tek simülatörde. iPad referansları dik duran simülatörde çizilir; denetim aygıtı yatay döndürür
   # ve bitince dik bırakır, bu yüzden görüntüler önce koşar. İş 13 dk
-  # sürüyordu; 7 sayfa ve 6 vaka eklenince ~25 dk (tahmin). İş sınırı ~1,4 katı.
+  # sürüyordu; 7 sayfa ve 6 vaka eklenince ~23 dk (tahmin). İş sınırı ~1,5 katı.
   app-ipad:
     name: Uygulama (iPad)
     needs: changes

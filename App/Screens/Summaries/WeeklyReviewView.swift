@@ -116,7 +116,8 @@ struct WeeklyReviewView: View {
             dismiss()
         }
         // The page changes under the same title: VoiceOver starts over and reads the new step.
-        .onChange(of: model.step) { AccessibilityNotification.ScreenChanged().post() }    }
+        .onChange(of: model.step) { AccessibilityNotification.ScreenChanged().post() }
+    }
 
     private var stepDots: some View {
         HStack(spacing: 6) {

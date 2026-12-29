@@ -41,15 +41,19 @@ enum TodaySummaryCopy: Sendable {
     static let taskSymbol = "checkmark.square"
     static let goalSymbol = "target"
 
-    /// Greeting + count parts. All-zero counts leave only the greeting (screens.md).
+    /// Greeting + count parts. All-zero counts leave only the greeting (screens.md). `invites` adds
+    /// the return sentence, until the day has an event.
     static func parts(
-        greeting: TodayGreeting?, events: Int, tasks: Int, goals: Int, locale: Locale
+        greeting: TodayGreeting?, events: Int, tasks: Int, goals: Int, invites: Bool = false, locale: Locale
     ) -> [InkSummaryLine.Part] {
         let resolved = PresentationLocalization.resolvedLocale(locale)
         let bundle = PresentationLocalization.bundle(resolved)
         var parts: [InkSummaryLine.Part] = []
         if let greeting {
             parts.append(.text(greeting.text(locale: resolved)))
+        }
+        if invites && events <= 0 {
+            parts.append(.text(String(localized: "Bugün bir satırla başla.", bundle: bundle, locale: resolved)))
         }
         if events <= 0 && tasks <= 0 && goals <= 0 {
             return parts

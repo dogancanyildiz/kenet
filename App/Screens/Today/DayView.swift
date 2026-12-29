@@ -72,6 +72,8 @@ struct DayView: View {
     @State var writtenDays: Set<Date> = []
     @State var weekEventCounts: [Date: Int] = [:]
     @State var insightChips: [TodayInsightChip] = []
+    /// ``IndexStore/isReturning(on:)``: the summary line invites after days without a record.
+    @State private var invitesReturn = false
     @State var chipEntityDestination: EntitySummary?
     @State var isHeaderCompact = false
     /// Visible scroll height between the top safe area and the bottom chrome (fold budget).
@@ -135,7 +137,7 @@ struct DayView: View {
             isTasksExpanded: isTasksExpanded, foldsOpenTasks: foldsOpenTasks,
             foldViewportHeight: viewportHeight,
             calendarEventCount: calendar.events(on: date).count,
-            greeting: greeting)
+            greeting: greeting, invitesReturn: isToday && invitesReturn)
     }
 
     var body: some View {
@@ -350,6 +352,7 @@ struct DayView: View {
                 CloseDayView(
                     store: store, today: date, tasks: tasksModel.rows ?? [],
                     goals: goalModels.model(store: store, day: date), day: day, step: route.step)
+                    .successBand(store.success)
             }
             .inkAdaptiveFormPresentation()
         }
@@ -456,6 +459,9 @@ struct DayView: View {
             insightChips = []
             return
         }
+        let returning = (try? await store.isReturning(on: date)) ?? false
+        guard !Task.isCancelled else { return }
+        invitesReturn = returning
 
         let yesterday = date.addingDays(-1)
         var yesterdayCount = 0

@@ -1291,6 +1291,15 @@ final class IndexStore {
         }
     }
 
+    /// Whether Today invites the person back (docs/screens.md, "Künye cümlesi"): nothing at all
+    /// recorded today and on the 3 days before it, and something earlier.
+    func isReturning(on today: CalendarDate) async throws -> Bool {
+        guard let recent = today.addingDays(-3), let earlier = today.addingDays(-4),
+            try await !computeDaySummaries(from: recent, to: today).contains(where: \.hasActivity)
+        else { return false }
+        return try await computeDaySummaries(to: earlier).contains(where: \.hasActivity)
+    }
+
     /// One day's events and Diary paragraphs and headings in source order; a date without a day
     /// file is empty. Belongs to this vault generation; with no index open it is empty. A caller
     /// cancelled meanwhile gets `CancellationError`, as above.
@@ -1436,6 +1445,8 @@ final class IndexStore {
 
     /// Pending downloads and day copies of the open vault (`IndexStore+DayCopyMerge`).
     let sync = SyncState()
+    /// Haptics and the success band for writes made on this device's screens.
+    let success = SuccessFeedback()
     /// Asks iCloud for placeholders; a fake in tests.
     @ObservationIgnored private let cloudDownloader: any CloudDownloading
     @ObservationIgnored let syncPolicy: SyncPolicy

@@ -318,30 +318,38 @@ struct GoalStripView: View {
         }
     }
 
-    @ViewBuilder private func ringControl(
+    /// The ring is one picture marked or not, so it is seen to fill; the undo button lies over it.
+    private func ringControl(
         goal: GoalDefinition, progress: Double, marked: Bool, isBooleanMark: Bool
     ) -> some View {
-        let ring = GoalRing(
-            progress: progress, isBoolean: GoalStripPresentation.isBooleanRing(goal: goal),
-            diameter: markSide)
-        if marked {
-            Button {
-                Task {
-                    if await model.toggle(goal) { geofences?.clearLockedMarkNotice() }
+        let isBoolean = GoalStripPresentation.isBooleanRing(goal: goal)
+        return GoalRing(progress: progress, isBoolean: isBoolean, diameter: markSide)
+            .accessibilityHidden(true)
+            .allowsHitTesting(false)
+            .overlay {
+                if marked {
+                    Button {
+                        Task {
+                            if await model.toggle(goal) { geofences?.clearLockedMarkNotice() }
+                        }
+                    } label: {
+                        Color.clear.contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(!model.canEdit)
+                    .accessibilityLabel(
+                        Text(
+                            verbatim: String(
+                                localized: "\(goal.name), işareti kaldır",
+                                bundle: PresentationLocalization.bundle(locale), locale: locale))
+                    )
+                    .accessibilityValue(
+                        Text(
+                            verbatim: GoalRing.accessibilityValue(
+                                isComplete: GoalRingProgress.isComplete(progress), isBoolean: isBoolean,
+                                progress: GoalRingProgress.clamped(progress), locale: locale)))
                 }
-            } label: {
-                ring
             }
-            .buttonStyle(.plain)
-            .disabled(!model.canEdit)
-            .accessibilityLabel(
-                Text(
-                    verbatim: String(
-                        localized: "\(goal.name), işareti kaldır",
-                        bundle: PresentationLocalization.bundle(locale), locale: locale)))
-        } else {
-            ring.accessibilityHidden(true).allowsHitTesting(false)
-        }
     }
 
     @ViewBuilder private func trailingSlot(

@@ -488,6 +488,8 @@ Gölge yalnız yüzen öğeyi zeminden ayırır. Doku ve kart zemininde gradyan 
 | `InkCard` | Bölüm kartıdır; `InkCardDivider` satır ayracıdır; `InkCardSegment` kartı birden çok `List` satırına böler. |
 | `inkListRow(cardSegment:)` | Liste satırını kartın parçası yapar: ilk satır üstte, son satır altta yuvarlanır. |
 | `InkTimelineCard` | Sol çubuklu zaman kartıdır: Mac, iPad ve iPhone zaman çizelgesi. |
+| `GoalRing` | Kullanıcının işareti halkayı doldurunca dolu halka bir kez büyüyerek yerine oturur; süre 0,4 saniyedir. Yükleme, eşitleme ve gün değişimi halkayı hareketsiz doldurur. |
+| `SuccessBand` | Başarı bildirimidir: metni kadar geniş, opak `surface` kapsül ve `rule` çizgisi. Simge `accent`, metin `text` rengindedir; gün sayısı yarı kalındır. Zincir ve rekor alev, öteki bildirimler onay simgesi taşır. Cam ve gölge taşımaz. |
 
 ### Görev kutusu durumları
 
@@ -729,7 +731,7 @@ Mac'te parıltı yalnız ayrıntı sütununun üstündedir. iPad üç sütunda M
 |---|---|
 | Kontrastı Artır | KA renkleri; `rule` ve `line` iki kat güç; parıltı kalkar; hale kalkar, yerine 1 pt `line` sınır. |
 | Saydamlığı Azalt | Parıltı kalkar. |
-| Hareketi Azalt | Parıltı ve hale zaten durağandır. Hafta şeridinde gün değişimi canlandırma taşımaz. Graph oturmuş düzeni tek seferde gösterir. |
+| Hareketi Azalt | Parıltı ve hale zaten durağandır. Hafta şeridinde gün değişimi canlandırma taşımaz. Graph oturmuş düzeni tek seferde gösterir. Hedef halkası hareketsiz dolar; başarı bildirimi kaymadan görünür. |
 | Kalın Metin | Sistem yazısı ağırlığı artırır. Künye cümlesinde sayı ile bağlaç arasındaki ayrım renkle de sürer. |
 | Dynamic Type | [Büyük yazı](#büyük-yazı) bölümündedir. |
 | Renk Olmadan Ayırt Et | Devreden: işaret ve tarih metni. Zaman kartı çubuğu: metin etiketi. Graph: biçim. |
@@ -858,6 +860,8 @@ Teşekkür anında rozet yaylanır ve `accent` ile `accentSoft` halkası açıl�
 | zaman akışı | zaman çizelgesi (varlık ekranında) | Timeline | Varlık ekranında varlığın geçtiği olaylar ve günlük paragrafları, yeniden eskiye |
 | işaret sütunu | kenar boşluğu | (arayüzde yok) | Kart satırının solundaki 44 pt sütun: görev kutusu, hedef halkası, saat; `InkSpacing.gutter` |
 | bilgi bandı | uyarı çubuğu | (arayüzde yok) | Sayfanın üstünde durum ya da hata söyleyen bant; `InfoBand` |
+| başarı bildirimi | kutlama, ödül | (bildirimin kendi metni) | Bir eşik geçilince 4 saniye görünen kapsül; `SuccessBand` |
+| rekor | en iyi seri | Record | Bir hedefin en uzun zinciri; en az 7 gündür |
 
 ## İlgili belgeler
 

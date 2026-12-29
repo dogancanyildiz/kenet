@@ -1252,6 +1252,38 @@
         }
       }
     },
+    "%@: %lld gün üst üste" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$lld days in a row"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$lld gün üst üste"
+          }
+        }
+      }
+    },
+    "%@: en uzun zincirin, %lld gün" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: your longest streak, %2$lld days"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: en uzun zincirin, %2$lld gün"
+          }
+        }
+      }
+    },
     "%@: hangisi?" : {
       "localizations" : {
         "en" : {
@@ -2988,6 +3020,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld gündür"
+          }
+        }
+      }
+    },
+    "%lld güne %lld gün" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld more to a %1$lld-day streak"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld güne %2$lld gün"
           }
         }
       }
@@ -7247,6 +7295,22 @@
         }
       }
     },
+    "Bugün bir satırla başla." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start today with a single line."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün bir satırla başla."
+          }
+        }
+      }
+    },
     "Bugün bekleyen hedefler: %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7583,6 +7647,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bugünün dosyasındaki günlük bölümüne eklenemiyor. Kapanmamış kod bloğunu ya da dosyanın başındaki alanları kontrol et."
+          }
+        }
+      }
+    },
+    "Bugünün görevleri bitti" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's tasks are done"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünün görevleri bitti"
+          }
+        }
+      }
+    },
+    "Bugünün hedefleri tamam" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's goals are done"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünün hedefleri tamam"
           }
         }
       }
@@ -14705,6 +14801,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rehberden aktar"
+          }
+        }
+      }
+    },
+    "Rekoruna %lld gün" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day to your record"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days to your record"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rekoruna %lld gün"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rekoruna %lld gün"
+                }
+              }
+            }
           }
         }
       }

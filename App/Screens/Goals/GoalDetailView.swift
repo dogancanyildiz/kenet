@@ -87,8 +87,21 @@ struct GoalDetailView: View {
                         .padding(.horizontal, InkSpacing.margin)
 
                     if goal.kind != .milestone, showsStats(status) {
-                        statsStrip(status: status)
-                            .padding(.horizontal, InkSpacing.margin)
+                        VStack(alignment: .leading, spacing: 8) {
+                            statsStrip(status: status)
+                            if goal.period == .day,
+                                let upcoming = GoalStreakRecord.upcomingText(
+                                    goal: goal, logs: history.logs[goal.key] ?? [], status: status,
+                                    today: history.day, locale: locale)
+                            {
+                                Text(verbatim: upcoming)
+                                    .font(.ink.meta)
+                                    .foregroundStyle(Color.ink.secondaryText)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .accessibilityIdentifier("goal.upcomingStreak")
+                            }
+                        }
+                        .padding(.horizontal, InkSpacing.margin)
                     }
 
                     if let forgiven = latestForgivenDay {
@@ -150,6 +163,7 @@ struct GoalDetailView: View {
             }
         }
         .inkPinnedMasthead(masthead, insets: EdgeInsets(top: 12, leading: 0, bottom: 8, trailing: 0))
+        .successBand(store.success, below: TapTarget.minimumLength)
         .inkPage()
         .inkPageNavigationTitle(verbatim: goal.name)
         #if os(iOS)

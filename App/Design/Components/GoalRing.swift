@@ -65,7 +65,7 @@ struct GoalRing: View {
         .frame(width: side, height: side)
         // Once, as the person's own mark fills the ring; nothing moves on a load or a sync.
         .transaction(value: isComplete) {
-            if $0.marksGoal { $0.animation = reduceMotion ? nil : .bouncy(duration: 0.4) }
+            if $0.completesGoal { $0.animation = reduceMotion ? nil : .bouncy(duration: 0.4) }
         }
         .accessibilityElement()
         .accessibilityLabel(Text("Hedef"))

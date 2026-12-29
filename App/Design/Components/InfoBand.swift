@@ -6,7 +6,6 @@ extension InfoBandKind {
         case .info: Color.ink.secondaryText
         case .warning: Color.ink.warning
         case .error: Color.ink.danger
-        case .success: Color.ink.accent
         }
     }
 }

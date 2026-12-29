@@ -353,9 +353,10 @@ struct DayView: View {
                     summary: CloseDaySummary(
                         events: presented.eventCount,
                         completedTasks: presented.completedTaskCount,
-                        remainingTasks: presented.closeDayTaskCount))
+                        remainingTasks: presented.closeDayTaskCount)
+                )
+                .successBand(store.success)
             }
-            .successBandInSheet(store.success)
             .inkAdaptiveFormPresentation()
         }
         .onChange(of: notifications.navigationRequest?.id, initial: true) { openCloseDayFromReminder() }

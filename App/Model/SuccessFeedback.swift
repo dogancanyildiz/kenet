@@ -27,6 +27,26 @@ enum SuccessMoment: Hashable, Sendable {
         case .lastTask: PresentationLocalization.string(localized: "Bugünün görevleri bitti", locale: locale)
         }
     }
+
+    /// The text with its day count semibold, as the summary line stresses its counts.
+    func styledText(locale: Locale) -> AttributedString {
+        var text = AttributedString(text(locale: locale))
+        // From the end: the goal's own name may hold the same digits.
+        if let days, let range = text.range(of: days.formatted(.number.locale(locale)), options: .backwards) {
+            text[range].inlinePresentationIntent = .stronglyEmphasized
+        }
+        return text
+    }
+
+    private var days: Int? {
+        switch self {
+        case .streak(_, let days), .record(_, let days): days
+        case .allGoals, .lastTask: nil
+        }
+    }
+
+    /// The flame of Today's streak chip, or a check mark.
+    var systemImage: String { days == nil ? "checkmark.circle.fill" : "flame.fill" }
 }
 
 /// Haptics and the one-line success band. Only the app's own write paths report here
@@ -47,8 +67,8 @@ final class SuccessFeedback {
 
     private(set) var pulse = Pulse()
     private(set) var moment: SuccessMoment?
-    /// Sheets that draw the band themselves; the page under them does not draw it too.
-    var openSheets = 0
+    /// Sheets and pushed pages that draw the band themselves; the shell does not draw it too.
+    var localHosts = 0
     /// The day whose moments count; tests set it.
     @ObservationIgnored var today: () -> CalendarDate = {
         LocalDay.today(at: AppLaunchPolicy.currentInstant(environment: ProcessInfo.processInfo.environment))
@@ -58,7 +78,18 @@ final class SuccessFeedback {
     /// The check in flight; tests wait for it.
     @ObservationIgnored private(set) var checking: Task<Void, Never>?
 
-    func vibrate(completes: Bool) { pulse = Pulse(count: pulse.count + 1, completes: completes) }
+    /// Completions closer together than this are one haptic: "Günü kapat" writes its tasks in a row.
+    @ObservationIgnored var mergeWindow: Duration = .milliseconds(500)
+    @ObservationIgnored private var lastCompletion: ContinuousClock.Instant?
+
+    func vibrate(completes: Bool) {
+        if completes {
+            let now = ContinuousClock.now
+            defer { lastCompletion = now }
+            if let lastCompletion, now - lastCompletion < mergeWindow { return }
+        }
+        pulse = Pulse(count: pulse.count + 1, completes: completes)
+    }
 
     /// Shows the first of `moments` (most valuable first). All of them count as shown for the day:
     /// marking, unmarking and marking again shows nothing the second time.
@@ -93,6 +124,12 @@ final class SuccessFeedback {
 }
 
 extension GoalDayModel {
+    /// Whether `goal`, still open, is complete with `edited` as its history: its ring then moves.
+    func completes(_ goal: GoalDefinition, with edited: [GoalLog]) -> Bool {
+        !status(for: goal).progress.isComplete
+            && GoalProgress.compute(definition: goal, logs: edited, today: day).progress.isComplete
+    }
+
     /// After a successful write of `goal`, whose status was `before`.
     func reportSuccess(of goal: GoalDefinition, from before: GoalStatus) {
         let after = status(for: goal)
@@ -106,7 +143,7 @@ extension GoalDayModel {
             if SuccessMoment.streakSteps.contains(after.streak) {
                 moments.append(.streak(goal: goal.name, days: after.streak))
             }
-            if GoalStreakRecord.isBroken(goal: goal, logs: logs[goal.key] ?? [], status: after, today: day) {
+            if GoalStreakRecord.daysLeft(goal: goal, logs: logs[goal.key] ?? [], status: after, today: day) == 0 {
                 moments.append(.record(goal: goal.name, days: after.streak))
             }
         }
@@ -121,27 +158,33 @@ extension GoalDayModel {
 }
 
 enum GoalStreakRecord {
-    /// Whether today is the first day the current streak is longer than every streak before it.
-    static func isBroken(goal: GoalDefinition, logs: [GoalLog], status: GoalStatus, today: CalendarDate) -> Bool {
-        guard status.streak > SuccessMoment.minimumRecord, status.streak == status.longestStreak,
-            let first = logs.map(\.day).min()
-        else { return false }
+    /// Days until the current streak is longer than every streak before it: 0 on the first day it
+    /// is, nil from the next day on and without an earlier streak of ``SuccessMoment/minimumRecord``.
+    static func daysLeft(goal: GoalDefinition, logs: [GoalLog], status: GoalStatus, today: CalendarDate) -> Int? {
+        guard status.streak > 0, status.longestStreak >= SuccessMoment.minimumRecord,
+            let first = logs.map(\.day).min(), first <= today
+        else { return nil }
         // The streak counts done days only, so its first day is that many done days back.
         let done = GoalProgress.heatmap(definition: goal, logs: logs, from: first, to: today)
             .filter { $0.value == .full }.keys.sorted()
-        guard let start = done.suffix(status.streak).first else { return false }
-        let earlier = GoalProgress.compute(definition: goal, logs: logs.filter { $0.day < start }, today: today)
-        return earlier.longestStreak >= SuccessMoment.minimumRecord && status.streak == earlier.longestStreak + 1
+        guard let start = done.suffix(status.streak).first else { return nil }
+        let earlier = GoalProgress.compute(
+            definition: goal, logs: logs.filter { $0.day < start }, today: today
+        ).longestStreak
+        guard earlier >= SuccessMoment.minimumRecord, status.streak <= earlier + 1 else { return nil }
+        return earlier + 1 - status.streak
     }
 
-    /// "30 güne 2 gün" or "Rekoruna 2 gün": the nearer one, when 3 days or fewer are left.
-    static func upcomingText(status: GoalStatus, locale: Locale) -> String? {
+    /// "30 güne 2 gün" or "Rekoruna 2 gün": the nearer one, when 3 days or fewer are left. Both name
+    /// the day the success band comes.
+    static func upcomingText(
+        goal: GoalDefinition, logs: [GoalLog], status: GoalStatus, today: CalendarDate, locale: Locale
+    ) -> String? {
         guard status.streak > 0 else { return nil }
         let step = SuccessMoment.streakSteps.first { $0 > status.streak }
         let toStep = step.map { $0 - status.streak } ?? .max
-        let toRecord =
-            status.longestStreak >= SuccessMoment.minimumRecord && status.longestStreak > status.streak
-            ? status.longestStreak - status.streak : .max
+        let left = daysLeft(goal: goal, logs: logs, status: status, today: today) ?? 0
+        let toRecord = left > 0 ? left : .max
         guard min(toStep, toRecord) <= 3 else { return nil }
         if let step, toStep <= toRecord {
             return PresentationLocalization.string(localized: "\(step) güne \(toStep) gün", locale: locale)

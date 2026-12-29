@@ -1143,7 +1143,7 @@ Konumda koordinat, Alanlar kartında bir satırdır. Okuma ekranında harita yok
 | Düzenlenen gün | Panel bugünden başka bir günü düzenliyorsa üstünde günün satırı durur: "11 Eyl Cuma düzenleniyor"; bugün için satır yoktur. Isı haritası hücresi ya da son kayıt satırı o günü panele getirir; satıra "Bugüne dön" eklenir. Ayrı düzeltme sayfası yoktur. |
 | Düzenlenen gün: yükleme | Gün yüklenene dek alan kapalıdır; yükleme hatası bantta yazar. |
 | İstatistik şeridi | Kartta yan yana: güncel zincir ve en uzun zincir, son 30 gün yüzdesi, affedilen gün sayısı. Haftalık ve yıllık hedefte zincir ve skor yoktur. Kilometre taşında şerit yoktur. |
-| Yaklaşan eşik | Günlük hedefte istatistik kartının altında tek satır: "30 güne 2 gün" ya da "Rekoruna 2 gün". Yalnız 7, 30, 100 ya da 365 güne veya rekora en çok 3 gün kala görünür. İkisi de yakınsa yakın olan yazar. |
+| Yaklaşan eşik | Günlük hedefte istatistik kartının altında tek satır: "30 güne 2 gün" ya da "Rekoruna 2 gün". Yalnız 7, 30, 100 ya da 365 güne veya rekoru geçmeye en çok 3 gün kala görünür. İkisi de yakınsa yakın olan yazar. Sayılan gün, başarı bildiriminin geleceği gündür. |
 | Grafik kartı | Başlık kartın içindedir; sağında özet: "Ortalama **25,2** · hedefin üstünde **78** gün". Grafiğin altında gösterge: Ulaştı, Altında, 7 gün ort., Hedef 20. Kilometre taşında grafik yoktur. |
 | Grafik: döneme göre | Günlük hedefte son 90 gün: günlük nokta, 7 günlük ortalama çizgisi, hedef çizgisi. Haftalık hedefte son 12 hafta toplamı. Yıllık hedefte 12 aylık toplam çubuğu ve altında aylık liste. Erişilebilirlik boyutu: [Büyük yazıda yerleşim](#büyük-yazıda-yerleşim). |
 | Isı haritası | Grafik kartının altında kendi kartında. Başlık döneme göre hafta sayısı söylemez. Isı haritası geleceği çizmez; bugün çerçevelidir. |
@@ -1715,10 +1715,13 @@ Widget galeride "Zincir" adıyla görünür. Widget yalnız günlük evet/hayır
 | 3 | Bugün'ün saydığı günlük ve haftalık hedeflerin hepsi tamam | "Bugünün hedefleri tamam" |
 | 4 | Devreden, bugünkü ve bugün yazılmış tarihsiz görevlerin sonuncusu bitti | "Bugünün görevleri bitti" |
 
-- Bildirim sayfanın üstünde 4 saniye durur ve kendiliğinden kapanır. Yerleşimi kaydırmaz; dokunma altındaki öğeye geçer.
+- Bildirim sayfanın üst satırının başında 4 saniye durur ve kendiliğinden kapanır. Dokunuş onu hemen kapatır; altındaki öğeye geçmez.
+- iPhone'da bildirim arama ve Ayarlar simgelerini örtmez. Erişilebilirlik yazı boylarında satırın tamamını kullanır. iPad ve Mac'te üstte ortada durur.
 - Aynı bildirim aynı gün bir kez çıkar. Uygulama bu bilgiyi kasaya yazmaz; yeniden açılış listeyi sıfırlar.
 - Yalnız uygulama ekranındaki başarılı yazma bildirim gösterir. Yükleme, eşitleme, Siri, widget ve konum kaydı göstermez. Geçmiş günün kaydı yalnız titreşir.
-- Görev ayrıntısı ve Günü kapat sheet'leri bildirimi kendi üstlerinde gösterir. VoiceOver metni duyurur.
+- Görev ayrıntısı, Günü kapat ve hedef ayrıntısı bildirimi kendi düğme satırlarının altında gösterir. VoiceOver metni duyurur.
+- Görev panosunda kartı "Bitti" sütununa taşımak görevi bitirmekle, "Yapılacak" sütununa taşımak geri almakla aynıdır.
+- 0,5 saniyeden sık gelen tamamlamalar tek titreşim verir.
 
 ## Yükleme durumları
 

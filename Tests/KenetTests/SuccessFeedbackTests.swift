@@ -16,6 +16,8 @@ import VaultStore
         await context.start()
         let today = context.today
         context.store.success.today = { today }
+        // Each haptic is counted; ``completionsInARowAreOneHaptic()`` keeps the window.
+        context.store.success.mergeWindow = .zero
         return context
     }
 
@@ -204,20 +206,95 @@ import VaultStore
         #expect(open.contains { $0.due == today }, "the next one is today's")
     }
 
-    @Test func theUpcomingLineNamesTheNearerStep() async throws {
-        func text(_ streak: Int, _ longest: Int) -> String? {
-            let base = CalendarDate("2026-10-03")!
-            return GoalStreakRecord.upcomingText(
-                status: GoalStatus(
-                    periodStart: base, periodEnd: base, progress: GoalAmount(done: 0, target: 1), streak: streak,
-                    longestStreak: longest, isPendingToday: true, score: nil, yearDone: 0, yearProgress: nil),
-                locale: tr)
+    /// Dropping a card on Done or To do is the same completion and undo as the row's box.
+    @Test func aBoardMoveReportsLikeTheBox() async throws {
+        let context = try await opened()
+        defer { context.clean() }
+        let store = context.store
+        #expect(await store.addTask(on: context.today, text: "Pano", due: context.today))
+        try await store.moveTask(try await context.row("Pano"), to: .inProgress, on: context.today)
+        #expect(store.success.pulse.count == 0)
+        try await store.moveTask(try await context.row("Pano"), to: .done, on: context.today)
+        await store.success.checking?.value
+        #expect(store.success.pulse == .init(count: 1, completes: true) && store.success.moment == .lastTask)
+        #expect(try await context.row("Pano").done == context.today)
+        try await store.moveTask(try await context.row("Pano"), to: .todo, on: context.today)
+        #expect(store.success.pulse.count == 1 && store.success.moment == nil)
+    }
+
+    /// The vault changes while the day's rows are asked for: the new vault has no open task either.
+    @Test func anotherVaultsEmptyDayIsNotTheLastTask() async throws {
+        let context = try await opened()
+        defer { context.clean() }
+        let store = context.store
+        #expect(await store.addTask(on: context.today, text: "Son", due: context.today))
+        let row = try await context.row("Son")
+        let other = context.directory.appendingPathComponent("Other")
+        try FileManager.default.createDirectory(at: other, withIntermediateDirectories: true)
+        // The check is a task of its own: it starts only once this test waits, after the change began.
+        try await store.completeTask(row, on: context.today)
+        let checking = store.success.checking
+        await store.select(other)
+        await checking?.value
+        #expect(store.vaultURL?.lastPathComponent == "Other")
+        #expect(store.success.moment == nil)
+    }
+
+    @Test func completionsInARowAreOneHaptic() async throws {
+        let success = SuccessFeedback()
+        success.mergeWindow = .seconds(60)
+        for _ in 0..<5 { success.vibrate(completes: true) }
+        #expect(success.pulse.count == 1)
+        success.vibrate(completes: false)
+        #expect(success.pulse == .init(count: 2, completes: false), "an amount on the way is its own")
+    }
+
+    /// The ring moves only as it fills.
+    @Test func onlyACompletingEditMovesTheRing() async throws {
+        let context = try await opened()
+        defer { context.clean() }
+        try await goal(context, "Su", target: 8)
+        let model = await model(context)
+        let water = try #require(model.goals.first)
+        func moves(_ amount: Double) -> Bool {
+            model.completes(water, with: [GoalLog(day: context.today, value: .number(amount))])
         }
-        #expect(text(28, 28) == "30 güne 2 gün")
-        #expect(text(10, 12) == "Rekoruna 2 gün")
-        #expect(text(28, 29) == "Rekoruna 1 gün")
+        #expect(moves(8) && !moves(5))
+        #expect(await model.set(water, value: .number(8)))
+        #expect(!moves(5) && !moves(9), "it is full already")
+    }
+
+    @Test func theUpcomingLineNamesTheNearerStep() async throws {
+        let today = CalendarDate("2026-10-03")!
+        let goal = try #require(GoalDefinition(id: "g", key: "g", name: "Okuma", period: .day, kind: .boolean))
+        /// A streak of `streak` days up to yesterday, and an earlier one of `earlier` days.
+        func line(_ streak: Int, earlier: Int = 0, locale: Locale) -> String? {
+            let days = (streak > 0 ? Array(1...streak) : []) + (earlier > 0 ? Array(600..<600 + earlier) : [])
+            let logs = days.map { GoalLog(day: today.addingDays(-$0)!, value: .boolean(true)) }
+            let status = GoalProgress.compute(definition: goal, logs: logs, today: today)
+            #expect(status.streak == streak)
+            return GoalStreakRecord.upcomingText(goal: goal, logs: logs, status: status, today: today, locale: locale)
+        }
+        func text(_ streak: Int, _ earlier: Int = 0) -> String? { line(streak, earlier: earlier, locale: tr) }
+        #expect(text(28) == "30 güne 2 gün")
+        #expect(text(10, 12) == "Rekoruna 3 gün")
+        #expect(text(12, 12) == "Rekoruna 1 gün", "the day that passes it, as the band says")
+        #expect(text(13, 12) == nil && text(14, 12) == nil, "a running record has nothing ahead")
+        #expect(text(27, 28) == "Rekoruna 2 gün")
         #expect(text(3, 5) == nil && text(4, 6) == "7 güne 3 gün", "6 days are no record")
-        #expect(text(0, 7) == nil && text(20, 24) == nil && text(400, 400) == nil)
+        #expect(text(0, 7) == nil && text(20, 24) == nil && text(400) == nil)
+        let en = Locale(identifier: "en_US")
+        #expect(line(12, earlier: 12, locale: en) == "1 day to your record")
+        #expect(line(11, earlier: 12, locale: en) == "2 days to your record")
+    }
+
+    @Test func onlyTheDayCountIsSemibold() {
+        let text = SuccessMoment.streak(goal: "Set 7", days: 7).styledText(locale: tr)
+        let strong = text.runs.filter { $0.inlinePresentationIntent == .stronglyEmphasized }
+        #expect(strong.count == 1)
+        #expect(strong.first.map { text.characters.distance(from: text.startIndex, to: $0.range.lowerBound) } == 7)
+        #expect(SuccessMoment.streak(goal: "Set", days: 7).systemImage == "flame.fill")
+        #expect(SuccessMoment.lastTask.systemImage == "checkmark.circle.fill")
     }
 
     @Test func theBandReadsInBothLanguages() {

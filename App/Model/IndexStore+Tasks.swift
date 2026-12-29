@@ -60,6 +60,7 @@ extension IndexStore {
     }
 
     func completeTask(_ row: TaskRow, on today: CalendarDate) async throws {
+        let root = vaultURL
         try await performEdit(path: row.file) { writer in
             try await self.applyStatusChange(of: row, writer: writer, to: .done, completionDate: today)
         }
@@ -68,7 +69,8 @@ extension IndexStore {
         // Asked on the side, so the row does not wait for a read; and asked after the write, as a
         // recurring task's next one may be due today.
         success.check { [weak self] in
-            guard let rows = try? await self?.computeDayTasks(on: today) else { return nil }
+            // Another vault's rows, or a closed one's none, say nothing about this task's day.
+            guard let self, let rows = try? await computeDayTasks(on: today), vaultURL == root else { return nil }
             return TaskGroups(rows: rows, on: today, isToday: true).dueByDay.isEmpty ? (.lastTask, today) : nil
         }
     }

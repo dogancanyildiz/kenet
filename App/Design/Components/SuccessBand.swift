@@ -1,65 +1,105 @@
 import SwiftUI
 
 extension Transaction {
-    /// The change was made by the person marking a goal here: a ring it fills moves once
-    /// (``GoalRing``). A load, a sync or another day fills it at rest.
-    @Entry var marksGoal = false
+    /// The person's own mark completes a goal here: the ring it fills moves once (``GoalRing``).
+    /// A load, a sync, another day or a lowered amount redraws it at rest.
+    @Entry var completesGoal = false
 }
 
-/// The success band over the top of the page. It takes no room and no touches, so the controls
-/// under it keep working while it is up.
+/// The success capsule over the start of the page's top row: as wide as its text, over the day
+/// ring and the date, clear of the row's icons at the end. A tap closes it.
 private struct SuccessBandOverlay: ViewModifier {
     let success: SuccessFeedback
-    var isSheet: Bool
+    /// The page or sheet draws the capsule itself, under its own back or close button.
+    var isLocal: Bool
+    var rowHeight: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.locale) private var locale
+    /// The day ring under it, whole.
+    @ScaledMetric(relativeTo: .body) private var ringSide = InkSize.dayRing
+    /// A top row's icon chip, as ``InkHeaderAction`` draws it.
+    @ScaledMetric(relativeTo: .body) private var chipSide = InkHeaderActionChrome.chipDiameter
 
-    private var text: String? {
-        guard isSheet || success.openSheets == 0 else { return nil }
-        return success.moment?.text(locale: locale)
+    private var moment: SuccessMoment? { isLocal || success.localHosts == 0 ? success.moment : nil }
+    /// A split shell starts with its sidebar, so its capsule stands in the middle instead.
+    private var isCompact: Bool { sizeClass == .compact }
+    /// The most icons a top row has. Accessibility sizes use the whole row: the capsule wraps there.
+    private var iconRoom: CGFloat {
+        guard isCompact, !typeSize.isAccessibilitySize else { return 0 }
+        return CGFloat(InkHeaderActionChrome.maximumCount)
+            * (max(TapTarget.minimumLength, chipSide) + InkHeaderActionChrome.spacing)
     }
 
     func body(content: Content) -> some View {
-        content.overlay(alignment: .top) {
+        content.overlay(alignment: isCompact ? .topLeading : .top) {
             ZStack {
-                if let text {
-                    InfoBand(kind: .success, verbatim: text)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: 480)
-                        .padding(.horizontal, InkSpacing.margin)
-                        // A sheet's grabber stays visible.
-                        .padding(.top, isSheet ? 16 : 4)
-                        .accessibilityIdentifier("banner.success")
+                if let moment {
+                    capsule(moment)
+                        .padding(.leading, InkSpacing.margin)
+                        .padding(.trailing, InkSpacing.margin + iconRoom)
+                        // Accessibility sizes start the day ring higher.
+                        .padding(.top, (typeSize.isAccessibilitySize ? 2 : 10) + rowHeight)
                         .transition(.move(edge: .top).combined(with: .opacity))
                 }
             }
-            .animation(reduceMotion ? nil : .default, value: text)
-            .allowsHitTesting(false)
+            .animation(reduceMotion ? nil : .default, value: moment)
         }
+    }
+
+    private func capsule(_ moment: SuccessMoment) -> some View {
+        let shape = RoundedRectangle(cornerRadius: InkCorner.card, style: .continuous)
+        return Button {
+            success.hide()
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: moment.systemImage)
+                    .foregroundStyle(Color.ink.accent)
+                    .accessibilityHidden(true)
+                Text(moment.styledText(locale: locale))
+                    .foregroundStyle(Color.ink.text)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .font(.ink.meta)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .frame(minHeight: typeSize.isAccessibilitySize ? TapTarget.minimumLength : ringSide + 6)
+            .background(Color.ink.surface, in: shape)
+            .overlay { shape.stroke(Color.ink.rule, lineWidth: InkStroke.rule) }
+            .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(Text("Kapat"))
+        .accessibilityIdentifier("banner.success")
     }
 }
 
 extension View {
-    /// The shell's one host: haptics, the VoiceOver announcement and the band.
+    /// The shell's one host: haptics, the VoiceOver announcement and the capsule.
     func successFeedback(_ success: SuccessFeedback) -> some View {
         modifier(SuccessFeedbackHost(success: success))
     }
 
-    /// The band inside a sheet, which covers the shell's.
-    func successBandInSheet(_ success: SuccessFeedback) -> some View {
-        modifier(SuccessBandOverlay(success: success, isSheet: true))
-            .onAppear { success.openSheets += 1 }
-            .onDisappear { success.openSheets -= 1 }
+    /// The capsule on a sheet or a pushed page, under its close or back button; the shell's own
+    /// stays away meanwhile.
+    /// `below` is the height of a back row the page draws itself.
+    func successBand(_ success: SuccessFeedback, below row: CGFloat = 0) -> some View {
+        modifier(SuccessBandOverlay(success: success, isLocal: true, rowHeight: row))
+            .onAppear { success.localHosts += 1 }
+            .onDisappear { success.localHosts -= 1 }
     }
 }
 
+// shortcut: one capsule per vault, so two Mac windows of it both show it; give each window its own when that matters.
 private struct SuccessFeedbackHost: ViewModifier {
     let success: SuccessFeedback
     @Environment(\.locale) private var locale
 
     func body(content: Content) -> some View {
         content
-            .modifier(SuccessBandOverlay(success: success, isSheet: false))
+            .modifier(SuccessBandOverlay(success: success, isLocal: false))
             .sensoryFeedback(trigger: success.pulse) { _, pulse in
                 pulse.completes ? .success : .impact(weight: .light)
             }

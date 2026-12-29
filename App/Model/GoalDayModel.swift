@@ -195,7 +195,7 @@ final class GoalDayModel {
         let before = status(for: goal)
         var edited = (previous ?? []).filter { $0.day != day }
         if let value { edited.append(GoalLog(day: day, value: value)) }
-        withTransaction(\.marksGoal, value != nil) { logs[goal.key] = edited }
+        withTransaction(\.completesGoal, completes(goal, with: edited)) { logs[goal.key] = edited }
         unanswered[goal.key] = UnansweredEdit()
         do {
             try await store.setGoal(on: day, key: goal.key, value: value)

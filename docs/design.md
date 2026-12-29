@@ -489,7 +489,7 @@ Gölge yalnız yüzen öğeyi zeminden ayırır. Doku ve kart zemininde gradyan 
 | `inkListRow(cardSegment:)` | Liste satırını kartın parçası yapar: ilk satır üstte, son satır altta yuvarlanır. |
 | `InkTimelineCard` | Sol çubuklu zaman kartıdır: Mac, iPad ve iPhone zaman çizelgesi. |
 | `GoalRing` | Kullanıcının işareti halkayı doldurunca dolu halka bir kez büyüyerek yerine oturur; süre 0,4 saniyedir. Yükleme, eşitleme ve gün değişimi halkayı hareketsiz doldurur. |
-| `InfoBand` `.success` | Başarı bildirimidir: `surface` zemin, `accent` onay simgesi ve metin. Cam ve gölge taşımaz. Genişliği en çok 480 pt'dir. |
+| `SuccessBand` | Başarı bildirimidir: metni kadar geniş, opak `surface` kapsül ve `rule` çizgisi. Simge `accent`, metin `text` rengindedir; gün sayısı yarı kalındır. Zincir ve rekor alev, öteki bildirimler onay simgesi taşır. Cam ve gölge taşımaz. |
 
 ### Görev kutusu durumları
 
@@ -860,7 +860,7 @@ Teşekkür anında rozet yaylanır ve `accent` ile `accentSoft` halkası açıl�
 | zaman akışı | zaman çizelgesi (varlık ekranında) | Timeline | Varlık ekranında varlığın geçtiği olaylar ve günlük paragrafları, yeniden eskiye |
 | işaret sütunu | kenar boşluğu | (arayüzde yok) | Kart satırının solundaki 44 pt sütun: görev kutusu, hedef halkası, saat; `InkSpacing.gutter` |
 | bilgi bandı | uyarı çubuğu | (arayüzde yok) | Sayfanın üstünde durum ya da hata söyleyen bant; `InfoBand` |
-| başarı bildirimi | kutlama, ödül | (bildirimin kendi metni) | Bir eşik geçilince 4 saniye görünen tek satır; `InfoBand` `.success` |
+| başarı bildirimi | kutlama, ödül | (bildirimin kendi metni) | Bir eşik geçilince 4 saniye görünen kapsül; `SuccessBand` |
 | rekor | en iyi seri | Record | Bir hedefin en uzun zinciri; en az 7 gündür |
 
 ## İlgili belgeler

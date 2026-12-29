@@ -90,7 +90,9 @@ struct GoalDetailView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             statsStrip(status: status)
                             if goal.period == .day,
-                                let upcoming = GoalStreakRecord.upcomingText(status: status, locale: locale)
+                                let upcoming = GoalStreakRecord.upcomingText(
+                                    goal: goal, logs: history.logs[goal.key] ?? [], status: status,
+                                    today: history.day, locale: locale)
                             {
                                 Text(verbatim: upcoming)
                                     .font(.ink.meta)
@@ -161,6 +163,7 @@ struct GoalDetailView: View {
             }
         }
         .inkPinnedMasthead(masthead, insets: EdgeInsets(top: 12, leading: 0, bottom: 8, trailing: 0))
+        .successBand(store.success, below: TapTarget.minimumLength)
         .inkPage()
         .inkPageNavigationTitle(verbatim: goal.name)
         #if os(iOS)

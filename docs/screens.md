@@ -153,7 +153,7 @@ Her ekran önce iPhone sekme kabuğundaki düzeniyle anlatılır. Mac ve bölün
 | 6 | Bağlam | "Bu gün geçmişte" ve "Önemli tarihler" satırları. Başlık yoktur. | Yalnız Bugün'de, söyleyecek bir şey varken. |
 | 7 | Günlük yazısı | Serbest yazının ilk 4 satırı ve "Devamını yaz". | Her zaman. |
 | 8 | Bu güne bağlananlar | Başka dosyalardan bu güne bağlanan satırlar. | Satır varken. |
-| 9 | Günü kapat | Tek satırlık kart. | Yalnız Bugün'de, kalan bir şey varken. |
+| 9 | Günü kapat ya da Gün tamam | Tek satırlık kart. | Yalnız Bugün'de. Koşullar: [Günü kapat satırı](#günü-kapat-satırı). |
 | — | Hızlı giriş kapsülü | En altta sabit kapsül; içeriğin üstüne binmez. Yüzen "+" düğmesi yoktur. iPhone'da iki satır, iPad ve Mac'te tek satırdır: kip, saat, alan, gönder. | Her zaman. |
 | — | Boş gün metni | Bugün'de "Gününden bir an yaz; @ ile kişi ekle". | Gün tümüyle boşken. |
 
@@ -177,7 +177,9 @@ Uygulama açılışta Bugün ekranını gösterir. Bölüm 2–9 kartlarda durur
 | Mac: ayrıntı sütunu | Üstte gün başlığı ve künye cümlesi durur. Altında saat sütunlu gün zaman çizelgesi gelir: olaylar ve saatli görevler zaman kartlarında, "şimdi" çizgisiyle. En altta günlük yazısı kartı durur. |
 | Mac: saatli görev kartı | Kartta tamamlama kutusu vardır. Kutuya tıklama görevi gün ekranındaki görev satırı gibi tamamlar; kartın geri kalanı düzenleyiciyi açar. Bugün tamamlanan görev çizelgede tamamlanmış görünümle kalır. |
 | Mac: saatsiz kayıtlar | Saatsiz görevler ve olaylar çizelgenin altında, gün ekranının Görevler ve Olaylar bölümlerindedir. Saatli kayıtlar yalnız çizelgede durur. |
-| Mac: Bugün sağ paneli | Ayrıntı sütununun sağında "Bugün" paneli durur. İçinde sıradaki olay büyük saatle, Hedefler ve en çok 2 devreden görev durur. Ardından "N devreden daha", Bu gün geçmişte ve "Günü kapat" gelir. Bağlananlar da bu paneldedir. |
+| Mac: Bugün sağ paneli | Ayrıntı sütununun sağında "Bugün" paneli durur. İçinde sıradaki olay büyük saatle, Hedefler ve en çok 2 devreden görev durur. Ardından "N devreden daha", Bu gün geçmişte ve "Günü kapat" ya da "Gün tamam" gelir. Bağlananlar da bu paneldedir. |
+| Mac: panelde hedef | Hedefin adına tıklama ayrıntıyı açar. Satırın sağındaki artı hedefi işaretler ya da 1 artırır. Hedefi `20`'den büyük sayı hedefinde kalem durur ve ayrıntıyı miktar alanı odaklı açar. İşaretli hedefte "✓" durur; işareti gün ekranındaki kart kaldırır. |
+| Mac: panelde devreden görev | Satırın kutusuna tıklama görevi gün ekranındaki görev satırı gibi tamamlar. |
 | Mac: dar ayrıntı sütunu | Sayfa ve panel sütuna sığmazsa panel kapanır; bölümler zaman çizelgesinin altına iner. Eşik `design.md` boşluk tablosundadır. |
 
 #### Gün başlığı
@@ -188,6 +190,7 @@ Uygulama açılışta Bugün ekranını gösterir. Bölüm 2–9 kartlarda durur
 | Gün rakamı ve gün adı | Gün rakamı büyük ve kalındır; gün adı aynı taban çizgisinde yanındadır: "20 Pazar". Satır daralınca önce gün adı kısalır: "19 Cumartesi", sonra "19 Cmt", sonra yalnız "19". Gün rakamı satır kırmaz ve gün adı üç noktayla kesilmez. VoiceOver her durumda tam gün adını okur. |
 | Hafta şeridi | Cihaz takviminin hafta başından 7 gün: Pzt–Paz ya da Paz–Cmt. Olaylı ya da yazılı her günün altında nokta durur. Bir güne dokunma o günün Gün ekranını açar; bugünden sonraki gün dokunulmaz. |
 | Künye cümlesi | Saate göre selamlama ve günün sayıları: "Günaydın. Bugün 2 olay, 6 görev ve 3 hedef var." Sayılar olay, kalan görev ve kalan hedeftir (günlük ve haftalık, sayaçla aynı küme). Sıfır olan parçayı yazmaz; hiçbir sayı yoksa yalnız selamlama durur. |
+| Künye cümlesi: dönüş | Selamlamadan sonra "Bugün bir satırla başla." yazar. Bugün ve önceki 3 gün hiç kayıt yoksa, daha eski bir kayıt varsa görünür. Kayıt, o günün dosyasındaki olay, görev, günlük yazısı ya da hedef işaretidir. Günün sayıları arkasından gelir. Uygulama kaç gün gelinmediğini yazmaz. İlk kayıt cümleyi kaldırır. |
 | Künye cümlesi: selamlama | 05:00–11:59 "Günaydın", 12:00–17:59 "İyi günler", öteki saatlerde "İyi akşamlar". |
 | Künye çipleri | 3 çip: zincir ("12 gün zincir"), dünün olay sayısı ("Dün 4 olay"), son görüşülen kişi. Her çip yalnız verisi varken görünür. Kişi çipi kişinin ekranını açar. |
 | Kaydırma | Kaydırınca gün başlığı tek satıra iner: sayısız küçük halka, "20 Eylül Pazar" ve arama. Satırın altında ince çizgi durur. |
@@ -206,6 +209,7 @@ Uygulama açılışta Bugün ekranını gösterir. Bölüm 2–9 kartlarda durur
 | Sıra | Uygulama sırayı günün ilk yüklemesinde kurar: önce açık hedefler, sonra dönemi biten hedefler; her grup ada göre. Gün ekranda kaldıkça sıra değişmez. Biten hedef yerinde kalır. Yeni hedef sona eklenir. Gün ya da kasa değişince sıra yeniden kurulur. |
 | İşaretleme | Tek dokunuşluk artı hedefi işaretler ya da sayısal değeri 1 artırır. Sayı hedefinde artı yalnız hedef `20` ya da altındayken durur. |
 | İşaretleme: çizim | Ekran işareti yazmayı beklemeden hemen çizer. İkinci dokunuş ekrandaki duruma göre işler. Yazma hiçbir şey kaydetmezse ekran işareti geri alır. |
+| İlk hedef | Kasada hiç hedef yokken bölümün yerinde "İlk hedefini ekle" düğmesi durur ve yeni hedef sheet'ini açar. Düğme hedefler yüklenmeden görünmez. Kasa salt okunursa ya da bir hedef varsa düğme yoktur. |
 | Miktar girişi | Hedefi `20`'den büyük sayı hedefinde artı yerine kalem durur. Kalem ayrıntıyı miktar alanı odaklı açar. Basılı tutma menüsündeki "Miktar gir" de aynısını yapar. Ayrı miktar sayfası yoktur. |
 | Dokunma | Kartın tamamı tek dokunma alanıdır. Karta dokunma hedefin ayrıntı ekranını açar; değer metni de dahildir. Artı, kalem ve işaretli halka kendi işlerini yapar. |
 | Dokunma: ayrıntının yeri | Geçmiş günün kartı ayrıntıyı o günü düzenler hâlde açar. Ekran sayfanın gezinme yığınına girer: iPhone'da Bugün sekmesi, Mac'te ayrıntı sütunu. |
@@ -222,8 +226,8 @@ Uygulama açılışta Bugün ekranını gösterir. Bölüm 2–9 kartlarda durur
 | Kapsam | Bölüm üç grup gösterir: devreden görevler, bitişi bugün olan görevler ve bugünün dosyasına yazılan açık görevler. Hiçbir görev iki kez görünmez: bitişi geçmiş olan görev devreden grupta durur. Görev sayacı ve künye bu görevleri kalan görev sayar. |
 | Kapsam: bugün yazılan görev | Bitiş tarihi yoksa ya da ileride ise görev üçüncü grupta durur. Bitiş tarihi ileride olan satırın altında tarih yazar: "9 Eki". |
 | Tamamlama | Kutuya ya da bağlantısız satıra dokunma görevi tamamlar. Basılı tutma düzenleme açar. |
-| Devreden görev | Altında geldiği tarih yazar: "30 Eyl'den". En çok 3 tanesi görünür; "N devreden daha" satırı kalanı toplar. Satıra dokununca liste genişler. |
-| İlk ekran katlaması | Yalnız Bugün'de ve sekme kabuğunda. Bölümler ilk ekrana sığmazsa uygulama açık görevlerin ilk 3'ünü gösterir; katlama yalnız en az 2 görev saklanacaksa olur. "N görev daha" satırı kalanı toplar; satıra dokununca liste genişler. |
+| Devreden görev | Altında geldiği tarih yazar: "30 Eyl'den". En çok 3 tanesi görünür; "N devreden daha" satırı kalanı toplar. Satıra dokununca liste genişler; açılan satırlar da geldiği tarihi yazar. |
+| İlk ekran katlaması | Yalnız Bugün'de ve sekme kabuğunda. Bölümler ilk ekrana sığmazsa uygulama açık görevlerden 3'ünü gösterir. Bugünün görevi varsa en az biri görünür; devredenler en çok 2 satır alır. Katlama yalnız en az 2 görev saklanacaksa olur. "N görev daha" satırı kalanı toplar; satıra dokununca liste genişler. |
 | İlk ekran katlaması: satır metni | Katlama yalnız devreden görevleri saklıyorsa satır "N devreden daha" yazar ve uyarı rengindedir. Karışıksa "N görev daha" gri yazar. |
 | Tamamlanan görev | Listenin sonuna iner. Uygulama birden çok tamamlanan görevi tek satıra katlar: "N görev tamamlandı". Satıra dokununca liste genişler. |
 | Taşıma menüsü | Açık görev satırının menüsünde Bugüne, Yarına ve Haftaya vardır. |
@@ -316,7 +320,11 @@ Varsa ekran serbest yazının ilk 4 satırını ve "Devamını yaz" bağlantıs�
 | Konu | Davranış |
 |---|---|
 | Yer | Ekranın son öğesi. Tek satırlık kart: "Günü kapat", `button.closeDay`. Bölüm başlığı yoktur. |
-| Koşul | Akışın listeleyeceği açık görev, işaretlenmemiş günlük hedef ya da bugün henüz günlük yazısı yokken görünür; bugün yazılıp bitişi ileride olan görev Bugün'de kalan sayılsa da satırı tek başına açmaz. Üçü de yoksa satır yer tutmaz. |
+| Koşul | Akışın listeleyeceği açık görev ya da işaretlenmemiş günlük hedef varken görünür. İkisi de yokken, o gün hiçbir şey bitmediyse ve günlük yazısı yoksa da görünür. |
+| Gün tamam | Açık görev ve günlük hedef kalmamışken ve o gün en az biri bitmişken aynı yerde "Gün tamam" satırı durur. Günlük yazısının eksik olması satırı engellemez. Dokunma akışı özet adımından açar. |
+| Künyeden ayrıldığı yer | Künye kalan iş sayarken de "Gün tamam" durabilir. Bu iki durumda olur: bugün yazılıp bitişi ileride olan görev ve tamamlanmamış haftalık hedef. İkisi de bugün kapanması gereken iş değildir. |
+| Satır yok | Kalan ve biten bir şey yokken günlük yazısı varsa satır yer tutmaz. |
+| Mac | Sağ paneldeki düğme aynı koşullara uyar. |
 | Günlük yazısı tanımı | `Diary` bölümündeki düz metin. Ölçü, ekrandaki "Günlük yazısı ekle…" önizlemesiyle aynıdır. Bölüm yoksa, boşsa ya da yalnız başlık taşıyorsa günlük yazısı yoktur. |
 | Boş gün | Ekran kısa olduğu için satır ilk ekranda görünür. |
 | Geçmiş gün | Satır yoktur. |
@@ -331,15 +339,19 @@ stateDiagram-v2
     [*] --> Gorevler: açık görev var
     [*] --> Hedefler: açık görev yok, bekleyen günlük hedef var
     [*] --> Gunluk: ikisi de yok ya da günlük hatırlatması
+    [*] --> Ozet: Gün tamam satırı
     Gorevler --> Hedefler: Atla ya da İleri
     Gorevler --> Gunluk: Atla ya da İleri, hedef adımı yok
     Hedefler --> Gunluk: İleri
     Hedefler --> Gorevler: Geri
     Gunluk --> Hedefler: Geri
     Gunluk --> Gorevler: Geri, hedef adımı yok
+    Gunluk --> Ozet: İleri
+    Ozet --> Gunluk: Geri
     Gorevler --> [*]: Kapat
     Hedefler --> [*]: Kapat
     Gunluk --> [*]: Kapat
+    Ozet --> [*]: Bitir ya da Kapat
 ```
 
 **Akışın girişleri ve genel kuralları.**
@@ -354,10 +366,12 @@ stateDiagram-v2
 | Amaç | Bugün açık kalanların üstünden bir kez geçmek. Suçlayıcı söz yoktur. |
 | Kasaya işaret | Akış "gün kapandı" işareti yazmaz. Uygulama yalnız kullanıcının seçtiklerini yazar. Seçim ve cümle yoksa hiçbir dosyaya dokunmaz. |
 | Çubuk | Çubukta yalnız "Kapat" vardır. Eylemler ekrandadır. "Vazgeç" yoktur, çünkü işaretlenen hedef, uygulanan görev seçimi ve yazılan cümle anında dosyaya gider. Uygulanmamış seçimi ve boş cümleyi kapatma yazmaz. |
+| Yazılmamış cümle | Metin adımlar arasında alanda kalır. Alanda metin varken kapatma "Kaydedilmemiş değişiklikler" sorusunu açar: "Yaz" cümleyi ekler ve akışı kapatır, "At" metni bırakır, "Vazgeç" akışta kalır. Yazma hata verirse akış günlük adımında açık kalır ve metin alanda durur. Aşağı çekme sheet'i kapatmaz. |
+| Sayı kartı | İlk üç adımın üstünde olay, biten görev ve kalan görev sayısı durur. Sayılar Bugün'ün sayaçlarıyla aynı kaynaktan gelir ve akıştaki her yazmayla yenilenir. |
 | Yazma sırasında | Görevler uygulanırken ve cümle yazılırken sheet kapanmaz. "Kapat" ve aşağı çekme yazma bitene kadar bekler. Kullanıcı sonucu görür. |
-| Gece yarısı | Akış açıldığı günü kapatır. Liste, tamamlanma tarihi, hedef işareti ve cümle o güne aittir. |
-| Adım sayacı | Manşetin altında adım yazar: üç adım da varken "Adım 1/3". Akış boş adımı atlar ve sayaç yalnız kalan adımları sayar. |
-| Günlük adımı | Günlük adımı her açılışta vardır. |
+| Gece yarısı | Akış açıldığı günü kapatır. Liste, tamamlanma tarihi, hedef işareti, cümle ve özet o güne aittir. |
+| Adım sayacı | Manşetin altında adım yazar: dört adım da varken "Adım 1/4". Akış boş adımı atlar ve sayaç yalnız kalan adımları sayar. "Gün tamam" satırından açılan sheet'in başlığı "Gün tamam"dır ve adım yazmaz. |
+| Değişmeyen adımlar | Günlük ve özet adımları her açılışta vardır. |
 | Boşalan adım | Akış sırasında boşalan adım yerinde kalır ve tek cümle söyler: "Bugün için açık görev yok." |
 | Güncellik | Akış her açılışta kasanın o anki durumunu gösterir. |
 | VoiceOver | Adım değişince VoiceOver ekranın başına döner ve yeni adımı okur. |
@@ -368,15 +382,22 @@ stateDiagram-v2
 |---|---|---|
 | 1 Görevler | Bugün'deki açık görevler: devredenler katlanmadan, bugünün görevleri, bugün yazılan tarihsizler. Bugün yazılıp bitişi ileride olan görev Bugün'de görünür ama bu adıma girmez: bitiş tarihi zaten seçilmiştir, Yarına onu geri çekerdi. | Her görevin altında "Karar" menüsü durur: Kalsın (varsayılan), Bitti, Yarına, Haftaya. VoiceOver her görevi tek öğe okur: ad görev metni, değer seçimdir. |
 | 1 Görevler: Uygula | "Uygula" seçimleri birlikte yazar. Bitti görevi bugünün tarihiyle tamamlar. Yarına ve Haftaya yalnız bitiş tarihini değiştirir. Kalsın hiçbir şey yazmaz. | Taşıma kuralı ve yazma yolu Bugün'deki [toplu yazma](#görevler-bölümü) ile aynıdır. |
+| 1 Görevler: Hepsini yarına | 2 ve üstü açık görev varken listenin üstünde durur. Kalsın durumundaki her görevin seçimini Yarına yapar; Bitti ve Haftaya seçimlerine dokunmaz. | Dosyaya yazmaz; kullanıcı "Uygula" ile onaylar. |
+| 1 Görevler: ilerleme | "Uygula" hatasız biter ve açık görev kalmazsa akış sonraki adıma kendiliğinden geçer. Sonuç bandı o adımın üstünde de durur ve VoiceOver sonucu okur. | Kısmi ya da hatalı sonuçta ve açık görev kaldığında akış bu adımda kalır. |
 | 1 Görevler: sonuç | Bilgi bandı sayıları gösterir: tamamlanan, taşınan, değişmiş olduğu için yazılmayan, yazılamayan. | Yazılan görev listeden çıkar. |
 | 1 Görevler: tekrar | Tekrarlayan görev tamamlanınca yeni örnek doğar. Bitişi bugün ya da öncesiyse yeni örnek Bugün'deki gibi listeye açık görev olarak girer. | Seçim yoksa "Uygula" kapalıdır. "Atla" sonraki adıma geçer. Uygulamadan sonra düğmenin adı "İleri" olur. |
 | 2 Hedefler | Akış açıldığında bugün hedefine ulaşmamış günlük hedefler. Satır Bugün'deki hedef satırıdır. | Artı hedefi işaretler ya da 1 artırır; hedefi `20`'den büyük sayı hedefinde artı yoktur. Uygulama her dokunuşu Bugün'deki gibi hemen yazar. |
 | 2 Hedefler: miktar | Sayısal değere dokunma satırın altında miktar alanını açar. | Alan hedef ayrıntısındaki miktar alanıyla aynıdır. Akış zaten sheet olduğu için ayrıntıya geçilmez. |
 | 2 Hedefler: liste | İşaretlenen hedef bu açılışta listede kalır. Kullanıcı işareti geri alabilir. Sonraki açılışta hedef görünmez. | Haftalık ve yıllık hedefler burada yoktur. "Geri" görev adımına, "İleri" günlük adımına gider. Görev adımı yoksa "Geri" yoktur. |
-| 3 Günlük | Tek satırlık alan: "Bugünden bir cümle". "Yaz" düğmesi. | Boş ya da yalnız boşluk olan metin hiçbir dosyaya dokunmaz ve dosya oluşturmaz. Bu durumda "Yaz" kapalıdır. |
+| 3 Günlük | Tek satırlık alan: "Bugünden bir cümle". Alan boşken ana düğme "İleri"dir. Alan doluyken ana düğme "Yaz" olur: cümleyi yazar ve özete geçer. | Boş ya da yalnız boşluk olan metin hiçbir dosyaya dokunmaz ve dosya oluşturmaz. |
 | 3 Günlük: yazma | Kullanıcı çok satır yapıştırırsa uygulama metni olduğu gibi günlüğün sonuna ekler. Var olan baytlar değişmez. | Görev, başlık ya da kod çiti gibi okunan satır düz metin olarak gider. Görev doğmaz. |
-| 3 Günlük: dosya | Gün dosyası yoksa uygulama var olan gün oluşturma yolunu kullanır. | Başarıda alan boşalır ve kısa onay görünür. Kullanıcı aynı açılışta ikinci cümle yazabilir. |
-| 3 Günlük: hata | Yazma hata verirse hata türüne göre mesaj durur. | İndeks güncellemesi hata verirse cümle dosyadadır. Uygulama cümleyi yeniden eklemez. "Geri" önceki adıma döner. |
+| 3 Günlük: dosya | Gün dosyası yoksa uygulama var olan gün oluşturma yolunu kullanır. | Başarıda alan boşalır ve kısa onay özet adımında görünür. Kullanıcı özetten "Geri" ile dönüp ikinci cümle yazabilir. |
+| 3 Günlük: hata | Yazma hata verirse akış bu adımda kalır, metin alanda durur ve hata türüne göre mesaj görünür. | İndeks güncellemesi hata verirse cümle dosyadadır. Uygulama cümleyi yeniden eklemez. "Geri" önceki adıma döner. |
+| 4 Özet: görevler | O gün biten görevlerin sayısı ve adları. En çok 5 ad durur, sonra "N görev daha" gelir. | Bu adım hiçbir şey yazmaz. |
+| 4 Özet: hedefler | O günkü kayıtla tamamlanan günlük ve haftalık hedefler, güncel zincir sayısıyla. Kilometre taşı ulaşıldığı gün, yıllık hedef hedefine o günün kaydıyla ulaştığında görünür. | Haftanın önceki günlerinde tamamlanan ve bugün kaydı olmayan hedef görünmez. |
+| 4 Özet: olay ve kişiler | O günkü olay sayısı ile olaylarda ve günlük yazısında anılan kişiler. Her kişi bir kez görünür. | "Bitir" akışı kapatır. "Geri" günlük adımına döner. İkisi ekranın altında sabit durur. |
+| 4 Özet: hafta | "Bu hafta 5 gün yazdın, geçen hafta aynı güne kadar 3." Hafta ve sayım [Özetler](#özetler) ile aynıdır. | Satır yalnız bu hafta öndeyken görünür. Eşitlikte, gerideyken ya da geçen hafta kayıt yokken çizilmez. |
+| 4 Özet: boş gün | Biten bir şey yoksa yalnız olay sayısı durur. Olay da yoksa "Bugün için bu kadar." yazar. | Özet kalan işi saymaz. Biten iş varken "İleri" ile özete ilk gelişte iPhone başarı titreşimi verir. Aynı açılışta titreşim yinelenmez. "Gün tamam" satırından açılışta titreşim yoktur. |
 
 ### Hızlı giriş
 
@@ -1121,7 +1142,7 @@ Konumda koordinat, Alanlar kartında bir satırdır. Okuma ekranında harita yok
 | Yıllık hedef | Kart | Çetele yerine 12 aylık mini çubuk: her ayın katkısı. |
 | Kilometre taşı | Kart | Yıllık, miktarsız kart: yapıldı ya da yapılmadı ve tarih. Dokunma bugünü işaretler ya da bugünkü kaydı kaldırır. Önceki gün tamamlanmış satır salt okunurdur. Zincir ve ısı haritası yoktur. |
 | Platform farkı: yükleme | Mac | Sütun ilk yanıta kadar boştur. Listede olmayan hedef seçiliyse ayrıntı "Bir hedef seç" gösterir. |
-| Platform farkı: sütun kartı | iPad ve Mac | Özet kartı ve "Tüm hedefler" başlığı yoktur. Her hedef kompakt kart: küçük halka, ad, dönem çipi, sağda "**30** / 20 sayfa". "+" yoktur; işaret ve miktar bağlam menüsündedir. |
+| Platform farkı: sütun kartı | iPad ve Mac | Özet kartı ve "Tüm hedefler" başlığı yoktur. Her hedef kompakt kart: küçük halka, ad, dönem çipi, sağda "**30** / 20 sayfa". "+" yoktur; işaret ve miktar bağlam menüsündedir. "Miktar gir" hedefi seçer ve ayrıntıdaki miktar alanını odaklar. |
 | Platform farkı: sütun kartının altı | iPad ve Mac | Günlükte 7 günlük çetele ve "zincir 12", yıllıkta ilerleme çubuğu ve yüzde. Dönem çipi adın yanına sığmazsa adın altına iner. |
 | Uzun basma | Hedef satırı | Boolean hedefte Bugünü işaretle ya da İşareti kaldır; sayısal hedefte Miktar gir (ayrıntıyı miktar alanı odaklı açar); ardından Düzenle ve Sil. Kilometre taşında yalnız Düzenle ve Sil. İkincil tık aynı menüyü açar. Sil onay ister; gün kayıtları kalır. |
 
@@ -1133,6 +1154,7 @@ Konumda koordinat, Alanlar kartında bir satırdır. Okuma ekranında harita yok
 |---|---|
 | Manşet | Hedefin adı; adın satırında sağda dönem çipi ("Günlük · 20 sayfa"). Arama gezinme satırındadır. |
 | Büyük değer | Sayı hedefinde büyük rakam bugünün değeridir ve yazı alanıdır; sağında halka durur. Dokunma sayı klavyesini açar; kullanıcı "7500" ya da "7.500" yazar. Alanın altında okunan değer görünür: "7.500" için "= 7500 adım". |
+| Büyük değer: kayıt yok | Günün kaydı yoksa alan boştur; soluk `0` yalnız yer tutucudur. Boş bırakılan alan kayıt yazmaz. Silinip boş bırakılan alan var olan kaydı korur. |
 | Büyük değer: yazma | Uygulama yalnız kullanıcının değiştirdiği değeri yazar. Değer odak kalkınca, Enter'la, ✓ ile, panel kapanınca ya da uygulama arka plana geçince yazılır. Mac'te sayfada boş yere tıklamak da yazar. |
 | Büyük değer: hata | Yazılamayan değer alanda kalır ve hata bandı çıkar. Kapanmış panelin hatası sayfada ve Bugün'ün hedef şeridinde bant olur. |
 | Halka | Halka dönemin bütün günlerini sayar. |
@@ -1143,6 +1165,7 @@ Konumda koordinat, Alanlar kartında bir satırdır. Okuma ekranında harita yok
 | Düzenlenen gün | Panel bugünden başka bir günü düzenliyorsa üstünde günün satırı durur: "11 Eyl Cuma düzenleniyor"; bugün için satır yoktur. Isı haritası hücresi ya da son kayıt satırı o günü panele getirir; satıra "Bugüne dön" eklenir. Ayrı düzeltme sayfası yoktur. |
 | Düzenlenen gün: yükleme | Gün yüklenene dek alan kapalıdır; yükleme hatası bantta yazar. |
 | İstatistik şeridi | Kartta yan yana: güncel zincir ve en uzun zincir, son 30 gün yüzdesi, affedilen gün sayısı. Haftalık ve yıllık hedefte zincir ve skor yoktur. Kilometre taşında şerit yoktur. |
+| Yaklaşan eşik | Günlük hedefte istatistik kartının altında tek satır: "30 güne 2 gün" ya da "Rekoruna 2 gün". Yalnız 7, 30, 100 ya da 365 güne veya rekoru geçmeye en çok 3 gün kala görünür. İkisi de yakınsa yakın olan yazar. Sayılan gün, başarı bildiriminin geleceği gündür. |
 | Grafik kartı | Başlık kartın içindedir; sağında özet: "Ortalama **25,2** · hedefin üstünde **78** gün". Grafiğin altında gösterge: Ulaştı, Altında, 7 gün ort., Hedef 20. Kilometre taşında grafik yoktur. |
 | Grafik: döneme göre | Günlük hedefte son 90 gün: günlük nokta, 7 günlük ortalama çizgisi, hedef çizgisi. Haftalık hedefte son 12 hafta toplamı. Yıllık hedefte 12 aylık toplam çubuğu ve altında aylık liste. Erişilebilirlik boyutu: [Büyük yazıda yerleşim](#büyük-yazıda-yerleşim). |
 | Isı haritası | Grafik kartının altında kendi kartında. Başlık döneme göre hafta sayısı söylemez. Isı haritası geleceği çizmez; bugün çerçevelidir. |
@@ -1685,7 +1708,8 @@ Widget galeride "Zincir" adıyla görünür. Widget yalnız günlük evet/hayır
 |---|---|---|
 | Bekleyen evet/hayır hedefi | iCloud | Widget hedefi bugün için kendisi işaretler; uygulama açılmaz. |
 | Bekleyen evet/hayır hedefi | Yerel ya da seçili klasör | Uygulama açılır ve hedefi bugün için işaretler. |
-| Sayı hedefi, yapılmış hedef | Her kasa | Uygulama Bugün'de açılır. |
+| Sayı hedefi | Her kasa | Uygulama hedefin ayrıntısını Bugün'ün üstünde, miktar alanı odaklı açar. |
+| Yapılmış evet/hayır hedefi | Her kasa | Uygulama Bugün'de açılır. |
 | Satır dışı | Her kasa | Uygulama Bugün'de açılır. |
 
 - Bekleyen hedefler önce gelir. Bekleyen hedefin adı metin rengindedir, halkası vurgu rengindedir. Sayı hedefinin halkası günün ilerlemesini yay olarak çizer.
@@ -1693,8 +1717,35 @@ Widget galeride "Zincir" adıyla görünür. Widget yalnız günlük evet/hayır
 - Zincir günü rozeti Bugün'deki rozetle aynıdır; bakiye 0 iken rozet yoktur.
 - Gece yarısı widget kendiliğinden yeni güne geçer ve bütün hedefler bekleyen olur.
 - iCloud kasasında widget içinde işaretlenen hedef hemen yapılmış görünür: halka dolar, satır sona iner, zincir bir artar. Zincir 7'nin katına varırsa zincir günü rozeti de bir artar, en çok 3. Uygulama sonraki açılışta günü yeniden okur ve kendi hesabını yazar. İşaretleme yazılamazsa (iCloud kapalı, gün dosyası henüz inmedi) widget değişmez. Cihaz kilitliyken düğme önce cihaz kilidinin açılmasını ister.
-- Uygulama kilitliyse ve dokunma uygulamayı açtıysa uygulama hedefi kilit açılınca işaretler. Kilit gecikmesi dolunca widget "Kenet'i aç" gösterir ve işaretlemez. Kilit ve gün değişimi mekaniği: [Mimari](architecture.md#widgetlar).
+- Uygulama kilitliyse ve dokunma uygulamayı açtıysa uygulama hedefi kilit açılınca işaretler. Sayı hedefinin ayrıntısı da kilit açılınca açılır. Hedef silinmişse uygulama Bugün'de kalır. Kilit gecikmesi dolunca widget "Kenet'i aç" gösterir ve işaretlemez. Kilit ve gün değişimi mekaniği: [Mimari](architecture.md#widgetlar).
+- Ayarlar ve Arama dışında bir sheet açıkken widget, Siri ve bildirim sayfayı değiştirmez. Sheet ve altındaki sayfa yerinde kalır. Ayarlar'ın ya da Arama'nın üstünde açılan ikinci sheet için de böyledir. Evet/hayır hedefi yine işaretlenir. Yalnız Ayarlar ya da Arama açıksa o sheet kapanır; sayı hedefi ardından açılır.
 - Boş durum metni: "Hedeflerini görmek için Kenet'i aç." Veri yoksa, kasa erişilemezse ya da kilit gecikmesi dolduysa görünür. Günlük hedef yoksa widget "Günlük hedef yok" der.
+
+## Başarı bildirimi
+
+**Kullanıcı bir hedefi ya da görevi bitirince uygulama ne yapar.**
+
+| Durum | Titreşim | Bildirim |
+|---|---|---|
+| Hedef tamamlandı | Başarı | Aşağıdaki sırada ilk uyan metin |
+| Hedef miktarı arttı, hedef tamamlanmadı | Hafif | Yok |
+| Görev bitti | Başarı | Günün son açık göreviyse "Bugünün görevleri bitti" |
+| Kayıt geri alındı | Yok | Görünen bildirim kalkar |
+
+| Sıra | Koşul | Metin |
+|---|---|---|
+| 1 | Günlük hedefin zinciri 7, 30, 100 ya da 365 gün oldu | "Okuma: 30 gün üst üste" |
+| 2 | Zincir en az 7 günlük eski rekoru geçti; yalnız geçtiği gün | "Okuma: en uzun zincirin, 13 gün" |
+| 3 | Bugün'ün saydığı günlük ve haftalık hedeflerin hepsi tamam | "Bugünün hedefleri tamam" |
+| 4 | Devreden, bugünkü ve bugün yazılmış tarihsiz görevlerin sonuncusu bitti | "Bugünün görevleri bitti" |
+
+- Bildirim sayfanın üst satırının başında 4 saniye durur ve kendiliğinden kapanır. Dokunuş onu hemen kapatır; altındaki öğeye geçmez.
+- iPhone'da bildirim arama ve Ayarlar simgelerini örtmez. Erişilebilirlik yazı boylarında satırın tamamını kullanır. iPad ve Mac'te üstte ortada durur.
+- Aynı bildirim aynı gün bir kez çıkar. Uygulama bu bilgiyi kasaya yazmaz; yeniden açılış listeyi sıfırlar.
+- Yalnız uygulama ekranındaki başarılı yazma bildirim gösterir. Yükleme, eşitleme, Siri, widget ve konum kaydı göstermez. Geçmiş günün kaydı yalnız titreşir.
+- Görev ayrıntısı, Günü kapat ve hedef ayrıntısı bildirimi kendi düğme satırlarının altında gösterir. VoiceOver metni duyurur.
+- Görev panosunda kartı "Bitti" sütununa taşımak görevi bitirmekle, "Yapılacak" sütununa taşımak geri almakla aynıdır.
+- 0,5 saniyeden sık gelen tamamlamalar tek titreşim verir.
 
 ## Yükleme durumları
 

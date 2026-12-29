@@ -15,6 +15,9 @@ final class ShellNavigationState {
     var selectedTask: String?
     var selectedProject: String?
     var selectedGoal: String?
+    /// A goal whose page takes the focus into its amount field for today ("Miktar gir" in the list
+    /// column, the widget). The page clears it, so the goal opened again later stays unfocused.
+    var goalAmountRequest: String?
     var selectedEntity: String?
     var selectedSummary: EntitySummary?
     /// Rebuilds the entity page when the list picks a row (also the same row again).

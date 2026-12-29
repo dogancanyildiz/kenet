@@ -118,6 +118,42 @@ import VaultStore
         #expect(model.isCurrent && model.groups.dated.contains { $0.sourceText.hasPrefix("after") })
     }
 
+    /// The day's count while the completed row still fades: a row without `^id` is known by its line,
+    /// which the next instance of a recurring task takes.
+    @Test(arguments: [
+        // One task, plain and recurring; two of the same text; the same text closed earlier today.
+        ("- [ ] Su 📅 2026-10-03\n", 1), ("- [ ] Su 📅 2026-10-03 🔁 every week\n", 1),
+        ("- [ ] Su 🔁 every day\n", 1), ("- [ ] Su 📅 2026-10-03\n- [ ] Su 📅 2026-10-03\n", 1),
+        ("- [ ] Su 📅 2026-10-03 🔁 every week\n- [ ] Su 📅 2026-10-03 🔁 every week\n", 1),
+        ("- [x] Su 📅 2026-10-03 ✅ 2026-10-03\n- [ ] Su 📅 2026-10-03\n", 2),
+        ("- [x] Su 📅 2026-10-03 ✅ 2026-10-03\n- [ ] Su 📅 2026-10-03 🔁 every week\n", 2),
+    ])
+    func aCompletedTaskCountsOnceWhileItFades(tasks: String, count: Int) async throws {
+        let context = try TaskTestContext()
+        defer { context.clean() }
+        await context.start()
+        try FileManager.default.createDirectory(
+            at: context.file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try ("## Tasks\n" + tasks).write(to: context.file, atomically: true, encoding: .utf8)
+        await context.store.refreshAndSettle()
+        let model = DayTasksModel(store: context.store, day: context.today, isToday: true)
+        await model.load()
+        let row = try #require(model.rows?.first { !$0.isClosed })
+        let published = context.store.lastUpdated
+        let completing = Task { await model.complete(row, today: context.today) }
+        while context.store.lastUpdated == published { await Task.yield() }
+        // Before and after the page has the new rows, and once the fade ends.
+        await model.load()
+        #expect(model.completedTasksForPresentation.count == count)
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(model.completedTasksForPresentation.count == count)
+        #expect(await completing.value)
+        #expect(model.completedTasksForPresentation.count == count)
+        let open = try #require(model.rows).filter { !$0.isClosed }.count
+        let groups = model.groups
+        #expect(groups.overdue.count + groups.dated.count + groups.created.count == open)
+    }
+
     /// A weekly review load replaced by a newer one (a publish while it reads) shows no error.
     @Test func aReplacedWeeklyReviewLoadShowsNoError() async throws {
         let context = try TaskTestContext(sample: true)

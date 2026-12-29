@@ -111,7 +111,7 @@ private struct SearchSheetModifier: ViewModifier {
     #endif
 
     func body(content: Content) -> some View {
-        content.sheet(isPresented: $isPresented) {
+        content.shellSheet(isPresented: $isPresented) {
             // Search inside the sheet means back to the results (``SearchView``, `searchSheetContext`).
             #if os(iOS)
                 SearchView(store: store, initialQuery: initialQuery)

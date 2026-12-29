@@ -56,7 +56,7 @@ struct CloseDayTests {
             day: try await store.computeDay(on: context.today), groups: tasks.groups, goals: rows.map(\.definition),
             goalStatuses: TodayPresentation.goalStatuses(rows),
             goalStatusesDay: context.today, today: context.today, locale: Locale(identifier: "en_US"),
-            calendar: Calendar(identifier: .gregorian))
+            calendar: Calendar(identifier: .gregorian), completedTasks: tasks.completedTasksForPresentation)
     }
 
     private func numbers(_ text: String?) -> [String] {
@@ -91,14 +91,17 @@ struct CloseDayTests {
         #expect(!model.canApply)
         await model.apply()
         #expect(model.report == nil)
-        #expect(model.steps == [.tasks, .goals, .diary])
-        #expect(model.stepNumber == 1 && model.stepCount == 3)
+        #expect(model.steps == [.tasks, .goals, .diary, .summary])
+        #expect(model.stepNumber == 1 && model.stepCount == 4)
         model.advance()
         #expect(model.step == .goals && model.stepNumber == 2)
         model.advance()
         #expect(model.step == .diary && model.stepNumber == 3)
         model.advance()
-        #expect(model.step == .diary)
+        #expect(model.step == .summary && model.stepNumber == 4)
+        model.advance()
+        #expect(model.step == .summary)
+        model.back()
         model.sentence = " \n\t"
         #expect(!model.canWriteSentence)
         await model.writeSentence()
@@ -525,17 +528,19 @@ struct CloseDayTests {
         await context.start()
 
         let onlyDiary = try await CloseDayModel.opened(store: context.store, today: context.today, step: .tasks)
-        #expect(onlyDiary.steps == [.diary] && onlyDiary.step == .diary)
-        #expect(onlyDiary.stepNumber == 1 && onlyDiary.stepCount == 1)
-        #expect(!onlyDiary.canGoBack && !onlyDiary.canAdvance)
+        #expect(onlyDiary.steps == [.diary, .summary] && onlyDiary.step == .diary)
+        #expect(onlyDiary.stepNumber == 1 && onlyDiary.stepCount == 2 && !onlyDiary.canGoBack)
+        // No sentence is needed to reach the last step, and there is nothing after it.
         onlyDiary.advance()
+        onlyDiary.advance()
+        #expect(onlyDiary.step == .summary && onlyDiary.stepNumber == 2 && onlyDiary.canGoBack)
         onlyDiary.back()
         #expect(onlyDiary.step == .diary)
 
         try await write(["diary/2026-10-03.md": "- [ ] only 📅 2026-10-03 ^only\n"], in: context)
         let tasks = try await CloseDayModel.opened(store: context.store, today: context.today)
-        #expect(tasks.steps == [.tasks, .diary])
-        #expect(tasks.step == .tasks && tasks.stepNumber == 1 && tasks.stepCount == 2)
+        #expect(tasks.steps == [.tasks, .diary, .summary])
+        #expect(tasks.step == .tasks && tasks.stepNumber == 1 && tasks.stepCount == 3)
         tasks.advance()
         #expect(tasks.step == .diary && tasks.stepNumber == 2)
         tasks.back()
@@ -547,17 +552,360 @@ struct CloseDayTests {
                 "goals/Spor.md": try #require(Self.goalFiles["goals/Spor.md"]),
             ], in: context)
         let goals = try await CloseDayModel.opened(store: context.store, today: context.today, step: .tasks)
-        #expect(goals.steps == [.goals, .diary] && goals.step == .goals)
-        #expect(goals.stepNumber == 1 && goals.stepCount == 2 && !goals.canGoBack && goals.canAdvance)
+        #expect(goals.steps == [.goals, .diary, .summary] && goals.step == .goals)
+        #expect(goals.stepNumber == 1 && goals.stepCount == 3 && !goals.canGoBack)
 
         try await write(["diary/2026-10-03.md": "- [ ] only 📅 2026-10-03 ^only\n"], in: context)
         let opened = try await CloseDayModel.opened(store: context.store, today: context.today, step: .diary)
-        #expect(opened.steps == [.tasks, .goals, .diary])
-        #expect(opened.step == .diary && opened.stepNumber == 3 && opened.stepCount == 3)
+        #expect(opened.steps == [.tasks, .goals, .diary, .summary])
+        #expect(opened.step == .diary && opened.stepNumber == 3 && opened.stepCount == 4)
         opened.back()
         #expect(opened.step == .goals && opened.stepNumber == 2)
         opened.back()
         #expect(opened.step == .tasks && opened.stepNumber == 1)
+    }
+
+    private static let english = Locale(identifier: "en_US")
+
+    /// A task finished in the flow is in the summary once, under the numbers Today shows; the
+    /// next instance of a recurring task is neither finished nor hidden.
+    @Test func theSummaryNamesWhatTheFlowFinishedOnceAndAgreesWithToday() async throws {
+        let context = try TaskTestContext()
+        defer { context.clean() }
+        await context.start()
+        var files = Self.goalFiles
+        files["diary/2026-10-03.md"] =
+            "---\ntype: diary\ndate: 2026-10-03\ngoals:\n  kitap: 20\n---\n\n## Tasks\n"
+            + "- [ ] water 🔁 every day 📅 2026-10-01 ^water\n- [ ] call 📅 2026-10-03 ^call\n"
+            + "- [-] dropped 📅 2026-10-03 ^dropped\n- [x] older 📅 2026-10-03 ✅ 2026-10-02 ^older\n\n"
+            + "## Events\n- 09:00 walk ^walk\n"
+        try await write(files, in: context)
+        let model = try await CloseDayModel.opened(store: context.store, today: context.today)
+        await model.loadDay()
+        #expect(model.summary(locale: Self.english).completedTasks.isEmpty)
+
+        model.choose(.done, for: try await context.row("water"))
+        model.choose(.done, for: try await context.row("call"))
+        await model.apply()
+        await model.goals.load()
+        #expect(await model.goals.toggle(try #require(model.pendingGoals.first { $0.key == "spor" })))
+
+        let summary = model.summary(locale: Self.english)
+        #expect(summary.completedTasks.map(\.sourceText).sorted() == ["call", "water"])
+        #expect(summary.goals.map(\.name) == ["Kitap", "Spor"] && summary.goals.map(\.streak) == [1, 1])
+        #expect(summary.events == 1 && summary.hasFinishedWork)
+        // The new instance is due yesterday: still open.
+        #expect(summary.remainingTasks == 1 && model.tasks.map(\.sourceText) == ["water"])
+
+        let shown = try await presentation(context)
+        #expect(shown.completedTaskCount == summary.completedTasks.count)
+        #expect(shown.closeDayTaskCount == summary.remainingTasks && shown.eventCount == summary.events)
+        #expect(shown.completedGoalCount == summary.goals.count)
+    }
+
+    /// The flow stays on the day it was opened on: tomorrow's records do not enter its summary.
+    @Test func theSummaryBelongsToTheOpenedDay() async throws {
+        let context = try TaskTestContext()
+        defer { context.clean() }
+        await context.start()
+        let model = try await CloseDayModel.opened(store: context.store, today: context.today, step: .summary)
+        try await write(
+            [
+                "goals/Spor.md": try #require(Self.goalFiles["goals/Spor.md"]),
+                "diary/2026-10-03.md": "## Tasks\n- [x] today ✅ 2026-10-03 ^a\n\n## Events\n- 23:50 last ^e\n",
+                "diary/2026-10-04.md":
+                    "---\ntype: diary\ndate: 2026-10-04\ngoals:\n  spor: true\n---\n\n## Tasks\n"
+                    + "- [x] next ✅ 2026-10-04 ^b\n\n## Events\n- 00:10 new ^n\n- 00:20 newer ^m\n",
+            ], in: context)
+        await model.loadDay()
+        await model.goals.load()
+        let summary = model.summary(locale: Self.english)
+        #expect(summary.completedTasks.map(\.sourceText) == ["today"])
+        #expect(summary.events == 1 && summary.goals.isEmpty)
+    }
+
+    /// A weekly goal met by earlier days is not something done today; a mark made today is. Each
+    /// person is named once.
+    @Test func theSummaryTakesOnlyTheDaysOwnGoalsAndPeople() async throws {
+        let context = try TaskTestContext()
+        defer { context.clean() }
+        await context.start()
+        let weekly = "---\ntype: goal\nname: Yoga\nkey: yoga\nperiod: week\nkind: boolean\ntarget: 1\n---\n"
+        let marked = "---\ntype: diary\ndate: %@\ngoals:\n  yoga: true\n---\n"
+        try await write(
+            [
+                "goals/Yoga.md": weekly,
+                "people/Ada Demir.md": "---\ntype: person\nname: Ada Demir\n---\n",
+                "places/Park.md": "---\ntype: place\nname: Park\n---\n",
+                "diary/2026-10-02.md": marked.replacingOccurrences(of: "%@", with: "2026-10-02"),
+                "diary/2026-10-03.md":
+                    "## Events\n- 09:00 [[Ada Demir]] ile [[Park]] ^e\n\n## Diary\n[[Ada Demir]] geldi.\n",
+            ], in: context)
+        let model = try await CloseDayModel.opened(store: context.store, today: context.today)
+        await model.loadDay()
+        await model.goals.load()
+        let yoga = try #require(model.goals.goals.first)
+        #expect(model.goals.status(for: yoga).progress.isComplete)
+        #expect(model.summary(locale: Self.english).goals.isEmpty)
+        #expect(!model.summary(locale: Self.english).hasFinishedWork)
+        #expect(model.people() == ["Ada Demir"])
+        #expect(try await entry(context) == nil)
+
+        #expect(await model.goals.toggle(yoga))
+        #expect(model.summary(locale: Self.english).goals.map(\.name) == ["Yoga"])
+        #expect(try await entry(context) == .dayDone)
+    }
+
+    /// "Gün tamam" needs something finished and nothing open; an open next instance keeps
+    /// "Günü kapat", and a quiet day keeps no row.
+    @Test func theDayDoneRowNeedsFinishedWorkAndNothingOpen() async throws {
+        let context = try TaskTestContext()
+        defer { context.clean() }
+        await context.start()
+        let diary = "\n## Diary\nA quiet day.\n"
+        try await write(["diary/2026-10-03.md": diary], in: context)
+        #expect(try await entry(context) == nil)
+
+        try await write(
+            ["diary/2026-10-03.md": "## Tasks\n- [ ] water 🔁 every day 📅 2026-10-02 ^water\n" + diary], in: context)
+        #expect(try await entry(context) == .closeDay)
+        let model = try await CloseDayModel.opened(store: context.store, today: context.today)
+        // The next instance is due today, so the day is not done; its own next one is due tomorrow.
+        model.choose(.done, for: try #require(model.tasks.first))
+        await model.apply()
+        #expect(try await entry(context) == .closeDay)
+        model.choose(.done, for: try #require(model.tasks.first))
+        await model.apply()
+        #expect(try await entry(context) == .dayDone)
+        #expect(try await entry(context, isToday: false) == nil)
+        #expect(CloseDayEntry.dayDone.step == .summary && CloseDayEntry.closeDay.step == .tasks)
+
+        // The page's own statuses can lag behind the strip: an open daily goal is still open.
+        try await write(["goals/Spor.md": try #require(Self.goalFiles["goals/Spor.md"])], in: context)
+        #expect(try await entry(context) == .closeDay)
+        #expect(try await entry(context, goalStatusesLoaded: false) == nil)
+
+        // No diary: finished work is enough, and the diary step is one "Geri" away. With nothing
+        // finished the row stays "Günü kapat", so that a sentence can be added.
+        try await write(
+            [
+                "goals/Spor.md": "---\ntype: note\n---\n",
+                "diary/2026-10-03.md": "## Tasks\n- [x] water ✅ 2026-10-03 ^water\n",
+            ], in: context)
+        #expect(try await entry(context) == .dayDone)
+        let done = try await CloseDayModel.opened(store: context.store, today: context.today, step: .summary)
+        #expect(done.step == .summary && done.opensOnSummary && !done.hasReachedSummary)
+        done.back()
+        #expect(done.step == .diary)
+        try await write(["diary/2026-10-03.md": "## Events\n- 09:00 walk ^walk\n"], in: context)
+        #expect(try await entry(context) == .closeDay)
+        #expect(!model.opensOnSummary)
+    }
+
+    /// A yearly goal is in the summary on the day that takes it over its target, not on later
+    /// days that only add to it.
+    @Test func aYearlyGoalShowsOnlyOnTheDayItIsReached() async throws {
+        let context = try TaskTestContext()
+        defer { context.clean() }
+        await context.start()
+        func record(_ day: String, _ amount: String) -> String {
+            "---\ntype: diary\ndate: \(day)\ngoals:\n  km: \(amount)\n---\n"
+        }
+        var files = [
+            "goals/Km.md": "---\ntype: goal\nname: Km\nkey: km\nperiod: year\nkind: number\ntarget: 0.3\n---\n",
+            "diary/2026-10-02.md": record("2026-10-02", "0.1"),
+            "diary/2026-10-03.md": record("2026-10-03", "0.1"),
+        ]
+        func finished() async throws -> [String] {
+            try await write(files, in: context)
+            let model = try await CloseDayModel.opened(store: context.store, today: context.today)
+            return model.summary(locale: Self.english).goals.map(\.name)
+        }
+        #expect(try await finished().isEmpty)
+        files["diary/2026-10-03.md"] = record("2026-10-03", "0.2")
+        #expect(try await finished() == ["Km"])
+        // Reached exactly yesterday: today's record adds to a goal that was already met.
+        files["diary/2026-10-02.md"] = record("2026-10-02", "0.3")
+        #expect(try await finished().isEmpty)
+    }
+
+    /// The week line compares up to the same weekday and speaks only when this week is ahead.
+    @Test func theWeekLineShowsOnlyWhenThisWeekIsAhead() async throws {
+        let context = try TaskTestContext()
+        defer { context.clean() }
+        await context.start()
+        // 2026-10-03 is a Saturday: the week before counts through 2026-09-26.
+        let event = "## Events\n- 09:00 walk\n"
+        func ahead(adding days: [String]) async throws -> [Int]? {
+            try await write(Dictionary(uniqueKeysWithValues: days.map { ("diary/\($0).md", event) }), in: context)
+            let model = try await CloseDayModel.opened(store: context.store, today: context.today)
+            await model.loadWeek()
+            #expect(model.week != nil)
+            return model.writtenDaysAhead.map { [$0.now, $0.before] }
+        }
+        // No records last week up to this weekday: the Sunday after it does not count.
+        #expect(try await ahead(adding: ["2026-10-02", "2026-10-03", "2026-09-27"]) == nil)
+        #expect(try await ahead(adding: ["2026-09-22"]) == [2, 1])
+        #expect(try await ahead(adding: ["2026-09-24"]) == nil)
+        #expect(try await ahead(adding: ["2026-09-25"]) == nil)
+    }
+
+    /// "Yaz" while closing: a refused write keeps the sheet and the text and shows the diary step;
+    /// a written one lets the sheet close.
+    @Test func writingWhileClosingKeepsTheTextOnFailure() async throws {
+        let context = try TaskTestContext()
+        defer { context.clean() }
+        await context.start()
+        let store = context.store
+        let calls = CallCount()
+        let model = try await CloseDayModel.opened(
+            store: store, today: context.today,
+            append: { day, lines in
+                calls.value += 1
+                if calls.value == 1 { throw VaultStoreError.staleTarget }
+                try await store.appendToDiary(on: day, lines: lines)
+            })
+        model.sentence = "Bir cümle"
+        model.advance()
+        #expect(model.step == .summary && model.hasReachedSummary)
+        #expect(await !model.writeSentenceToClose())
+        #expect(model.step == .diary && model.sentence == "Bir cümle" && model.diaryError != nil)
+        model.advance()
+        #expect(await model.writeSentenceToClose())
+        #expect(model.step == .summary && !model.hasUnwrittenSentence && model.diaryError == nil)
+        #expect(try String(contentsOf: context.file, encoding: .utf8).contains("Bir cümle"))
+    }
+
+    private func entry(
+        _ context: TaskTestContext, isToday: Bool = true, goalStatusesLoaded: Bool = true
+    ) async throws -> CloseDayEntry? {
+        let strip = GoalDayModel(store: context.store, day: context.today)
+        await strip.load()
+        let day = try await context.store.computeDay(on: context.today)
+        let tasks = await DayTasksModel.loaded(store: context.store, day: context.today, isToday: isToday)
+        let rows = try await context.store.computeGoalStatuses(today: context.today)
+        let shown = TodayPresentation(
+            day: day, groups: tasks.groups, goals: rows.map(\.definition),
+            goalStatuses: TodayPresentation.goalStatuses(rows),
+            goalStatusesDay: goalStatusesLoaded ? context.today : nil, today: context.today,
+            locale: Self.english, calendar: Calendar(identifier: .gregorian),
+            completedTasks: tasks.completedTasksForPresentation)
+        return CloseDayEntry.resolve(isToday: isToday, presentation: shown, day: day, goals: strip)
+    }
+
+    /// Going on without "Yaz" keeps the text in the field, writes nothing, and closing has to ask.
+    @Test func anUnwrittenSentenceSurvivesTheSummaryStep() async throws {
+        let context = try TaskTestContext()
+        defer { context.clean() }
+        await context.start()
+        let model = try await CloseDayModel.opened(store: context.store, today: context.today, step: .diary)
+        let before = try vaultFiles(context)
+        model.sentence = " \n"
+        #expect(!model.hasUnwrittenSentence)
+        model.sentence = "Bir cümle"
+        model.advance()
+        #expect(model.step == .summary && model.hasUnwrittenSentence)
+        #expect(try vaultFiles(context) == before)
+        model.back()
+        #expect(model.step == .diary && model.sentence == "Bir cümle")
+        await model.writeSentence()
+        #expect(!model.hasUnwrittenSentence)
+    }
+
+    /// "Hepsini yarına" chooses for the undecided tasks alone and writes nothing; "Uygula" then
+    /// writes everything once and, with no task left, goes on with its report still shown.
+    @Test func allToTomorrowKeepsMadeChoicesAndACleanApplyMovesOn() async throws {
+        let context = try TaskTestContext()
+        defer { context.clean() }
+        await context.start()
+        try await write(
+            [
+                "diary/2026-10-03.md":
+                    "## Tasks\n- [ ] done 📅 2026-10-03 ^done\n- [ ] week 📅 2026-10-02 ^week\n"
+                    + "- [ ] plain ^plain\n- [ ] water 🔁 every day 📅 2026-10-03 ^water\n"
+            ], in: context)
+        let before = try vaultFiles(context)
+        let model = try await CloseDayModel.opened(store: context.store, today: context.today)
+        model.choose(.done, for: try await context.row("done"))
+        model.choose(.nextWeek, for: try await context.row("week"))
+        model.chooseTomorrowForUndecided()
+        #expect(model.choice(for: try await context.row("done")) == .done)
+        #expect(model.choice(for: try await context.row("week")) == .nextWeek)
+        #expect(model.choice(for: try await context.row("plain")) == .tomorrow)
+        #expect(model.choice(for: try await context.row("water")) == .tomorrow)
+        #expect(!model.hasUndecidedTasks && model.step == .tasks)
+        #expect(try vaultFiles(context) == before)
+
+        async let first: Void = model.apply()
+        async let second: Void = model.apply()
+        _ = await (first, second)
+        let report = try #require(model.report)
+        #expect(report.completed == 1 && report.moves == TaskMoveReport(moved: 3))
+        // One step on, not two, and the report is on it; the summary no longer shows it.
+        #expect(model.step == .diary && model.showsReport)
+        let text = try String(contentsOf: context.file, encoding: .utf8)
+        #expect(text.contains("- [ ] plain 📅 2026-10-04 ^plain"))
+        // Moved like "Yarına": the recurring task keeps its rule and gets no second instance.
+        #expect(text.contains("- [ ] water 🔁 every day 📅 2026-10-04 ^water"))
+        #expect(text.components(separatedBy: "water 🔁").count == 2)
+        model.advance()
+        #expect(model.step == .summary && !model.showsReport)
+    }
+
+    /// A partial result, and a clean one that leaves an undecided task, stay on the task step.
+    @Test func applyStaysWhileSomethingIsLeftToReadOrDecide() async throws {
+        let context = try TaskTestContext()
+        defer { context.clean() }
+        await context.start()
+        try await write(
+            ["diary/2026-10-03.md": "- [ ] one 📅 2026-10-03 ^one\n- [ ] two 📅 2026-10-03 ^two\n"], in: context)
+        let model = try await CloseDayModel.opened(store: context.store, today: context.today)
+        model.choose(.done, for: try await context.row("one"))
+        await model.apply()
+        #expect(model.report?.completed == 1 && model.step == .tasks)
+
+        // Closed outside after it was listed: nothing is open any more, and the count says why.
+        let row = try await context.row("two")
+        model.choose(.done, for: row)
+        let text = try String(contentsOf: context.file, encoding: .utf8)
+        try Data(text.replacingOccurrences(of: "- [ ] two", with: "- [x] two").utf8).write(to: context.file)
+        await model.apply()
+        #expect(model.report?.isPartial == true && model.step == .tasks)
+    }
+
+    /// One tap writes the sentence and opens the summary; a second one writes nothing more. A
+    /// failed write stays on the step with the text.
+    @Test func writingTheSentenceMovesOnOnlyWhenItIsWritten() async throws {
+        let context = try TaskTestContext()
+        defer { context.clean() }
+        await context.start()
+        let store = context.store
+        let calls = CallCount()
+        let model = try await CloseDayModel.opened(
+            store: store, today: context.today,
+            append: { day, lines in
+                calls.value += 1
+                if calls.value == 1 { throw VaultStoreError.staleTarget }
+                try await store.appendToDiary(on: day, lines: lines)
+            })
+        await model.writeSentenceAndAdvance()
+        #expect(model.step == .diary && calls.value == 0)
+        model.sentence = "Bir cümle"
+        await model.writeSentenceAndAdvance()
+        #expect(model.step == .diary && model.sentence == "Bir cümle" && model.diaryError != nil)
+
+        async let first: Void = model.writeSentenceAndAdvance()
+        async let second: Void = model.writeSentenceAndAdvance()
+        _ = await (first, second)
+        #expect(calls.value == 2 && model.step == .summary && model.sentence.isEmpty && model.diaryNotice != nil)
+        #expect(try String(contentsOf: context.file, encoding: .utf8).components(separatedBy: "Bir cümle").count == 2)
+
+        // "Geri" and a second sentence in the same opening.
+        model.back()
+        model.sentence = "İkinci"
+        await model.writeSentenceAndAdvance()
+        #expect(model.step == .summary)
+        #expect(try String(contentsOf: context.file, encoding: .utf8).contains("İkinci"))
     }
 
     /// A diary reminder opens today's flow on the diary step. The day in the identifier is not
@@ -776,6 +1124,9 @@ struct CloseDayTests {
         let first = Task { await model.writeSentence() }
         await gate.waitUntilFirst()
         #expect(!model.canClose && !model.canWriteSentence)
+        // The guard belongs to the write, not to the step it started on.
+        model.advance()
+        #expect(model.step == .summary && !model.canClose)
         await model.writeSentence()
         #expect(calls.value == 1)
         await gate.open()

@@ -182,6 +182,9 @@ enum AccessibilityAuditPolicy {
         /// Visible frames of presented sheets: the sheet's list carries a `sheet.*` identifier. The
         /// Settings hub is a sheet too (``sheetLists``): on iPad its last row is cut by the sheet's edge.
         var sheets: [CGRect] = []
+        /// A page's own opaque bottom bar (`bar.*`) and the frames of what it holds.
+        var bottomBar: CGRect?
+        var bottomBarContents: [CGRect] = []
         /// Sheet lists whose identifier names the screen rather than `sheet.*` (other tests find them by it).
         static let sheetLists: Set<String> = ["screen.settings"]
 
@@ -193,6 +196,14 @@ enum AccessibilityAuditPolicy {
             while let node = stack.popLast() {
                 if node.identifier.hasPrefix("sheet.") || Self.sheetLists.contains(node.identifier) {
                     sheets.append(node.frame)
+                }
+                if bottomBar == nil, node.identifier.hasPrefix("bar.") {
+                    bottomBar = node.frame
+                    var inside = node.children
+                    while let child = inside.popLast() {
+                        bottomBarContents.append(child.frame)
+                        inside.append(contentsOf: child.children)
+                    }
                 }
                 switch node.elementType {
                 case .window where !windowFound:
@@ -241,6 +252,10 @@ enum AccessibilityAuditPolicy {
     static func coveringBar(of frame: CGRect, chrome: Chrome) -> String? {
         if let tabBar = chrome.tabBar, tabBar.intersects(frame) { return "tab bar" }
         if let navigationBar = chrome.navigationBar, frame.minY < navigationBar.maxY { return "navigation bar" }
+        // A row scrolled under the page's own bar draws nothing there; the bar's buttons are measured.
+        if let bar = chrome.bottomBar, frame.maxY > bar.minY, !chrome.bottomBarContents.contains(frame) {
+            return "bottom bar"
+        }
         // A page without a navigation bar (the entity page) scrolls under the status bar. A row cut by
         // the window's top edge is drawn only in part, under the status bar and the top scroll edge, so
         // neither the audit nor ``measuredContrast(of:frame:)`` sees the row's own ground (one local run
@@ -320,7 +335,7 @@ enum AccessibilityAuditPolicy {
             } else {
                 reason =
                     AccessibilityAuditExemption.touchTargets.first {
-                        $0.matches(identifier: node.identifier, label: node.label)
+                        $0.applies(to: screen) && $0.matches(identifier: node.identifier, label: node.label)
                     }?.logged
             }
             if let reason {

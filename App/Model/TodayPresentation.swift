@@ -47,7 +47,7 @@ struct TodayPresentation: Sendable {
     /// first so a fraction like `1/3` matches the visible goal cards.
     let countedGoalIDs: [String]
     let eventCount: Int
-    private let carriedOver: [TaskRow]
+    let carriedOver: [TaskRow]
     let datedTasks: [TaskRow]
     let createdTasks: [TaskRow]
     private let cancelled: [TaskRow]
@@ -76,7 +76,7 @@ struct TodayPresentation: Sendable {
         isTasksExpanded: Bool = false, foldsOpenTasks: Bool = false,
         foldViewportHeight: CGFloat = TodayAboveFoldBudget.mastheadHeight + 500,
         calendarEventCount: Int = 0,
-        greeting: TodayGreeting? = nil
+        greeting: TodayGreeting? = nil, invitesReturn: Bool = false
     ) {
         let resolved = PresentationLocalization.resolvedLocale(locale)
         self.locale = resolved
@@ -139,7 +139,7 @@ struct TodayPresentation: Sendable {
             events: eventCount, tasks: remainingTaskCount, goals: remainingCountedGoalCount, locale: resolved)
         summaryParts = TodaySummaryCopy.parts(
             greeting: greeting, events: eventCount, tasks: remainingTaskCount,
-            goals: remainingCountedGoalCount, locale: resolved)
+            goals: remainingCountedGoalCount, invites: invitesReturn, locale: resolved)
     }
 
     var carriedOverTasks: [TaskRow] { isCarriedOverExpanded ? carriedOver : Array(carriedOver.prefix(3)) }
@@ -160,9 +160,19 @@ struct TodayPresentation: Sendable {
             foldsAllowed: foldsOpenTasks)
     }
 
+    /// Folded, the last place is kept for one of today's own tasks: carried-over ones alone would
+    /// push today out of sight.
     var visibleOpenTasks: [TaskRow] {
         guard shouldFoldOpenTasks, !isTasksExpanded else { return openTasks }
-        return Array(openTasks.prefix(TodayAboveFoldBudget.maxVisibleTaskRows))
+        return Array(
+            (carriedOver.prefix(foldedCarriedOverCount) + datedTasks + createdTasks)
+                .prefix(TodayAboveFoldBudget.maxVisibleTaskRows))
+    }
+
+    /// How many carried-over tasks stay above the fold.
+    private var foldedCarriedOverCount: Int {
+        let hasTodays = !datedTasks.isEmpty || !createdTasks.isEmpty
+        return min(carriedOver.count, TodayAboveFoldBudget.maxVisibleTaskRows - (hasTodays ? 1 : 0))
     }
 
     var hiddenOpenTaskCount: Int {
@@ -173,7 +183,7 @@ struct TodayPresentation: Sendable {
     /// Whether every folded task is carried over: the fold then reads like the iPad and Mac
     /// carried-over line ("8 devreden daha", warning tint) instead of "8 görev daha".
     var hiddenOpenTasksAreCarriedOver: Bool {
-        hiddenOpenTaskCount > 0 && hiddenOpenTaskCount <= max(0, carriedOver.count - visibleOpenTasks.count)
+        hiddenOpenTaskCount > 0 && hiddenOpenTaskCount == carriedOver.count - foldedCarriedOverCount
     }
 
     var openTasksDisclosure: String? {

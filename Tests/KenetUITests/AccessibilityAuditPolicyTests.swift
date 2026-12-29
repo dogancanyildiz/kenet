@@ -50,4 +50,18 @@ final class AccessibilityAuditPolicyTests: XCTestCase {
         XCTAssertNil(
             AccessibilityAuditPolicy.coveringBar(of: CGRect(x: 16, y: 300, width: 175, height: 24), chrome: bars))
     }
+
+    /// "Günü kapat": a row under the page's own bar is covered; the bar's button and a row above are measured.
+    func testPageBottomBarCoversRowsButNotItsOwnButtons() {
+        let button = CGRect(x: 16, y: 784, width: 94, height: 44)
+        var page = chrome()
+        page.bottomBar = CGRect(x: 0, y: 772, width: 390, height: 72)
+        page.bottomBarContents = [button]
+        XCTAssertEqual(
+            AccessibilityAuditPolicy.coveringBar(of: CGRect(x: 32, y: 819, width: 37, height: 18), chrome: page),
+            "bottom bar")
+        XCTAssertNil(AccessibilityAuditPolicy.coveringBar(of: button, chrome: page))
+        XCTAssertNil(
+            AccessibilityAuditPolicy.coveringBar(of: CGRect(x: 32, y: 743, width: 37, height: 18), chrome: page))
+    }
 }

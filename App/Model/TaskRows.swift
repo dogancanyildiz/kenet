@@ -56,6 +56,8 @@ struct TaskGroups {
     var overdue: [TaskRow] = []
     var dated: [TaskRow] = []
     var created: [TaskRow] = []
+    /// Without the ones written in the day's file but due later: their day is another one.
+    var dueByDay: [TaskRow] { overdue + dated + created.filter { $0.due == nil } }
     var isEmpty: Bool { overdue.isEmpty && dated.isEmpty && created.isEmpty }
 
     init(rows: [TaskRow], on day: CalendarDate, isToday: Bool) {

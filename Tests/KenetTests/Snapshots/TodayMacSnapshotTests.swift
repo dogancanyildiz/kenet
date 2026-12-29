@@ -77,6 +77,17 @@
                 if !context.store.isProcessing, ready.isReady { break }
             }
             #expect(ready.isReady, "goal strip must finish loading before the Mac reference is drawn")
+            // The strip reports first; the rest of the page can still land a frame later (CI run
+            // 52546550670 recorded one frame and verified another). Four equal frames, at most 10 s.
+            var last = Self.render(host, scale: MacSnapshotWindow.scale).tiffRepresentation
+            var equalFrames = 0
+            for _ in 0..<100 where equalFrames < 3 {
+                try? await Task.sleep(for: .milliseconds(100))
+                let frame = Self.render(host, scale: MacSnapshotWindow.scale).tiffRepresentation
+                equalFrames = frame == last ? equalFrames + 1 : 0
+                last = frame
+            }
+            #expect(equalFrames == 3, "the page never stopped changing")
 
             let record = ProcessInfo.processInfo.environment["SNAPSHOT_TESTING_RECORD"]
                 .flatMap(SnapshotTestingConfiguration.Record.init(rawValue:))

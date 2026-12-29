@@ -11,7 +11,7 @@
 
 | Konu | Değer |
 |---|---|
-| Son güncelleme | `2026-12-27` |
+| Son güncelleme | `2026-12-29` |
 | Aktif aşama | Yayın sonrası `1.0.x`: Düzeltmeler |
 | Aktif aşamanın işi | "1.0.x: Düzeltmeler" tablosu ve "Yayına kalanlar" tablosunun açık "İyi olur" satırları |
 | Birlikte yürüyen | Aşama 8 ve 11'in Şart kutuları Y6, Y7, Y10 kapandı (`2026-12-08`). Y8 yayın sonrası. |
@@ -63,10 +63,10 @@ Sınıflar `2026-11-23` kullanıcı onayıyla kilitlidir. Ayrıntı [karar günl
 | Y12 | Koyu, açık ve Kontrastı Artır doğrulaması; Aşama 15 davranışları. Y14 öncesi; Y11 turuyla birlikte. | Kullanıcı | Bitti `2026-12-08` | Şart | Aşama 15 ve 17 |
 | Y13 | Sürüm PR'ı: `dev`'den `main`'e, `VERSION` `1.0.0` | Kullanıcı talimatı; hazırlık kod | Bitti `2026-12-07` | Şart | E9 |
 | Y14 | Mağaza gönderimi ve inceleme onayı. iOS `1.0.1` yayında (`2026-12-16`); Mac `1.0.1` yayında (`2026-12-23`); 3 destek ürünü onaylı (`2026-12-17`). | Kullanıcı | Bitti `2026-12-23` | Şart | İnceleme |
-| Y15 | Yazılı "veri kilidi yok" taahhüdü | Kod (taslak) ve kullanıcı (onay) | Y2 | İyi olur | Aşama 12 |
+| Y15 | Yazılı "veri kilidi yok" taahhüdü. Taslak hazır (`2026-12-29`). | Kullanıcı (onay) | Y2 | İyi olur | Aşama 12 |
 | Y16 | Not gövdesi Markdown başlığını ham gösterir | Kod | Bitti `2026-12-25` | İyi olur | Test turu |
 | Y17 | iPad arama sheet'inde klavye son sonucu keser. Yeniden üretilemedi: 13 inç iPad'de (iOS 27.3) dik ve yatayda son sonuç klavyenin üstüne kayar. | Kod | Bitti `2026-12-25`: hata yok | İyi olur | Test turu |
-| Y18 | iPad arayüz testleri CI kapısına girer: 5 test ve haftalık inceleme denetimi | Kod | - | İyi olur | Test turu |
+| Y18 | iPad arayüz testleri CI kapısına girer: 5 test ve haftalık inceleme denetimi | Kod | Bitti `2026-12-29` | İyi olur | Test turu |
 | Y19 | Hedef `target` türü: uygulama yalnız sayı yazar; dosyadaki tırnaklı sayı da okunur | Karar | Bitti `2026-12-25`: kod gerekmedi | İyi olur | Belge denetimi |
 | Y20 | Çeviri tamlığı denetimi `AppShortcuts.xcstrings` ve `InfoPlist.xcstrings` dosyalarını kapsar | Kod | Bitti `2026-12-25` | İyi olur | Belge denetimi |
 | Y21 | Terim tutarsızlıkları: "Geç" ile "devreden", "Açık işler" ile "Açık görevler" | Kod | Bitti `2026-12-25`: "Devreden" ve "Açık görevler" kaldı | İyi olur | Belge denetimi |
@@ -74,7 +74,7 @@ Sınıflar `2026-11-23` kullanıcı onayıyla kilitlidir. Ayrıntı [karar günl
 | Y23 | İngilizce cilası: 22 tek biçimli çoğul anahtar; arayüzde ham kasa anahtarları | Kod | Bitti `2026-11-29` | İyi olur | İnceleme |
 | Y24 | Veri sağlamlığı: okunamayan tek dosya indeks yenilemesini düşürür; varlık silme onayı notların silineceğini söylemez | Kod | Bitti `2026-11-29` | İyi olur | İnceleme |
 | Y25 | Yükleme taraması: sağlık izni metni ve telif satırı | Kod | Bitti `2026-11-29` | İyi olur | İnceleme |
-| Y26 | Kapı kapsamı: 7 ekranda erişilebilirlik denetimi yok; görüntü referansı tavanı 360; iPhone'da 5 yıllık kasa ölçümü yok | Kod | - | İyi olur | İnceleme |
+| Y26 | Kapı kapsamı: 7 iPad sayfası erişilebilirlik denetiminden geçer; gecelik iş 5 yıllık kasayı iPhone simülatöründe ölçer. Görüntü referansı tavanı 360 kalır. | Kod | Bitti `2026-12-29` | İyi olur | İnceleme |
 | Y27 | Hata öğrenme yolu: Tanılama dışa aktarımı ya da benzeri | Kod | Bitti `2026-11-29` | İyi olur | İnceleme |
 | Y28 | İlk dış kullanıcı uygulamayı TestFlight'tan kurar ve kendi kasasını açar | Kullanıcı | Bitti `2026-12-25`: kullanıcı teyidi | İyi olur | Aşama 12 |
 | Y29 | CD'nin ilk koşusu: `testflight.yml`. CD, sürekli dağıtım demektir. | Kullanıcı | GitHub'da App Store Connect anahtarı ve imza sertifikaları | İyi olur | Aşama 12 |
@@ -82,14 +82,15 @@ Sınıflar `2026-11-23` kullanıcı onayıyla kilitlidir. Ayrıntı [karar günl
 | Y31 | Mac widget'ları: hedefler ve Bugün | Kod | Widget hedefinin macOS'a açılması | Yayın sonrası | Aşama 11 |
 | Y32 | Duo iOS 27.1 API uyarlaması | Kod | Y8 | Yayın sonrası | Aşama 13 |
 | Y33 | Büyük yazıda kalan üç kusur düzeldi (`2026-12-25`): yıllık çubuk grafik, Kanban sütun başlığı, doğum günü çipi. Kırpılma denetimi: `LargeTextAuditUITests`, AX3. | Kod | Bitti `2026-12-25` | Yayın sonrası | Büyük yazı turları |
-| Y34 | Kalan: iPad'de Graph başlığı. Görev başlığı iki satır oldu; Görevler son bölümünde açılır (`2026-12-27`). | Kod | - | Yayın sonrası | Test turu |
-| Y35 | Mac'te boş ayrıntı kartı; küçük kod kusurları; ekran turunda atlanan kareler | Kod | - | Yayın sonrası | Test turu; belge denetimi |
+| Y34 | Görev başlığı iki satır oldu; Görevler son bölümünde açılır (`2026-12-27`). iPad'de Graph başlığı tuvalle aynı kenardan başlar. | Kod | Bitti `2026-12-29` | Yayın sonrası | Test turu |
+| Y35 | Mac ekran turunda atlanan 9 adım düzeltildi; turun koşusu kaldı. Mac'te boş ayrıntı kartı #458 ile bitti. | Kod | Kullanıcının uygun saati | Yayın sonrası | Test turu; belge denetimi |
 | Y36 | Core'da indekssiz yazma (açık soru 13). GRDB yükseltmesi #425 ile bitti. | Kod | Ertelendi `2026-12-25`: `1.2` ve sonrası | Yayın sonrası | Karar günlüğü |
 | Y37 | Gerçek kullanım ölçütleri | Kullanıcı | Haftalar süren kullanım | Yayın sonrası | "Gerçek kullanım ölçütleri" |
 | Y38 | Kasa format sürümü yükseltme planı: eski istemcili cihaz ne görür | Kullanıcı kararı; sonra kod | - | Yayın sonrası | Açık soru 17 |
 | Y39 | `conflicts/` kopyalarını Tanılama'dan onayla silme ve yedek anlatımı | Kod | Bitti `2026-12-27` | Yayın sonrası | Karar günlüğü |
 | Y40 | Yeni dilin maliyeti ve "kasanı Obsidian'da aç" rehberi | Kullanıcı; rehber taslağı kod | - | Yayın sonrası | Açık soru 20 |
 | Y41 | İlk açılış tanıtımı: üç kaydırılan sayfa, kasa seçiminden önce; Ayarlar → Hakkında'dan yeniden açılır | Kod | Bitti `2026-11-30` | İyi olur | kullanıcı 2026-11-30 |
+| Y42 | Başarı akışı: tamamlama titreşimi ve başarı bildirimi, gün özeti, kısalan "Günü kapat", dönüş cümlesi, ilk hedef düğmesi, Mac Bugün panelinde doğru hedef sayacı | Kod | Bitti `2026-12-29` | İyi olur | kullanıcı 2026-12-29 |
 
 | Kaynak sütunu | Anlamı |
 |---|---|
@@ -168,7 +169,7 @@ Numaralama SemVer'dir; kuralı `AGENTS.md` sürüm tablosu verir. **Varsayım:**
 
 | Tema | İçerik | Bağımlılık |
 |---|---|---|
-| Saha düzeltmeleri | Y33, Y34, Y35; ilk kullanıcı geri bildirimi | Yok |
+| Saha düzeltmeleri | Y35; ilk kullanıcı geri bildirimi | Yok |
 
 ### 1.1: Mac, Duo ve otomasyon
 
@@ -179,7 +180,6 @@ Numaralama SemVer'dir; kuralı `AGENTS.md` sürüm tablosu verir. **Varsayım:**
 | Otomasyon ve sistem | Kestirmeler eylemleri: haftayı metin olarak ver, özeti kaydet. Kişi ve konumları Spotlight'a açma; Siri için okuma eylemleri. | Yok. Kullanıcı modeli Kestirmeler'de seçer; uygulama ağ kodu taşımaz. |
 | Sesle giriş | Cihaz üstü sesle giriş | Yok |
 | Tanıma kalitesi | Sık geçen sözcüğün takma ad olması | Gerçek kasalardan örnek |
-| CI kapsamı | Y18 ve Y26 | Yok |
 
 ### 1.2 ve sonrası: Karar bekleyen temalar
 

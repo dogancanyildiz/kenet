@@ -62,6 +62,7 @@ struct GraphView: View {
             let masthead = self.masthead
             HStack(alignment: .top, spacing: 0) {
                 ScrollView {
+                    // No reading column: the manşet and controls start where the full-width canvas does.
                     VStack(alignment: .leading, spacing: 0) {
                         VStack(alignment: .leading, spacing: 0) {
                             InkScrolledMasthead(masthead)
@@ -81,7 +82,6 @@ struct GraphView: View {
                                 EmptyState("Gösterilecek düğüm yok")
                             }
                         }
-                        .inkPageColumn()
 
                         if !(model.graph.nodes.isEmpty && !model.isLoading) {
                             InkCard(padded: false) {
@@ -110,7 +110,6 @@ struct GraphView: View {
                                 .padding(.horizontal, InkSpacing.margin)
                                 .padding(.bottom, 8)
                         }
-                        .inkPageColumn()
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -125,7 +124,7 @@ struct GraphView: View {
                     .frame(width: 300)
                 #endif
             }
-            .inkPinnedMasthead(masthead)
+            .inkPinnedMasthead(masthead, columnWidth: .infinity)
             .inkPage()
             .task(
                 id: String(describing: model.filter) + today.description

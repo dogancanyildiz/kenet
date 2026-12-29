@@ -15,6 +15,8 @@ struct GoalDetailView: View {
     @State private var focusToken: Int
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.locale) private var locale
+    @Environment(ShellNavigationState.self) private var navigation: ShellNavigationState?
+    @State private var isVisible = false
     @State private var isEditing = false
     /// "Son kayıtlar" lists the newest ``recentLimit`` rows until the reader asks for all of them.
     @State private var showsAllLogs = false
@@ -87,8 +89,21 @@ struct GoalDetailView: View {
                         .padding(.horizontal, InkSpacing.margin)
 
                     if goal.kind != .milestone, showsStats(status) {
-                        statsStrip(status: status)
-                            .padding(.horizontal, InkSpacing.margin)
+                        VStack(alignment: .leading, spacing: 8) {
+                            statsStrip(status: status)
+                            if goal.period == .day,
+                                let upcoming = GoalStreakRecord.upcomingText(
+                                    goal: goal, logs: history.logs[goal.key] ?? [], status: status,
+                                    today: history.day, locale: locale)
+                            {
+                                Text(verbatim: upcoming)
+                                    .font(.ink.meta)
+                                    .foregroundStyle(Color.ink.secondaryText)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .accessibilityIdentifier("goal.upcomingStreak")
+                            }
+                        }
+                        .padding(.horizontal, InkSpacing.margin)
                     }
 
                     if let forgiven = latestForgivenDay {
@@ -150,6 +165,7 @@ struct GoalDetailView: View {
             }
         }
         .inkPinnedMasthead(masthead, insets: EdgeInsets(top: 12, leading: 0, bottom: 8, trailing: 0))
+        .successBand(store.success, below: TapTarget.minimumLength)
         .inkPage()
         .inkPageNavigationTitle(verbatim: goal.name)
         #if os(iOS)
@@ -166,6 +182,14 @@ struct GoalDetailView: View {
             guard let day = initialAmountDay, !pickedInitialDay else { return }
             pickedInitialDay = true
             await edit(day, focuses: focusesInitialDay)
+        }
+        // Only the page on screen: the same goal can be open in a hidden tab too.
+        .onAppear { isVisible = true }
+        .onDisappear { isVisible = false }
+        .onChange(of: isVisible ? navigation?.goalAmountRequest : nil, initial: true) { _, request in
+            guard request == original.id else { return }
+            navigation?.goalAmountRequest = nil
+            Task { await edit(history.day) }
         }
         .sheet(isPresented: $isEditing) {
             NavigationStack { GoalDefinitionForm(store: store, goal: goal) }

@@ -55,6 +55,7 @@ extension AccessibilityAuditExemption {
         .init(type: .dynamicType, element: .identifier("button.settings.close"), reason: Reason.barItem),
         .init(type: .dynamicType, element: .identifier("button.closeDay.close"), reason: Reason.barItem),
         .init(type: .dynamicType, element: .identifier("button.weeklyReview.cancel"), reason: Reason.barItem),
+        .init(type: .dynamicType, element: .identifier("button.search.close"), reason: Reason.barItem),
         .init(type: .dynamicType, element: .identifier("button.relation.cancel"), reason: Reason.barItem),
         .init(type: .dynamicType, element: .identifier("button.relation.save"), reason: Reason.barItem),
         // List rows: the text uses semantic text styles and grows with Dynamic Type in the AX3
@@ -157,6 +158,31 @@ extension AccessibilityAuditExemption {
         // or the value, one or the other, on every run (d5-ci-duzeltme.md).
         .init(type: .dynamicType, element: .identifierPrefix("entity.labeledRow."), reason: Reason.entityPage),
         .init(type: .dynamicType, element: .catalogKey("Graph'ta göster"), reason: Reason.entityPage),
+        // The goal card's title line is a `ViewThatFits` (one line, or the value under the name): the
+        // audit's live size change measures the branch it left. Name, chip and value grow and are read
+        // whole on the iPad at xxxLarge and AX3.
+        .init(
+            type: .dynamicType, element: .identifier("goals.row.title"), reason: Reason.goalTitle,
+            screens: ["goals"]),
+        .init(
+            type: .textClipped, element: .identifier("goals.row.title"), reason: Reason.goalTitle,
+            screens: ["goals"]),
+        // Kanban card text: the title grows until its widest word fills the narrow column, then stops
+        // (`InkWordFit`); project and date are `.footnote` text that grows and wraps
+        // (tasksScreen.kanbanAX3.png). The live size change reports one card or another.
+        .init(
+            type: .dynamicType, element: .identifier("kanban.card.title"),
+            reason: "card title grows until its widest word fits the column (tasksScreen.kanbanAX3.png)",
+            screens: ["kanban"]),
+        .init(
+            type: .dynamicType, element: .identifier("kanban.card.meta"),
+            reason: "card project and date grow (tasksScreen.kanbanAX3.png)", screens: ["kanban"]),
+        // The priority mark inside the decorative task box: it scales with the box from a 12 pt floor.
+        // The card speaks the priority as its value.
+        .init(
+            type: .dynamicType, element: .labelPattern("!!?"),
+            reason: "decorative priority mark, scaled with its box; the card's value says the priority",
+            screens: ["kanban"]),
         // MARK: textClipped
         .init(
             type: .textClipped, element: .catalogKey("Takvim ve Konum"),
@@ -170,6 +196,9 @@ extension AccessibilityAuditExemption {
         .init(
             type: .textClipped, element: .identifier("field.relation.search"),
             reason: "single-line filter field: typed text scrolls sideways, as every text field does"),
+        .init(
+            type: .textClipped, element: .identifier("field.search"),
+            reason: "single-line search field: typed text scrolls sideways, as every text field does"),
         // The entity page's byline (iPad detail column, a list cell): no line limit; it wraps and is
         // read whole at every size (entities.personDatesAX3.png; the iPad app measured at xxxLarge
         // and AX3). The audit reports it on the iPad only.
@@ -211,13 +240,25 @@ extension AccessibilityAuditExemption {
     ]
 
     /// Controls under 44 × 44 pt that ``AccessibilityAuditPolicy/assertTouchTargets(in:screen:)`` accepts.
-    static let touchTargets: [AccessibilityAuditExemption] = []
+    static let touchTargets: [AccessibilityAuditExemption] = [
+        .init(
+            type: .hitRegion, element: .systemLabel(["Legal", "Yasal"]),
+            reason: "MapKit's own attribution link (system chrome)", screens: ["map"]),
+        // iOS 26 shares the canvas height among them (29 pt each, CI run 52601177289).
+        .init(
+            type: .hitRegion, element: .identifier("graph.node"),
+            reason: "VoiceOver's list of the canvas, drawn nowhere; a finger taps the drawn node"
+                + " (GraphCanvas.minimumHitRadius)", screens: ["graph"]),
+    ]
 }
 
 private enum Reason {
     static let sectionHeader = "SectionHeader text grows at AX3 (tasksScreen.tasksAX3.png, shell.todayLandscapeAX3.png)"
     static let tasksByline = "Tasks künye grows at AX3 (tasksScreen.tasksAX3.png, largeText.tasksLandscapeAX3.png)"
     static let entityPage = "entity page text grows with Dynamic Type (entities.personDatesAX3.png)"
+    static let goalTitle =
+        "goal card title line grows whole at xxxLarge and AX3; the audit measures the branch"
+        + " ViewThatFits left"
     static let sidebarName =
         "sidebar name grows and wraps at accessibility sizes (largeText.todayLandscapeAX5.png)"
     static let emptyState = "EmptyState sentence grows with Dynamic Type (largeText.tasksLandscapeAX3.png)"

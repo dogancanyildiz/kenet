@@ -15,7 +15,7 @@ jobs:
   mac-nightly:
     name: Tam Auckland ve ölçek bütçesi
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Xcode
@@ -51,6 +51,18 @@ jobs:
           swift test --package-path Packages/Core
           --filter ScaleBudgetTests.fiveYearVaultStaysWithinOptInBudgets
           -Xswiftc -warnings-as-errors
+      # Aynı bütçe iPhone simülatöründe: aynı test, Core paketinin kendi şemasıyla. Süreler günlükteki
+      # SCALE_BUDGET satırındadır. Simülatör Mac'in işlemcisini kullanır: gerçek iPhone ölçümü değildir.
+      - name: Ölçek bütçesi, iPhone simülatörü (isteğe bağlı)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          TEST_RUNNER_SCALE_BUDGET_SECONDS: "1"
+        run: |
+          UDID=$(sh .github/scripts/pick-simulator.sh iPhone | cut -d' ' -f1)
+          cd Packages/Core
+          xcodebuild test -scheme Core-Package -destination "platform=iOS Simulator,id=$UDID,arch=arm64" -only-testing:VaultStoreTests/ScaleBudgetTests CODE_SIGNING_ALLOWED=NO
       - name: Test sonuç paketi (yalnız düşünce)
         if: failure() && steps.mac_auckland.outcome == 'failure'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

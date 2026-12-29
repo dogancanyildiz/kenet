@@ -1,6 +1,7 @@
 import Foundation
 import GoalTracking
 import Observation
+import SwiftUI
 import VaultFormat
 import VaultStore
 
@@ -52,6 +53,9 @@ final class GoalDayModel {
 
     /// Whether the goals and history answer the store's latest publish.
     var isCurrent: Bool { hasLoaded && !isLoading && loadedUpdate == store.lastUpdated }
+    /// A published index answered with no goal: false while the vault opens or the first load runs,
+    /// unchanged while a reload does.
+    var hasNoGoals: Bool { loadedUpdate != nil && goals.isEmpty }
     /// Whether this model edits the vault at `url` (a model outlives a vault switch on its screen).
     func belongs(to url: URL?) -> Bool { root == url }
     var canEdit: Bool {
@@ -191,12 +195,15 @@ final class GoalDayModel {
         // bytes stay reflected, so a second tap cannot repeat the first edit.
         let previous = logs[goal.key]
         let previousEdit = unanswered[goal.key]
-        logs[goal.key, default: []].removeAll { $0.day == day }
-        if let value { logs[goal.key, default: []].append(GoalLog(day: day, value: value)) }
+        let before = status(for: goal)
+        var edited = (previous ?? []).filter { $0.day != day }
+        if let value { edited.append(GoalLog(day: day, value: value)) }
+        withTransaction(\.completesGoal, completes(goal, with: edited)) { logs[goal.key] = edited }
         unanswered[goal.key] = UnansweredEdit()
         do {
             try await store.setGoal(on: day, key: goal.key, value: value)
             unanswered[goal.key] = UnansweredEdit(revision: currentRevision() ?? 0)
+            if root == store.vaultURL { reportSuccess(of: goal, from: before) }
         } catch {
             errorText = DayEditError.message(for: error)
             guard case VaultStoreError.indexUpdateFailed = error else {

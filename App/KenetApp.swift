@@ -90,6 +90,7 @@ struct KenetApp: App {
         _geofences = State(initialValue: geofences)
         let notifications = NotificationService(center: center)
         notifications.attach(to: store)
+        notifications.canLeavePage = { IntentNavigation.shared.canLeavePage() }
         notifications.activateAutomatically()
         _notifications = State(initialValue: notifications)
         geofences.onLockedMarkBlocked = { [weak notifications] in

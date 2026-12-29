@@ -52,6 +52,51 @@ struct TodayPageCopyTests {
             TodaySummaryCopy.parts(greeting: nil, events: 0, tasks: 0, goals: 0, locale: tr).isEmpty)
     }
 
+    @Test func theReturnSentenceKeepsTheCountsAndEndsWithAnEvent() {
+        func spoken(events: Int = 0, tasks: Int = 0, goals: Int = 0, _ locale: String = "tr_TR") -> String {
+            TodaySummaryCopy.spoken(
+                TodaySummaryCopy.parts(
+                    greeting: .afternoon, events: events, tasks: tasks, goals: goals, invites: true,
+                    locale: Locale(identifier: locale)))
+        }
+        #expect(spoken() == "İyi günler. Bugün bir satırla başla.")
+        #expect(spoken("en_US") == "Good afternoon. Start today with a single line.")
+        #expect(spoken(tasks: 6, goals: 3) == "İyi günler. Bugün bir satırla başla. Bugün 6 görev ve 3 hedef var.")
+        #expect(spoken(events: 1) == "İyi günler. Bugün 1 olay var.", "written already")
+    }
+
+    /// Today is 2026-10-03; `days` are the days with an event line.
+    @Test(arguments: [
+        ([4], true), ([3], false), ([40], true), ([], false), ([4, 0], false), ([1], false), ([-1], false),
+    ])
+    @MainActor func returnsAfterThreeEmptyDays(daysAgo: [Int], returning: Bool) async throws {
+        let context = try TaskTestContext()
+        defer { context.clean() }
+        await context.start()
+        let folder = context.file.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        for back in daysAgo {
+            let day = try #require(context.today.addingDays(-back))
+            try "## Events\n- 10:00 Yürüyüş\n".write(
+                to: folder.appendingPathComponent("\(day).md"), atomically: true, encoding: .utf8)
+        }
+        await context.store.refreshAndSettle()
+        #expect(try await context.store.isReturning(on: context.today) == returning)
+    }
+
+    /// Someone who only marks goals has not been away.
+    @Test @MainActor func aGoalMarkIsNoAbsence() async throws {
+        let context = try TaskTestContext()
+        defer { context.clean() }
+        await context.start()
+        let store = context.store
+        try await store.createGoal(name: "Okuma", period: .day, kind: .boolean, target: 1, unit: nil)
+        try await store.setGoal(on: context.today.addingDays(-9)!, key: "okuma", value: .boolean(true))
+        #expect(try await store.isReturning(on: context.today))
+        try await store.setGoal(on: context.today.addingDays(-2)!, key: "okuma", value: .boolean(true))
+        #expect(try await !store.isReturning(on: context.today))
+    }
+
     @Test func summaryFullSentenceEqualityTurkish() {
         let locale = Locale(identifier: "tr_TR")
         let three = TodaySummaryCopy.parts(

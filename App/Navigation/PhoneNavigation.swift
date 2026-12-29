@@ -88,7 +88,7 @@ struct PhoneNavigation: View {
 extension View {
     /// Both iOS shells present the same settings stack and close action.
     func phoneSettingsSheet(store: IndexStore, isPresented: Binding<Bool>) -> some View {
-        sheet(isPresented: isPresented) {
+        shellSheet(isPresented: isPresented) {
             NavigationStack {
                 PhoneSettingsView(store: store)
                     .inkSheet(

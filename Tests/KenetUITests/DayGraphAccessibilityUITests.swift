@@ -24,7 +24,9 @@ final class DayGraphAccessibilityUITests: XCTestCase {
         UITestSupport.waitForExistence(UITestSupport.element(in: app, identifier: "screen.today"))
         UITestSupport.openTab(app, identifier: "tab.days", screen: "screen.days")
         // A day row reads "<date with year>, <events>, …" in every language; the newest day comes first.
-        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "2026, ")).firstMatch
+        // A button on iPhone, a selectable list row in the split shell (iPad).
+        let row = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "2026, ")).firstMatch
         UITestSupport.waitForExistence(row)
         row.tourTap()
         UITestSupport.waitForExistence(UITestSupport.element(in: app, identifier: "screen.day"))

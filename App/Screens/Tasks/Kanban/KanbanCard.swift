@@ -94,6 +94,7 @@ struct KanbanCard: View {
                                 ? Color.ink.secondaryText : Color.ink.text
                         )
                         .modifier(InkWordFitModifier(wordWidth: wordWidth))
+                        .accessibilityIdentifier("kanban.card.title")
                     }
                     // At accessibility sizes the date goes under the project instead of being cut ("14 E…").
                     let metaLayout =
@@ -117,6 +118,7 @@ struct KanbanCard: View {
                         if model.busy.contains(row.id) { ProgressView().controlSize(.small) }
                     }
                     .font(.ink.meta)
+                    .accessibilityIdentifier("kanban.card.meta")
                     if let recurrence = row.recurrence {
                         TaskRecurrenceLabel(recurrence: recurrence)
                             .font(.ink.meta)
@@ -181,6 +183,7 @@ struct KanbanCarriedLabel: View {
     let today: CalendarDate
     @Environment(\.locale) private var locale
     @Environment(\.calendar) private var calendar
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         HStack(spacing: 3) {
@@ -190,7 +193,8 @@ struct KanbanCarriedLabel: View {
         }
         .font(.ink.meta.weight(.semibold))
         .foregroundStyle(.ink.warning)
-        .lineLimit(1)
+        // An iPad column is narrower than the label at accessibility sizes ("from Se…"): it wraps there.
+        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
         .overdueAccessibilityValue(true)
     }
 }
@@ -209,6 +213,7 @@ struct KanbanProjectChip: View {
                 .font(.ink.meta)
                 .foregroundStyle(.ink.text)
                 .lineLimit(1)
+                .accessibilityIdentifier("kanban.card.meta")
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 3)

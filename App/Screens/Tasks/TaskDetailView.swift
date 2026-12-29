@@ -312,6 +312,7 @@ private struct TaskDetailSheet: ViewModifier {
                 TaskDetailView(store: store, row: row) { path in
                     sourceDay = VaultLayout.day(ofDayPath: path)
                 }
+                .successBand(store.success)
                 .navigationDestination(item: $sourceDay) { DayView(store: store, date: $0) }
                 .inkSheet("Görev", onClose: { self.row = nil }, titleInBar: false)
             }

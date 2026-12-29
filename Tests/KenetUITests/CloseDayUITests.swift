@@ -55,12 +55,13 @@ final class CloseDayUITests: XCTestCase {
         UITestSupport.tap(
             UITestSupport.element(in: app, identifier: "button.closeDay.close"), bringing: discard)
         UITestSupport.waitForExistence(discard)
-        // A dialog drawn as a popover has no cancel button: a tap outside is its "Vazgeç".
+        // A dialog drawn as a popover has no cancel button: a tap outside is its "Vazgeç". At the left
+        // edge: on iOS 26 the popover covers the middle of the sheet's top.
         let cancel = app.buttons["Vazgeç"].firstMatch
         if cancel.exists {
             cancel.tap()
         } else {
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.45)).tap()
         }
         XCTAssertTrue(discard.waitForNonExistence(timeout: 15))
         XCTAssertTrue(UITestSupport.waitForValue("Sakin bir gün", of: field), "Vazgeç closed the flow")

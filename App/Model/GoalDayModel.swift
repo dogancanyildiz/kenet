@@ -1,6 +1,7 @@
 import Foundation
 import GoalTracking
 import Observation
+import SwiftUI
 import VaultFormat
 import VaultStore
 
@@ -191,12 +192,15 @@ final class GoalDayModel {
         // bytes stay reflected, so a second tap cannot repeat the first edit.
         let previous = logs[goal.key]
         let previousEdit = unanswered[goal.key]
-        logs[goal.key, default: []].removeAll { $0.day == day }
-        if let value { logs[goal.key, default: []].append(GoalLog(day: day, value: value)) }
+        let before = status(for: goal)
+        var edited = (previous ?? []).filter { $0.day != day }
+        if let value { edited.append(GoalLog(day: day, value: value)) }
+        withTransaction(\.marksGoal, value != nil) { logs[goal.key] = edited }
         unanswered[goal.key] = UnansweredEdit()
         do {
             try await store.setGoal(on: day, key: goal.key, value: value)
             unanswered[goal.key] = UnansweredEdit(revision: currentRevision() ?? 0)
+            if root == store.vaultURL { reportSuccess(of: goal, from: before) }
         } catch {
             errorText = DayEditError.message(for: error)
             guard case VaultStoreError.indexUpdateFailed = error else {

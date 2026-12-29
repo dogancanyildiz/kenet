@@ -315,6 +315,7 @@ private struct TaskDetailSheet: ViewModifier {
                 .navigationDestination(item: $sourceDay) { DayView(store: store, date: $0) }
                 .inkSheet("Görev", onClose: { self.row = nil }, titleInBar: false)
             }
+            .successBandInSheet(store.success)
             .inkAdaptiveSheetPresentation()
         }
     }

@@ -38,6 +38,7 @@ struct GoalRing: View {
                 // A full accent ring, not a filled disc (drawing; rings are mürdüm, no done green).
                 Circle()
                     .strokeBorder(GoalRingProgress.completeColor, lineWidth: strokeWidth)
+                    .transition(.scale(scale: 0.7).combined(with: .opacity))
             } else if isBoolean {
                 EmptyView()
             } else if clamped > 0 {
@@ -62,6 +63,10 @@ struct GoalRing: View {
             }
         }
         .frame(width: side, height: side)
+        // Once, as the person's own mark fills the ring; nothing moves on a load or a sync.
+        .transaction(value: isComplete) {
+            if $0.marksGoal { $0.animation = reduceMotion ? nil : .bouncy(duration: 0.4) }
+        }
         .accessibilityElement()
         .accessibilityLabel(Text("Hedef"))
         .accessibilityValue(Text(verbatim: accessibilityValue))

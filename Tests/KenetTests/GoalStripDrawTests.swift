@@ -72,8 +72,11 @@ struct GoalStripOrderTests {
         try #require(model.canEdit)
         let water = try #require(goals.first { $0.key == "su" })
         let amount: Double = model.value(for: water) == .number(7) ? 6 : 7
+        // Counted from before the edit: its success report computes the status the draw then keeps.
+        let before = model.statusComputations
         #expect(await model.set(water, value: .number(amount)))
-        #expect(draw(model) == 1, "only the edited goal is computed again")
+        _ = draw(model)
+        #expect(model.statusComputations - before == 1, "only the edited goal is computed again")
         #expect(model.status(for: water).progress.done == amount)
         #expect(draw(model) == 0)
     }

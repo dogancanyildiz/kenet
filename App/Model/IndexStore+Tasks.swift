@@ -63,12 +63,21 @@ extension IndexStore {
         try await performEdit(path: row.file) { writer in
             try await self.applyStatusChange(of: row, writer: writer, to: .done, completionDate: today)
         }
+        success.vibrate(completes: true)
+        guard !TaskGroups(rows: [row], on: today, isToday: true).dueByDay.isEmpty else { return }
+        // Asked on the side, so the row does not wait for a read; and asked after the write, as a
+        // recurring task's next one may be due today.
+        success.check { [weak self] in
+            guard let rows = try? await self?.computeDayTasks(on: today) else { return nil }
+            return TaskGroups(rows: rows, on: today, isToday: true).dueByDay.isEmpty ? (.lastTask, today) : nil
+        }
     }
 
     func reopenTask(_ row: TaskRow) async throws {
         try await performEdit(path: row.file) { writer in
             try await self.applyStatusChange(of: row, writer: writer, to: .todo, completionDate: nil)
         }
+        success.hide()
     }
 
     func applyStatusChange(

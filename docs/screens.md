@@ -1143,6 +1143,7 @@ Konumda koordinat, Alanlar kartında bir satırdır. Okuma ekranında harita yok
 | Düzenlenen gün | Panel bugünden başka bir günü düzenliyorsa üstünde günün satırı durur: "11 Eyl Cuma düzenleniyor"; bugün için satır yoktur. Isı haritası hücresi ya da son kayıt satırı o günü panele getirir; satıra "Bugüne dön" eklenir. Ayrı düzeltme sayfası yoktur. |
 | Düzenlenen gün: yükleme | Gün yüklenene dek alan kapalıdır; yükleme hatası bantta yazar. |
 | İstatistik şeridi | Kartta yan yana: güncel zincir ve en uzun zincir, son 30 gün yüzdesi, affedilen gün sayısı. Haftalık ve yıllık hedefte zincir ve skor yoktur. Kilometre taşında şerit yoktur. |
+| Yaklaşan eşik | Günlük hedefte istatistik kartının altında tek satır: "30 güne 2 gün" ya da "Rekoruna 2 gün". Yalnız 7, 30, 100 ya da 365 güne veya rekora en çok 3 gün kala görünür. İkisi de yakınsa yakın olan yazar. |
 | Grafik kartı | Başlık kartın içindedir; sağında özet: "Ortalama **25,2** · hedefin üstünde **78** gün". Grafiğin altında gösterge: Ulaştı, Altında, 7 gün ort., Hedef 20. Kilometre taşında grafik yoktur. |
 | Grafik: döneme göre | Günlük hedefte son 90 gün: günlük nokta, 7 günlük ortalama çizgisi, hedef çizgisi. Haftalık hedefte son 12 hafta toplamı. Yıllık hedefte 12 aylık toplam çubuğu ve altında aylık liste. Erişilebilirlik boyutu: [Büyük yazıda yerleşim](#büyük-yazıda-yerleşim). |
 | Isı haritası | Grafik kartının altında kendi kartında. Başlık döneme göre hafta sayısı söylemez. Isı haritası geleceği çizmez; bugün çerçevelidir. |
@@ -1695,6 +1696,29 @@ Widget galeride "Zincir" adıyla görünür. Widget yalnız günlük evet/hayır
 - iCloud kasasında widget içinde işaretlenen hedef hemen yapılmış görünür: halka dolar, satır sona iner, zincir bir artar. Zincir 7'nin katına varırsa zincir günü rozeti de bir artar, en çok 3. Uygulama sonraki açılışta günü yeniden okur ve kendi hesabını yazar. İşaretleme yazılamazsa (iCloud kapalı, gün dosyası henüz inmedi) widget değişmez. Cihaz kilitliyken düğme önce cihaz kilidinin açılmasını ister.
 - Uygulama kilitliyse ve dokunma uygulamayı açtıysa uygulama hedefi kilit açılınca işaretler. Kilit gecikmesi dolunca widget "Kenet'i aç" gösterir ve işaretlemez. Kilit ve gün değişimi mekaniği: [Mimari](architecture.md#widgetlar).
 - Boş durum metni: "Hedeflerini görmek için Kenet'i aç." Veri yoksa, kasa erişilemezse ya da kilit gecikmesi dolduysa görünür. Günlük hedef yoksa widget "Günlük hedef yok" der.
+
+## Başarı bildirimi
+
+**Kullanıcı bir hedefi ya da görevi bitirince uygulama ne yapar.**
+
+| Durum | Titreşim | Bildirim |
+|---|---|---|
+| Hedef tamamlandı | Başarı | Aşağıdaki sırada ilk uyan metin |
+| Hedef miktarı arttı, hedef tamamlanmadı | Hafif | Yok |
+| Görev bitti | Başarı | Günün son açık göreviyse "Bugünün görevleri bitti" |
+| Kayıt geri alındı | Yok | Görünen bildirim kalkar |
+
+| Sıra | Koşul | Metin |
+|---|---|---|
+| 1 | Günlük hedefin zinciri 7, 30, 100 ya da 365 gün oldu | "Okuma: 30 gün üst üste" |
+| 2 | Zincir en az 7 günlük eski rekoru geçti; yalnız geçtiği gün | "Okuma: en uzun zincirin, 13 gün" |
+| 3 | Bugün'ün saydığı günlük ve haftalık hedeflerin hepsi tamam | "Bugünün hedefleri tamam" |
+| 4 | Devreden, bugünkü ve bugün yazılmış tarihsiz görevlerin sonuncusu bitti | "Bugünün görevleri bitti" |
+
+- Bildirim sayfanın üstünde 4 saniye durur ve kendiliğinden kapanır. Yerleşimi kaydırmaz; dokunma altındaki öğeye geçer.
+- Aynı bildirim aynı gün bir kez çıkar. Uygulama bu bilgiyi kasaya yazmaz; yeniden açılış listeyi sıfırlar.
+- Yalnız uygulama ekranındaki başarılı yazma bildirim gösterir. Yükleme, eşitleme, Siri, widget ve konum kaydı göstermez. Geçmiş günün kaydı yalnız titreşir.
+- Görev ayrıntısı ve Günü kapat sheet'leri bildirimi kendi üstlerinde gösterir. VoiceOver metni duyurur.
 
 ## Yükleme durumları
 

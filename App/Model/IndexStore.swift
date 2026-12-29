@@ -1436,6 +1436,8 @@ final class IndexStore {
 
     /// Pending downloads and day copies of the open vault (`IndexStore+DayCopyMerge`).
     let sync = SyncState()
+    /// Haptics and the success band for writes made on this device's screens.
+    let success = SuccessFeedback()
     /// Asks iCloud for placeholders; a fake in tests.
     @ObservationIgnored private let cloudDownloader: any CloudDownloading
     @ObservationIgnored let syncPolicy: SyncPolicy

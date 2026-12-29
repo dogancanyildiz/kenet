@@ -183,6 +183,9 @@ struct CloseDayView: View {
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.ink.elevated)
+            // The audit tells a row scrolled under the bar from the bar's own buttons by this container.
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("bar.closeDay")
     }
 
     /// One line; one button per line at accessibility sizes. Not `ViewThatFits`: the same content in

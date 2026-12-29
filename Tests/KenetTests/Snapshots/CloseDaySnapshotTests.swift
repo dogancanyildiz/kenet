@@ -1,3 +1,7 @@
+import GoalTracking
+
+@testable import Kenet
+
 #if os(iOS)
     import SnapshotTesting
     import SwiftUI
@@ -26,6 +30,7 @@
             // Goals: the sample day with two daily goals still short of their targets.
             let day = step == .tasks ? snapshotDay : goalsSnapshotDay
             let probe = try await CloseDayModel.opened(store: store, today: day, step: step)
+            if step == .summary { await probe.finishEverything() }
             let rows = try await store.computeDayTasks(on: day)
             // The day page's strip model, loaded, as Today opens the flow with it.
             let strip = GoalDayModel(store: store, day: day)
@@ -87,6 +92,7 @@
             // The same sample days as the iPhone references.
             let day = CalendarDate(step == .tasks ? "2026-09-20" : "2026-09-17")!
             let probe = try await CloseDayModel.opened(store: store, today: day, step: step)
+            if step == .summary { await probe.finishEverything() }
             let rows = try await store.computeDayTasks(on: day)
             let strip = GoalDayModel(store: store, day: day)
             await strip.load()
@@ -160,3 +166,16 @@
         var isReady = false
     }
 #endif
+
+extension CloseDayModel {
+    /// The summary's reference shows a finished day: every task of the flow done, every goal met.
+    fileprivate func finishEverything() async {
+        for row in tasks { choose(.done, for: row) }
+        await apply()
+        await goals.load()
+        for goal in pendingGoals {
+            _ = await goals.set(goal, value: goal.kind == .number ? .number(goal.target) : .boolean(true))
+            await goals.load()
+        }
+    }
+}

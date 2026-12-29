@@ -17,10 +17,12 @@ final class CloseDayUITests: XCTestCase {
         }
     }
 
+    /// Opens the sheet from Today's row. The sample vault's open tasks are all behind the wall
+    /// clock, so the row is offered.
     @MainActor
-    func testEveryStepPassesAccessibilityAudit() throws {
-        // The sample vault's open tasks are all behind the wall clock, so the entry row is offered.
-        let app = UITestSupport.launchApp(vaultURL: vaultURL, quickEntryText: nil)
+    private func openCloseDay(extraArguments: [String] = []) -> XCUIApplication {
+        let app = UITestSupport.launchApp(
+            vaultURL: vaultURL, quickEntryText: nil, extraArguments: extraArguments)
         UITestSupport.waitForExistence(UITestSupport.element(in: app, identifier: "screen.today"), timeout: 30)
         let entry = UITestSupport.element(in: app, identifier: "button.closeDay")
         UITestSupport.waitForExistence(entry)
@@ -29,7 +31,43 @@ final class CloseDayUITests: XCTestCase {
         // on the capsule and no sheet opens (iOS 27.2, hit point {201, 699}).
         UITestSupport.scrollClearOfQuickEntry(entry, in: app)
         entry.tap()
+        return app
+    }
 
+    /// A sentence left in the field is asked about on "Bitir", and "Vazgeç" keeps the flow open.
+    @MainActor
+    func testAnUnwrittenSentenceIsAskedAboutBeforeClosing() throws {
+        // The dialog's buttons are found by their Turkish titles.
+        let app = openCloseDay(extraArguments: ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"])
+        let next = UITestSupport.element(in: app, identifier: "button.closeDay.next")
+        let back = UITestSupport.element(in: app, identifier: "button.closeDay.back")
+        let field = UITestSupport.element(in: app, identifier: "field.closeDay.sentence")
+        let finish = UITestSupport.element(in: app, identifier: "button.closeDay.finish")
+        UITestSupport.waitForExistence(next)
+        UITestSupport.tap(next, bringing: back)
+        UITestSupport.tap(next, bringing: field)
+        UITestSupport.type("Sakin bir gün", into: field)
+        UITestSupport.tap(next, bringing: finish)
+
+        let discard = app.buttons["At"].firstMatch
+        UITestSupport.tap(finish, bringing: discard)
+        UITestSupport.waitForExistence(discard)
+        // A dialog drawn as a popover has no cancel button: a tap outside is its "Vazgeç".
+        let cancel = app.buttons["Vazgeç"].firstMatch
+        if cancel.exists {
+            cancel.tap()
+        } else {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
+        }
+        XCTAssertTrue(discard.waitForNonExistence(timeout: 15))
+        XCTAssertTrue(finish.exists, "Vazgeç closed the flow")
+        UITestSupport.tap(back, bringing: field)
+        XCTAssertTrue(UITestSupport.waitForValue("Sakin bir gün", of: field))
+    }
+
+    @MainActor
+    func testEveryStepPassesAccessibilityAudit() throws {
+        let app = openCloseDay()
         let apply = UITestSupport.element(in: app, identifier: "button.closeDay.apply")
         UITestSupport.waitForExistence(apply)
         // No choice yet: the only write action is not available.

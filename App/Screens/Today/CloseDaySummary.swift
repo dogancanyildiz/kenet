@@ -8,7 +8,7 @@ struct CloseDaySummary {
     struct Goal: Identifiable {
         let id: String
         let name: String
-        /// Nil for a milestone, which has no chain.
+        /// Nil for a milestone and a yearly goal: a chain of years says nothing about today.
         let streak: Int?
     }
 
@@ -16,42 +16,36 @@ struct CloseDaySummary {
     let completedTasks: [TaskRow]
     let remainingTasks: Int
     let goals: [Goal]
-    /// People linked from the day's events and diary, each once, in the order they are written.
-    let people: [String]
 
     var hasFinishedWork: Bool { !completedTasks.isEmpty || !goals.isEmpty }
 
     @MainActor
-    init(presentation: TodayPresentation, day: DaySummary?, goals model: GoalDayModel, entities: [EntitySummary]) {
+    init(presentation: TodayPresentation, goals model: GoalDayModel) {
         events = presentation.eventCount
         completedTasks = presentation.completedTasksOfDay
         remainingTasks = presentation.closeDayTaskCount
         goals = model.goals.filter { Self.isFinished($0, in: model) }.map {
-            Goal(id: $0.id, name: $0.name, streak: $0.kind == .milestone ? nil : model.status(for: $0).streak)
-        }
-        let byID = InkLinkMapping.entityIndex(entities)
-        let texts = (day?.events.map(\.text) ?? []) + (day?.diary.map(\.text) ?? [])
-        var seen: Set<String> = []
-        people = texts.flatMap(\.spans).compactMap { span in
-            guard let path = span.destination, let entity = byID[path], entity.kind == "person",
-                seen.insert(path).inserted
-            else { return nil }
-            return entity.name
+            Goal(id: $0.id, name: $0.name, streak: $0.kind == .milestone || $0.period == .year ? nil : model.status(for: $0).streak)
         }
     }
 
     /// Finished by the day's own record: a weekly goal met earlier in the week, with nothing
-    /// written on this day, is complete on the strip but is not something done today.
+    /// written on this day, is complete on the strip but is not something done today. A yearly goal
+    /// counts only on the day whose record takes it to its target.
     @MainActor
     static func isFinished(_ goal: GoalDefinition, in model: GoalDayModel) -> Bool {
         let status = model.status(for: goal)
         if goal.kind == .milestone { return status.completionDate == model.day }
-        guard goal.period != .year, status.progress.isComplete else { return false }
-        return switch model.value(for: goal) {
-        case .boolean(let done): done
-        case .number(let amount): amount > 0
-        case nil: false
-        }
+        guard status.progress.isComplete else { return false }
+        let hasRecord =
+            switch model.value(for: goal) {
+            case .boolean(let done): done
+            case .number(let amount): amount > 0
+            case nil: false
+            }
+        guard hasRecord, goal.period == .year else { return hasRecord }
+        let earlier = (model.logs[goal.key] ?? []).filter { $0.day != model.day }
+        return !GoalProgress.compute(definition: goal, logs: earlier, today: model.day).progress.isComplete
     }
 }
 
@@ -60,6 +54,8 @@ struct CloseDaySummaryStep: View {
     static let visibleTaskCount = 5
 
     let summary: CloseDaySummary
+    let people: [String]
+    let writtenDays: (now: Int, before: Int)?
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -67,7 +63,7 @@ struct CloseDaySummaryStep: View {
             if summary.hasFinishedWork {
                 line("Bugün bunları yaptın.")
             } else if summary.events == 0 {
-                line("İyi geceler.")
+                line("Bugün için bu kadar.")
             }
             if !summary.completedTasks.isEmpty {
                 section(string("Görevler"), count: summary.completedTasks.count) {
@@ -94,10 +90,13 @@ struct CloseDaySummaryStep: View {
             if summary.events > 0 {
                 line("Bugün \(summary.events) olay yazdın.")
             }
-            if !summary.people.isEmpty {
+            if let writtenDays {
+                line("Bu hafta \(writtenDays.now) gün yazdın, geçen hafta aynı güne kadar \(writtenDays.before).")
+            }
+            if !people.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
                     meta(string("Anılan kişiler"))
-                    Text(verbatim: summary.people.formatted(.list(type: .and).locale(locale)))
+                    Text(verbatim: people.formatted(.list(type: .and).locale(locale)))
                         .font(.ink.content)
                         .foregroundStyle(Color.ink.text)
                 }

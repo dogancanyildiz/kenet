@@ -18,6 +18,9 @@ import GoalTracking
         @Test func goalsLight() async throws { try await run(.goals, "goalsLight") }
         @Test func diaryLight() async throws { try await run(.diary, "diaryLight") }
         @Test func summaryLight() async throws { try await run(.summary, "summaryLight") }
+        @Test func summaryAX5Light() async throws {
+            try await run(.summary, "summaryAX5Light", type: .accessibility5)
+        }
 
         private func run(
             _ step: CloseDayStep, _ name: String, scheme: SnapshotColorScheme = .light,

@@ -1,6 +1,7 @@
 import Foundation
 import GoalTracking
 import Observation
+import Summaries
 import VaultFormat
 import VaultStore
 
@@ -32,7 +33,8 @@ enum CloseDayChoice: Hashable, Sendable {
 enum CloseDayEntry {
     /// "Günü kapat": something is still open.
     case closeDay
-    /// "Gün tamam": nothing is open and something was finished today.
+    /// "Gün tamam": no task or daily goal is open and something was finished today. A missing diary
+    /// entry does not hold it back; the summary's "Geri" leads to the diary step.
     case dayDone
 
     var step: CloseDayStep { self == .dayDone ? .summary : .tasks }
@@ -49,12 +51,14 @@ enum CloseDayEntry {
         isToday: Bool, presentation: TodayPresentation, day: DaySummary, goals: GoalDayModel
     ) -> CloseDayEntry? {
         guard isToday, goals.hasLoaded else { return nil }
-        if isOffered(isToday: isToday, presentation: presentation, hasDiary: hasDiary(day)) { return .closeDay }
-        guard goals.goals.allSatisfy({ $0.period != .day || goals.status(for: $0).progress.isComplete }),
+        if isOffered(isToday: isToday, presentation: presentation, hasDiary: true) { return .closeDay }
+        if goals.goals.allSatisfy({ $0.period != .day || goals.status(for: $0).progress.isComplete }),
             presentation.completedTaskCount > 0
                 || goals.goals.contains(where: { CloseDaySummary.isFinished($0, in: goals) })
-        else { return nil }
-        return .dayDone
+        {
+            return .dayDone
+        }
+        return hasDiary(day) ? nil : .closeDay
     }
 
     /// Only on Today, while a task the flow lists or a daily goal is still open, or while today
@@ -143,6 +147,10 @@ final class CloseDayModel {
     /// Steps of this opening. Empty task and goal steps are omitted; the others stay.
     let steps: [CloseDayStep]
     private(set) var step: CloseDayStep
+    /// Opened from "Gün tamam": the sheet carries that name and counts no steps.
+    let opensOnSummary: Bool
+    /// Turns true once per opening, when the user first walks to the summary (its haptic).
+    private(set) var hasReachedSummary = false
     private(set) var report: CloseDayReport?
     private(set) var isApplying = false
     /// The sentence waiting to be appended. A paste may contain line breaks; they are kept.
@@ -159,6 +167,8 @@ final class CloseDayModel {
     private var rows: [TaskRow]
     /// The day's events and diary, refreshed with `rows`; nil until known.
     private(set) var day: DaySummary?
+    /// The opened day's week, asked for by the summary step alone.
+    private(set) var week: PeriodSummary?
 
     /// - Parameters:
     ///   - tasks: the day's rows as Today drew them; the steps are decided from them.
@@ -191,6 +201,7 @@ final class CloseDayModel {
         included += [.diary, .summary]
         steps = included
         self.step = included.contains(step) ? step : included[0]
+        opensOnSummary = step == .summary
     }
 
     /// Carried-over tasks, today's tasks and undated tasks written today; closed ones are gone.
@@ -209,8 +220,31 @@ final class CloseDayModel {
             day: day ?? DaySummary(empty: today), groups: TaskGroups(rows: rows, on: today, isToday: true),
             goals: [], goalStatuses: [:], goalStatusesDay: nil, today: today, locale: locale, calendar: calendar,
             completedTasks: rows.filter(\.isClosed))
-        return CloseDaySummary(
-            presentation: presentation, day: day, goals: goals, entities: store.content.entities)
+        return CloseDaySummary(presentation: presentation, goals: goals)
+    }
+
+    /// People linked from the day's events and diary, each once, in the order they are written.
+    func people() -> [String] {
+        let byID = InkLinkMapping.entityIndex(store.content.entities)
+        let texts = (day?.events.map(\.text) ?? []) + (day?.diary.map(\.text) ?? [])
+        var seen: Set<String> = []
+        return texts.flatMap(\.spans).compactMap { span in
+            guard let path = span.destination, let entity = byID[path], entity.kind == "person",
+                seen.insert(path).inserted
+            else { return nil }
+            return entity.name
+        }
+    }
+
+    func loadWeek() async {
+        if let loaded = try? await store.periodSummary(.week, containing: today, today: today) { week = loaded }
+    }
+
+    /// Written days of the running week and of the week before up to the same weekday, as
+    /// Summaries counts them. Nil unless this week is ahead of a week that has records.
+    var writtenDaysAhead: (now: Int, before: Int)? {
+        guard let week, week.previous.writtenDays > 0, week.change.writtenDays > 0 else { return nil }
+        return (week.counts.writtenDays, week.previous.writtenDays)
     }
 
     /// Today's open rows except those due later: their due day is already chosen, and Yarına
@@ -257,6 +291,7 @@ final class CloseDayModel {
     func advance() {
         guard let index = steps.firstIndex(of: step), index + 1 < steps.count else { return }
         step = steps[index + 1]
+        if step == .summary { hasReachedSummary = true }
     }
 
     func back() {
@@ -287,6 +322,15 @@ final class CloseDayModel {
             // Nothing was written; the sentence stays for another try.
             diaryError = Self.diaryMessage(for: error)
         }
+    }
+
+    /// "Yaz" on the question asked while closing. True when the sheet can close; otherwise the diary
+    /// step is shown, where the error stands and the field still holds an unwritten sentence.
+    func writeSentenceToClose() async -> Bool {
+        await writeSentence()
+        if diaryError == nil, !hasUnwrittenSentence { return true }
+        step = .diary
+        return false
     }
 
     /// The sentence is the user's; a refusal names the file, not the text that was typed.

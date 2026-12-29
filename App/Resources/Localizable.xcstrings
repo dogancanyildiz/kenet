@@ -7126,6 +7126,22 @@
         }
       }
     },
+    "Bu hafta %lld gün yazdın, geçen hafta aynı güne kadar %lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You wrote on %1$lld days this week, and %2$lld by this day last week."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hafta %1$lld gün yazdın, geçen hafta aynı güne kadar %2$lld."
+          }
+        }
+      }
+    },
     "Bugün" : {
       "localizations" : {
         "en" : {
@@ -7276,6 +7292,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bugün için açık görev yok."
+          }
+        }
+      }
+    },
+    "Bugün için bu kadar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That’s all for today."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün için bu kadar."
           }
         }
       }
@@ -10322,22 +10354,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Günlüğünün kilidini açmak için kimliğini doğrula."
-          }
-        }
-      }
-    },
-    "İyi geceler." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Good night."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İyi geceler."
           }
         }
       }

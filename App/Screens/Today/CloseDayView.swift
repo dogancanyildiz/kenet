@@ -44,7 +44,8 @@ struct CloseDayView: View {
 
     var body: some View {
         InkSheetScaffold(
-            "Günü kapat", byline: stepText, closeIdentifier: "button.closeDay.close",
+            model.opensOnSummary ? "Gün tamam" : "Günü kapat",
+            byline: model.opensOnSummary ? nil : stepText, closeIdentifier: "button.closeDay.close",
             // The report of a write in flight is still to come: the sheet stays until it shows.
             onClose: requestClose
         ) {
@@ -56,7 +57,11 @@ struct CloseDayView: View {
                 case .tasks: tasksStep
                 case .goals: goalsStep
                 case .diary: diaryStep
-                case .summary: CloseDaySummaryStep(summary: summary)
+                case .summary:
+                    CloseDaySummaryStep(
+                        summary: summary, people: model.people(), writtenDays: model.writtenDaysAhead
+                    )
+                    .task(id: model.store.lastUpdated) { await model.loadWeek() }
                 }
             }
         }
@@ -76,15 +81,20 @@ struct CloseDayView: View {
         .disabled(!model.canClose)
         .interactiveDismissDisabled(!model.canClose || model.hasUnwrittenSentence)
         .confirmationDialog("Kaydedilmemiş değişiklikler", isPresented: $leavePrompt) {
+            Button("Yaz") { Task { if await model.writeSentenceToClose() { dismiss() } } }
+                .disabled(!model.canWriteSentence)
             Button("At", role: .destructive) { dismiss() }
             Button("Vazgeç", role: .cancel) {}
         } message: {
             Text("Yazdığın cümle günlüğe eklenmedi.")
         }
-        .sensoryFeedback(.success, trigger: model.step) { _, step in
-            step == .summary && model.summary(locale: locale).hasFinishedWork
+        .sensoryFeedback(.success, trigger: model.hasReachedSummary) { _, _ in
+            model.summary(locale: locale).hasFinishedWork
         }
-        .preference(key: GoalsStripReadyKey.self, value: model.goals.hasLoaded && !model.goals.isLoading && model.day != nil)
+        .preference(
+            key: GoalsStripReadyKey.self,
+            value: model.goals.hasLoaded && !model.goals.isLoading && model.day != nil
+                && (model.step != .summary || model.week != nil))
         .task(id: model.store.lastUpdated) { await model.goals.load() }
         .task(id: model.store.lastUpdated) { await model.loadDay() }
         // The page changes under the same title: VoiceOver starts over and reads the new step.
@@ -155,14 +165,20 @@ struct CloseDayView: View {
     }
 
     private func bottomBar(@ViewBuilder _ buttons: () -> some View) -> some View {
-        HStack(spacing: InkSpacing.section) {
-            buttons()
-            Spacer(minLength: 0)
+        buttonRow(buttons)
+            .padding(.horizontal, InkSpacing.margin)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.ink.elevated)
+    }
+
+    /// One line, or one button per line when accessibility sizes leave no room for it.
+    private func buttonRow(@ViewBuilder _ buttons: () -> some View) -> some View {
+        let buttons = buttons()
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: InkSpacing.section) { buttons }
+            VStack(alignment: .leading, spacing: InkSpacing.row) { buttons }
         }
-        .padding(.horizontal, InkSpacing.margin)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity)
-        .background(Color.ink.elevated)
     }
 
     // MARK: - Tasks
@@ -272,11 +288,7 @@ struct CloseDayView: View {
                 InfoBand(kind: .error, verbatim: error)
             }
         }
-        // Three buttons do not fit one line at accessibility sizes.
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: InkSpacing.section) { diaryButtons }
-            VStack(alignment: .leading, spacing: InkSpacing.row) { diaryButtons }
-        }
+        buttonRow { diaryButtons }
     }
 
     @ViewBuilder private var diaryButtons: some View {

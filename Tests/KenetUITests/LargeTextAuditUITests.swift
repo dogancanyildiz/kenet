@@ -1,6 +1,6 @@
 import XCTest
 
-/// Clipped text on the main phone screens at an accessibility text size (AX3), where the other audits
+/// Clipped text on the main phone and iPad screens at an accessibility text size (AX3), where the other audits
 /// run at the default size. Only `.textClipped` runs: the other types do not depend on the size.
 final class LargeTextAuditUITests: XCTestCase {
     private var vaultURL: URL!
@@ -62,6 +62,8 @@ final class LargeTextAuditUITests: XCTestCase {
 
     @MainActor
     private func audit(_ app: XCUIApplication, screen: String) throws {
-        try AccessibilityAuditPolicy.auditClippedText(app, screen: "\(screen)AX3")
+        // The iPad's own name: an exemption for the split shell does not loosen the phone's run.
+        let device = UIDevice.current.userInterfaceIdiom == .pad ? "Pad" : ""
+        try AccessibilityAuditPolicy.auditClippedText(app, screen: "\(screen)\(device)AX3")
     }
 }

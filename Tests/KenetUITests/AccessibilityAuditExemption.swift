@@ -229,7 +229,31 @@ extension AccessibilityAuditExemption {
         .init(
             type: .textClipped, element: .identifier("field.quickEntry"),
             reason: "the placeholder ends in a written \"…\" (\"Gününden bir an…\") and is drawn whole",
-            screens: ["todayAX3"]),
+            screens: ["todayAX3", "todayPadAX3"]),
+        // iPad only (`…PadAX3`, LargeTextAuditUITests): the audit names these on the split shell, yet
+        // each is drawn whole in the audit's own screenshots at AX3 and in captures at AX5
+        // (iPad Pro 13", 2026-12-29). They have room to spare or wrap; the phone run stays strict.
+        // Sidebar: one row or another between runs ("People", then "Today"), never the same set;
+        // the names wrap and are whole in largeText.todayLandscapeAX5.png too.
+        .init(
+            type: .textClipped, element: .identifierPrefix("sidebar."), reason: Reason.padDrawnWhole,
+            screens: [
+                "todayPadAX3", "daysPadAX3", "tasksPadAX3", "entitiesPadAX3", "personPadAX3", "kanbanPadAX3",
+            ]),
+        .init(
+            type: .textClipped, element: .identifierPrefix("tasks.projectCard."), reason: Reason.padDrawnWhole,
+            screens: ["tasksPadAX3"]),
+        .init(
+            type: .textClipped, element: .identifierPrefix("kanban.card."), reason: Reason.padDrawnWhole,
+            screens: ["kanbanPadAX3"]),
+        .init(
+            type: .textClipped, element: .catalogKey("Devam"), reason: Reason.padDrawnWhole,
+            screens: ["kanbanPadAX3"]),
+        // The month between the arrows of the iPad's Günlük column, in English ("December"): the
+        // text keeps its full size for the audit and is drawn smaller (`InkWordFit`).
+        .init(
+            type: .textClipped, element: .identifier("days.calendar.month"), reason: Reason.padDrawnWhole,
+            screens: ["todayPadAX3", "daysPadAX3"]),
         // MARK: hitRegion
         .init(
             type: .hitRegion, element: .systemLabel(["Hide Sidebar", "Kenar Çubuğunu Gizle", "Kenar çubuğunu gizle"]),
@@ -262,6 +286,7 @@ private enum Reason {
     static let sidebarName =
         "sidebar name grows and wraps at accessibility sizes (largeText.todayLandscapeAX5.png)"
     static let emptyState = "EmptyState sentence grows with Dynamic Type (largeText.tasksLandscapeAX3.png)"
+    static let padDrawnWhole = "iPad split shell: drawn whole at AX3 and AX5 on screen; the audit disagrees"
     static let barItem =
         "sheet toolbar word in the system bar, which keeps bar-item text at a fixed size"
         + " (component.sheetReadingAX3.png)"

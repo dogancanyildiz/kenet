@@ -178,6 +178,8 @@ Uygulama açılışta Bugün ekranını gösterir. Bölüm 2–9 kartlarda durur
 | Mac: saatli görev kartı | Kartta tamamlama kutusu vardır. Kutuya tıklama görevi gün ekranındaki görev satırı gibi tamamlar; kartın geri kalanı düzenleyiciyi açar. Bugün tamamlanan görev çizelgede tamamlanmış görünümle kalır. |
 | Mac: saatsiz kayıtlar | Saatsiz görevler ve olaylar çizelgenin altında, gün ekranının Görevler ve Olaylar bölümlerindedir. Saatli kayıtlar yalnız çizelgede durur. |
 | Mac: Bugün sağ paneli | Ayrıntı sütununun sağında "Bugün" paneli durur. İçinde sıradaki olay büyük saatle, Hedefler ve en çok 2 devreden görev durur. Ardından "N devreden daha", Bu gün geçmişte ve "Günü kapat" ya da "Gün tamam" gelir. Bağlananlar da bu paneldedir. |
+| Mac: panelde hedef | Hedefin adına tıklama ayrıntıyı açar. Satırın sağındaki artı hedefi işaretler ya da 1 artırır. Hedefi `20`'den büyük sayı hedefinde kalem durur ve ayrıntıyı miktar alanı odaklı açar. İşaretli hedefte "✓" durur; işareti gün ekranındaki kart kaldırır. |
+| Mac: panelde devreden görev | Satırın kutusuna tıklama görevi gün ekranındaki görev satırı gibi tamamlar. |
 | Mac: dar ayrıntı sütunu | Sayfa ve panel sütuna sığmazsa panel kapanır; bölümler zaman çizelgesinin altına iner. Eşik `design.md` boşluk tablosundadır. |
 
 #### Gün başlığı

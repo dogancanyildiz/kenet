@@ -546,11 +546,13 @@ struct DayView: View {
             return TodayDeskPanelSections(
                 store: store, plan: deskPlan, day: date, goals: goals?.goals ?? [],
                 statuses: goals.map { goalModel.shownStatuses($0.statuses) } ?? [:],
+                goalModel: goalModel, tasksModel: tasksModel,
                 onThisDay: onThisDay,
                 closeDayLabel: closeDay.map { deskCloseDayLabel($0, presented: presented) },
                 closeDaySymbol: closeDay == .dayDone ? "checkmark.circle.fill" : "moon.fill",
                 onCloseDay: { if let closeDay { closeDayRoute = CloseDayRoute(step: closeDay.step) } },
                 onOpenGoal: { goalDestination = GoalDetailRoute(goal: $0) },
+                onEnterAmount: { goalDestination = GoalDetailRoute(goal: $0, focusesAmount: true) },
                 sections: TodayDeskPlan.panelSections(isFolded: isFolded),
                 showsHeader: !isFolded)
         }

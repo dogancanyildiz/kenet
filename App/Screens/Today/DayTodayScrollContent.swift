@@ -55,6 +55,16 @@ extension DayView {
             )
             .id(GoalStripIdentity.key(day: date, vaultPath: store.vaultURL?.path))
 
+            if isToday, goalModel.hasNoGoals, store.canAddEvent {
+                Button {
+                    showsGoalCreation = true
+                } label: {
+                    Text("İlk hedefini ekle").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(InkSecondaryButtonStyle())
+                .accessibilityIdentifier("button.firstGoal")
+            }
+
             DayTasksView(
                 store: store, date: date, isToday: isToday, model: tasksModel,
                 presentation: presented, entityIndex: entitiesByID,

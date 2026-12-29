@@ -50,6 +50,7 @@ struct DayView: View {
     /// A goal page pushed from the strip, on this page's stack (the Today tab's on iPhone, the
     /// detail column's on the Mac).
     @State var goalDestination: GoalDetailRoute?
+    @State var showsGoalCreation = false
     /// Whether the day's own graph has a node besides the day, as of the day it was queried for.
     @State var dayGraph: (date: CalendarDate, isOffered: Bool)?
     @State var showsDayGraph = false
@@ -344,6 +345,9 @@ struct DayView: View {
         }
         .onAppear { isVisible = true }
         .onDisappear { isVisible = false }
+        .sheet(isPresented: $showsGoalCreation) {
+            NavigationStack { GoalCreationView(store: store) }
+        }
         .sheet(isPresented: diaryPresented) {
             NavigationStack { DiaryView(store: store, date: date) }
         }

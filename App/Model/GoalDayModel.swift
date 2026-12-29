@@ -52,6 +52,9 @@ final class GoalDayModel {
 
     /// Whether the goals and history answer the store's latest publish.
     var isCurrent: Bool { hasLoaded && !isLoading && loadedUpdate == store.lastUpdated }
+    /// A published index answered with no goal: false while the vault opens or the first load runs,
+    /// unchanged while a reload does.
+    var hasNoGoals: Bool { loadedUpdate != nil && goals.isEmpty }
     /// Whether this model edits the vault at `url` (a model outlives a vault switch on its screen).
     func belongs(to url: URL?) -> Bool { root == url }
     var canEdit: Bool {

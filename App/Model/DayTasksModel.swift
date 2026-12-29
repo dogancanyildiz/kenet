@@ -15,9 +15,11 @@ final class DayTasksModel {
     let day: CalendarDate
     let isToday: Bool
     private(set) var completing: Set<String> = []
-    private(set) var completed: Set<String> = []
+    private var completedIDs: Set<String> = []
     private(set) var errorText: String?
     private var retained: [TaskRow] = []
+    /// Per retained row, how many closed copies of it the page had before its completion.
+    private var closedCopiesBefore: [String: Int] = [:]
     private var retainedRoot: URL?
     /// The day's candidate rows (``IndexStore/computeDayTasks(on:)``), nil until the first answer;
     /// a reload keeps the previous rows until then.
@@ -58,10 +60,30 @@ final class DayTasksModel {
         }
     }
 
+    /// Just completed rows drawn checked until their fade ends.
+    var completed: Set<String> { completedIDs.subtracting(retained.filter(isReplaced).map(\.id)) }
+
+    /// Rows without a `^id` are known by their line: the next instance of a recurring task takes the
+    /// line, so the old one is a second row beside its own closed copy.
+    private func isReplaced(_ row: TaskRow) -> Bool {
+        closedCopies(of: row) > closedCopiesBefore[row.id] ?? 0
+    }
+
+    /// Loaded closed rows with `row`'s file, text and due day, on another line than it or any other
+    /// row being completed.
+    private func closedCopies(of row: TaskRow) -> Int {
+        (rows ?? []).filter { loaded in
+            loaded.isClosed && loaded.file == row.file
+                && loaded.sourceText == row.sourceText && loaded.due == row.due
+                && !retained.contains { $0.id == loaded.id }
+        }.count
+    }
+
     private var mergedRows: [TaskRow] {
         var rows = self.rows ?? []
         if retainedRoot == store.vaultURL {
             let ids = Set(rows.map(\.id))
+            let retained = retained.filter { !isReplaced($0) }
             rows += retained.filter { !ids.contains($0.id) }
             // Closed source rows need the open pre-write row for the brief fade on Today.
             for row in retained {
@@ -81,10 +103,12 @@ final class DayTasksModel {
         completing.insert(row.id)
         retainedRoot = root
         retained.append(row)
+        closedCopiesBefore[row.id] = closedCopies(of: row)
         defer {
             completing.remove(row.id)
             retained.removeAll { $0.id == row.id }
-            completed.remove(row.id)
+            closedCopiesBefore[row.id] = nil
+            completedIDs.remove(row.id)
         }
         var saved = false
         do {
@@ -97,7 +121,7 @@ final class DayTasksModel {
             errorText = DayEditError.message(for: error)
         }
         if saved && root == store.vaultURL {
-            completed.insert(row.id)
+            completedIDs.insert(row.id)
             try? await Task.sleep(for: .milliseconds(700))
         }
         return saved

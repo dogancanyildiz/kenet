@@ -98,7 +98,8 @@ struct CloseDayView: View {
         .preference(
             key: GoalsStripReadyKey.self,
             value: model.goals.hasLoaded && !model.goals.isLoading && model.day != nil
-                && (model.step != .summary || model.week != nil))
+                && (model.step != .summary || model.week != nil)
+        )
         .task(id: model.store.lastUpdated) { await model.goals.load() }
         .task(id: model.store.lastUpdated) { await model.loadDay() }
         // The page changes under the same title: VoiceOver starts over and reads the new step.

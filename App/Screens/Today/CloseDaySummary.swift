@@ -25,7 +25,9 @@ struct CloseDaySummary {
         completedTasks = presentation.completedTasksOfDay
         remainingTasks = presentation.closeDayTaskCount
         goals = model.goals.filter { Self.isFinished($0, in: model) }.map {
-            Goal(id: $0.id, name: $0.name, streak: $0.kind == .milestone || $0.period == .year ? nil : model.status(for: $0).streak)
+            Goal(
+                id: $0.id, name: $0.name,
+                streak: $0.kind == .milestone || $0.period == .year ? nil : model.status(for: $0).streak)
         }
     }
 

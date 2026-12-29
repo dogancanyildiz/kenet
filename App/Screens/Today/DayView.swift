@@ -50,6 +50,7 @@ struct DayView: View {
     /// A goal page pushed from the strip, on this page's stack (the Today tab's on iPhone, the
     /// detail column's on the Mac).
     @State var goalDestination: GoalDetailRoute?
+    @State var showsGoalCreation = false
     /// Whether the day's own graph has a node besides the day, as of the day it was queried for.
     @State var dayGraph: (date: CalendarDate, isOffered: Bool)?
     @State var showsDayGraph = false
@@ -325,6 +326,8 @@ struct DayView: View {
                 store: store, goal: route.goal, day: LocalDay.today(at: clockNow()),
                 focusesAmount: route.focusesAmount, amountDay: route.amountDay
             )
+            // Another goal over an open page is a new page (the chain widget).
+            .id(route)
             .modifier(DayBackTitle(title: isToday ? nil : backTitle))
         }
         .navigationDestination(item: $weekDestination) { day in
@@ -344,6 +347,9 @@ struct DayView: View {
         }
         .onAppear { isVisible = true }
         .onDisappear { isVisible = false }
+        .sheet(isPresented: $showsGoalCreation) {
+            NavigationStack { GoalCreationView(store: store) }
+        }
         .sheet(isPresented: diaryPresented) {
             NavigationStack { DiaryView(store: store, date: date) }
         }
@@ -356,6 +362,7 @@ struct DayView: View {
             }
             .inkAdaptiveFormPresentation()
         }
+        .onChange(of: intentNavigation?.goalRequest, initial: true) { openRequestedGoal() }
         .onChange(of: notifications.navigationRequest?.id, initial: true) { openCloseDayFromReminder() }
         .onChange(of: store.lastUpdated == nil) { openCloseDayFromReminder() }
         .onChange(of: tasksModel.isCurrent) { openCloseDayFromReminder() }
@@ -500,6 +507,17 @@ struct DayView: View {
         closeDayRoute = CloseDayRoute(step: .diary)
     }
 
+    /// The chain widget's number goal: its page over Today, whatever page was there, with the amount
+    /// focused through the shell so that the page already open takes it too.
+    private func openRequestedGoal() {
+        guard isToday, intentNavigation?.goalRequest != nil, let goal = intentNavigation?.takeGoal() else { return }
+        weekDestination = nil
+        chipEntityDestination = nil
+        showsDayGraph = false
+        navigation?.goalAmountRequest = goal.id
+        goalDestination = GoalDetailRoute(goal: goal, focusesAmount: navigation == nil)
+    }
+
     /// The back item of a page pushed from this past day: "17 Eyl" (drawing).
     private var backTitle: String {
         DayBackLabel.text(
@@ -552,11 +570,13 @@ struct DayView: View {
             return TodayDeskPanelSections(
                 store: store, plan: deskPlan, day: date, goals: goals?.goals ?? [],
                 statuses: goals.map { goalModel.shownStatuses($0.statuses) } ?? [:],
+                goalModel: goalModel, tasksModel: tasksModel,
                 onThisDay: onThisDay,
                 closeDayLabel: closeDay.map { deskCloseDayLabel($0, presented: presented) },
                 closeDaySymbol: closeDay == .dayDone ? "checkmark.circle.fill" : "moon.fill",
                 onCloseDay: { if let closeDay { closeDayRoute = CloseDayRoute(step: closeDay.step) } },
                 onOpenGoal: { goalDestination = GoalDetailRoute(goal: $0) },
+                onEnterAmount: { goalDestination = GoalDetailRoute(goal: $0, focusesAmount: true) },
                 sections: TodayDeskPlan.panelSections(isFolded: isFolded),
                 showsHeader: !isFolded)
         }

@@ -15,6 +15,7 @@ struct GoalDetailView: View {
     @State private var focusToken: Int
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.locale) private var locale
+    @Environment(ShellNavigationState.self) private var navigation: ShellNavigationState?
     @State private var isEditing = false
     /// "Son kayıtlar" lists the newest ``recentLimit`` rows until the reader asks for all of them.
     @State private var showsAllLogs = false
@@ -180,6 +181,11 @@ struct GoalDetailView: View {
             guard let day = initialAmountDay, !pickedInitialDay else { return }
             pickedInitialDay = true
             await edit(day, focuses: focusesInitialDay)
+        }
+        .onChange(of: navigation?.goalAmountRequest, initial: true) { _, request in
+            guard request == original.id else { return }
+            navigation?.goalAmountRequest = nil
+            Task { await edit(history.day) }
         }
         .sheet(isPresented: $isEditing) {
             NavigationStack { GoalDefinitionForm(store: store, goal: goal) }

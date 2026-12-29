@@ -21206,6 +21206,22 @@
         }
       }
     },
+    "İlk hedefini ekle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your first goal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk hedefini ekle"
+          }
+        }
+      }
+    },
     "İlk kez: %@" : {
       "localizations" : {
         "en" : {

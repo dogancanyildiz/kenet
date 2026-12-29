@@ -161,11 +161,12 @@ struct WidgetSnapshot: Codable, Equatable, Sendable {
     /// The App Intent identifier of the goal `key` in the vault `vaultID` (`IntentGoal.id`).
     static func intentID(vaultID: String, key: String) -> String { vaultID + ":" + key }
 
-    /// What a tap on `goal` asks the app for: an open yes/no goal is marked; a done goal and a
-    /// number goal (its amount is entered in the app) open Today.
+    /// What a tap on `goal` asks the app for: an open yes/no goal is marked, a number goal opens on
+    /// its amount, a done yes/no goal opens Today.
     static func link(for goal: Goal, vaultID: String) -> WidgetLink {
-        guard goal.isPending, goal.kind == .boolean else { return .today }
-        return .markGoal(id: intentID(vaultID: vaultID, key: goal.key))
+        let id = intentID(vaultID: vaultID, key: goal.key)
+        if goal.kind == .number { return .openGoal(id: id) }
+        return goal.isPending ? .markGoal(id: id) : .today
     }
 
     /// What a tap on `goal` does in the widget: an open yes/no goal of an iCloud vault is marked

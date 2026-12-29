@@ -163,7 +163,8 @@ struct GoalAmountPanel: View {
             }
         }
         .onChange(of: locale, initial: true) { _, locale in editor.locale = locale }
-        .onChange(of: editor.dayValue) { _, _ in editor.refresh() }
+        // The record, not its amount: "0" written elsewhere turns the placeholder into a value.
+        .onChange(of: model.value(for: editor.goal)) { _, _ in editor.refresh() }
         .onChange(of: model.hasLoaded) { _, _ in editor.refresh() }
         .onChange(of: focused) { _, isFocused in
             if !isFocused { Task { await commit() } }
@@ -257,17 +258,20 @@ struct GoalAmountPanel: View {
             .hidden()
             .accessibilityHidden(true)
             .overlay(alignment: .leading) {
-                TextField("Miktar", text: $editor.text)
-                    .textFieldStyle(.plain)
-                    .font(amountFont)
-                    .foregroundStyle(Color.ink.text)
-                    #if os(iOS)
-                        .keyboardType(.decimalPad)
-                    #endif
-                    .focused($focused)
-                    .onSubmit { focused = false }
-                    .accessibilityLabel(Text(verbatim: fieldLabel))
-                    .accessibilityIdentifier("field.goal.amount")
+                TextField(
+                    "Miktar", text: $editor.text,
+                    prompt: Text(verbatim: "0").foregroundStyle(Color.ink.secondaryText)
+                )
+                .textFieldStyle(.plain)
+                .font(amountFont)
+                .foregroundStyle(Color.ink.text)
+                #if os(iOS)
+                    .keyboardType(.decimalPad)
+                #endif
+                .focused($focused)
+                .onSubmit { focused = false }
+                .accessibilityLabel(Text(verbatim: fieldLabel))
+                .accessibilityIdentifier("field.goal.amount")
             }
             .frame(minWidth: TapTarget.minimumLength, minHeight: TapTarget.minimumLength, alignment: .leading)
             .padding(.horizontal, 10)

@@ -10,12 +10,17 @@ import VaultFormat
         let plan: TodayDeskPlan
         let day: CalendarDate
         let goals: [GoalDefinition]
+        /// By goal key (``TodayPresentation/goalStatuses(_:)``), not by file.
         let statuses: [String: GoalStatus]
+        /// The page's own editing models: the panel writes through them, like the page's rows.
+        let goalModel: GoalDayModel
+        let tasksModel: DayTasksModel
         let onThisDay: OnThisDay?
         let closeDayLabel: String?
         let closeDaySymbol: String
         let onCloseDay: () -> Void
         let onOpenGoal: (GoalDefinition) -> Void
+        let onEnterAmount: (GoalDefinition) -> Void
         /// Blocks to draw, in order (``TodayDeskPlan/panelSections(isFolded:)``); each still hides
         /// when it has nothing to show.
         var sections: [TodayDeskPlan.PanelSection] = TodayDeskPlan.PanelSection.allCases
@@ -24,6 +29,9 @@ import VaultFormat
 
         @Environment(\.locale) private var locale
         @Environment(\.calendar) private var calendar
+        @Environment(GeofenceService.self) private var geofences: GeofenceService?
+        /// The strip's "+" size.
+        @ScaledMetric(relativeTo: .body) private var markSide: CGFloat = 30
 
         var body: some View {
             VStack(alignment: .leading, spacing: InkSpacing.section) {
@@ -121,7 +129,7 @@ import VaultFormat
         }
 
         private var goalsSection: some View {
-            let done = goals.filter { statuses[$0.id]?.progress.isComplete == true }.count
+            let done = goals.filter { statuses[$0.key]?.progress.isComplete == true }.count
             return VStack(alignment: .leading, spacing: InkSpacing.row) {
                 SectionHeader(
                     title: PresentationLocalization.string(localized: "Hedefler", locale: locale),
@@ -129,36 +137,90 @@ import VaultFormat
                 InkCard(padded: false) {
                     ForEach(Array(goals.enumerated()), id: \.element.id) { index, goal in
                         if index > 0 { InkCardDivider() }
-                        Button {
-                            onOpenGoal(goal)
-                        } label: {
-                            HStack(spacing: 10) {
-                                GoalRing(
-                                    progress: statuses[goal.id]?.progress.fraction ?? 0,
-                                    diameter: 24)
-                                Text(verbatim: goal.name)
-                                    .font(.ink.content)
-                                    .foregroundStyle(Color.ink.text)
-                                    .lineLimit(1)
-                                Spacer(minLength: 0)
-                                if let status = statuses[goal.id],
-                                    let value = GoalRowPresentation.valueText(
-                                        goal: goal, status: status, locale: locale)
-                                {
-                                    Text(verbatim: value)
-                                        .font(.ink.meta)
-                                        .foregroundStyle(Color.ink.secondaryText)
+                        // Side by side: a second click on the mark never lands on the open button.
+                        HStack(spacing: 10) {
+                            Button {
+                                onOpenGoal(goal)
+                            } label: {
+                                HStack(spacing: 10) {
+                                    GoalRing(
+                                        progress: statuses[goal.key]?.progress.fraction ?? 0,
+                                        diameter: 24)
+                                    Text(verbatim: goal.name)
+                                        .font(.ink.content)
+                                        .foregroundStyle(Color.ink.text)
+                                        .lineLimit(1)
+                                    Spacer(minLength: 0)
+                                    if let status = statuses[goal.key],
+                                        let value = GoalRowPresentation.valueText(
+                                            goal: goal, status: status, locale: locale)
+                                    {
+                                        Text(verbatim: value)
+                                            .font(.ink.meta)
+                                            .foregroundStyle(Color.ink.secondaryText)
+                                    }
                                 }
+                                .padding(.vertical, 10)
+                                .frame(minHeight: TapTarget.minimumLength)
+                                .contentShape(Rectangle())
                             }
-                            .padding(.horizontal, InkSpacing.cardPadding)
-                            .padding(.vertical, 10)
-                            .frame(minHeight: TapTarget.minimumLength)
+                            .buttonStyle(.plain)
+                            goalAction(goal)
                         }
-                        .buttonStyle(.plain)
+                        .padding(.horizontal, InkSpacing.cardPadding)
                     }
                 }
             }
         }
+
+        /// The strip card's trailing slot: "+" marks or adds one, a large number goal's pencil opens
+        /// its amount, a marked goal shows a check (the strip's ring takes the mark back).
+        @ViewBuilder private func goalAction(_ goal: GoalDefinition) -> some View {
+            if goal.kind != .number && goalModel.isComplete(for: goal) {
+                Image(systemName: "checkmark")
+                    .font(.ink.meta)
+                    .foregroundStyle(Color.ink.secondaryText)
+                    .frame(width: markSide, height: markSide)
+                    .accessibilityLabel(Text("Tamamlandı"))
+            } else {
+                let adds = GoalAmountPresentation.usesQuickIncrement(goal)
+                Button {
+                    if adds { Task { await addToGoal(goal) } } else { onEnterAmount(goal) }
+                } label: {
+                    Image(systemName: adds ? "plus" : "pencil")
+                        .font(.ink.meta.weight(.semibold))
+                        .foregroundStyle(Color.ink.accent)
+                        .frame(width: markSide, height: markSide)
+                        .background(Circle().fill(Color.ink.accentSoft))
+                        .opacity(goalModel.canEdit ? 1 : InkGoalRowTrailing.busyPlusOpacity)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(adds && !goalModel.canEdit)
+                .accessibilityLabel(adds ? Text("\(goal.name), artır") : Text("\(goal.name), miktar gir"))
+                .accessibilityIdentifier(adds ? Self.goalPlusIdentifier : Self.goalAmountIdentifier)
+            }
+        }
+
+        /// Through the page's model, which refuses an edit while another is being written.
+        private func addToGoal(_ goal: GoalDefinition) async {
+            let saved: Bool
+            if goal.kind == .number {
+                let current: Double =
+                    if case .number(let number) = goalModel.value(for: goal) { number } else { 0 }
+                saved = await goalModel.set(goal, value: .number(current + 1))
+            } else {
+                // A queued second click must not take the mark back.
+                guard !goalModel.isComplete(for: goal) else { return }
+                saved = await goalModel.toggle(goal)
+            }
+            if saved { geofences?.clearLockedMarkNotice() }
+        }
+
+        /// Hosted tests find the panel's controls by these: the page has the same goals and tasks.
+        static let goalPlusIdentifier = "today.desk.goalPlus"
+        static let goalAmountIdentifier = "today.desk.goalAmount"
+        static let carriedBoxIdentifier = "today.desk.carriedBox"
 
         private var carriedSection: some View {
             VStack(alignment: .leading, spacing: InkSpacing.row) {
@@ -171,9 +233,16 @@ import VaultFormat
                         index, task in
                         if index > 0 { InkCardDivider() }
                         HStack(alignment: .top, spacing: 10) {
+                            let isBusy =
+                                tasksModel.completing.contains(task.id) || !store.canAddEvent
                             TaskBox(
-                                state: TaskBoxState(status: .todo, priority: task.priority),
-                                isDecorative: true)
+                                state: TaskBoxPresentation(
+                                    row: task, isCompleted: tasksModel.completed.contains(task.id)
+                                ).state,
+                                action: isBusy ? nil : { Task { await tasksModel.complete(task) } },
+                                accessibilityLabel: "Tamamla, \(task.text.plainText)"
+                            )
+                            .accessibilityIdentifier(Self.carriedBoxIdentifier)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(verbatim: task.text.plainText)
                                     .font(.ink.content)

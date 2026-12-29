@@ -95,6 +95,9 @@ struct MacDaysColumn: View {
                     showsWeeklyReview = true
                 } label: {
                     Label("Haftalık inceleme", systemImage: "checklist")
+                        // Two words, a line each at most: it shrinks too instead of breaking one ("incelem- / e").
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.6)
                 }
                 .accessibilityIdentifier("button.weeklyReview")
                 WeeklyReviewEntryStatus()

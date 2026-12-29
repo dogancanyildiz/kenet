@@ -220,6 +220,19 @@ enum UITestSupport {
         waitForExistence(expected)
     }
 
+    /// Opens a context menu and waits for one of its items. A press right after a scroll once opened
+    /// nothing while the page lay still for 10 s (run 52608827995): one more is sent only then.
+    @MainActor
+    static func openMenu(of element: XCUIElement, bringing item: XCUIElement) {
+        element.press(forDuration: 1.2)
+        if !item.waitForExistence(timeout: 5), element.isHittable {
+            XCTContext.runActivity(named: "Lost press: second press on \(element)") { _ in
+                element.press(forDuration: 1.2)
+            }
+        }
+        waitForExistence(item)
+    }
+
     /// Taps a text field until it holds keyboard focus, then returns. A tap that lands while the sheet
     /// holding the field is still rising selects nothing, and `typeText` then fails with "Neither element
     /// nor any descendant has keyboard focus" (dev run 43079654060, CalendarEventUITests).

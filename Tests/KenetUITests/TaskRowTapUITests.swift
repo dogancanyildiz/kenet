@@ -80,9 +80,8 @@ final class TaskRowTapUITests: XCTestCase {
         UITestSupport.openTab(app, identifier: "tab.tasks", screen: "screen.tasks")
 
         let row = try taskText(textLineTask, in: app)
-        row.press(forDuration: 1.2)
         let done = app.buttons.matching(NSPredicate(format: "label == %@", "Bitti")).firstMatch
-        XCTAssertTrue(done.waitForExistence(timeout: 10), "the row menu has no \"Bitti\"")
+        UITestSupport.openMenu(of: row, bringing: done)
         tapMenuItem(done)
         XCTAssertTrue(row.waitForNonExistence(timeout: 15), "\"Bitti\" in the row menu did not complete the task")
     }
@@ -106,9 +105,8 @@ final class TaskRowTapUITests: XCTestCase {
         }
 
         let row = try taskText(completedTask, in: app)
-        row.press(forDuration: 1.2)
         let reopen = app.buttons.matching(NSPredicate(format: "label == %@", "Görevi yeniden aç")).firstMatch
-        XCTAssertTrue(reopen.waitForExistence(timeout: 10), "the closed row's menu has no \"Görevi yeniden aç\"")
+        UITestSupport.openMenu(of: row, bringing: reopen)
         XCTAssertFalse(
             app.buttons.matching(NSPredicate(format: "label == %@", "Bitti")).firstMatch.exists,
             "the closed row's menu still offers \"Bitti\"")

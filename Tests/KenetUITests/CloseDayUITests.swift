@@ -34,7 +34,7 @@ final class CloseDayUITests: XCTestCase {
         return app
     }
 
-    /// A sentence left in the field is asked about on "Bitir", and "Vazgeç" keeps the flow open.
+    /// A sentence left in the field is asked about on "Kapat", and "Vazgeç" keeps the flow open.
     @MainActor
     func testAnUnwrittenSentenceIsAskedAboutBeforeClosing() throws {
         // The dialog's buttons are found by their Turkish titles.
@@ -42,15 +42,18 @@ final class CloseDayUITests: XCTestCase {
         let next = UITestSupport.element(in: app, identifier: "button.closeDay.next")
         let back = UITestSupport.element(in: app, identifier: "button.closeDay.back")
         let field = UITestSupport.element(in: app, identifier: "field.closeDay.sentence")
+        let write = UITestSupport.element(in: app, identifier: "button.closeDay.write")
         let finish = UITestSupport.element(in: app, identifier: "button.closeDay.finish")
         UITestSupport.waitForExistence(next)
         UITestSupport.tap(next, bringing: back)
         UITestSupport.tap(next, bringing: field)
         UITestSupport.type("Sakin bir gün", into: field)
-        UITestSupport.tap(next, bringing: finish)
+        // The one button now writes; closing without it is what asks.
+        UITestSupport.waitForExistence(write)
 
         let discard = app.buttons["At"].firstMatch
-        UITestSupport.tap(finish, bringing: discard)
+        UITestSupport.tap(
+            UITestSupport.element(in: app, identifier: "button.closeDay.close"), bringing: discard)
         UITestSupport.waitForExistence(discard)
         // A dialog drawn as a popover has no cancel button: a tap outside is its "Vazgeç".
         let cancel = app.buttons["Vazgeç"].firstMatch
@@ -60,9 +63,10 @@ final class CloseDayUITests: XCTestCase {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
         }
         XCTAssertTrue(discard.waitForNonExistence(timeout: 15))
-        XCTAssertTrue(finish.exists, "Vazgeç closed the flow")
-        UITestSupport.tap(back, bringing: field)
-        XCTAssertTrue(UITestSupport.waitForValue("Sakin bir gün", of: field))
+        XCTAssertTrue(UITestSupport.waitForValue("Sakin bir gün", of: field), "Vazgeç closed the flow")
+
+        UITestSupport.tap(write, bringing: finish)
+        UITestSupport.waitForExistence(finish)
     }
 
     @MainActor
@@ -73,14 +77,18 @@ final class CloseDayUITests: XCTestCase {
         // No choice yet: the only write action is not available.
         XCTAssertFalse(apply.isEnabled)
         try audit(app)
+        // Chooses for every task; nothing is written before "Uygula", which this test leaves alone.
+        UITestSupport.element(in: app, identifier: "button.closeDay.allTomorrow").tap()
+        XCTAssertTrue(apply.isEnabled)
 
         let back = UITestSupport.element(in: app, identifier: "button.closeDay.back")
         UITestSupport.tap(UITestSupport.element(in: app, identifier: "button.closeDay.next"), bringing: back)
         try audit(app)
 
-        let write = UITestSupport.element(in: app, identifier: "button.closeDay.write")
-        UITestSupport.tap(UITestSupport.element(in: app, identifier: "button.closeDay.next"), bringing: write)
-        XCTAssertFalse(write.isEnabled)
+        let field = UITestSupport.element(in: app, identifier: "field.closeDay.sentence")
+        UITestSupport.tap(UITestSupport.element(in: app, identifier: "button.closeDay.next"), bringing: field)
+        // An empty field offers no write.
+        XCTAssertFalse(UITestSupport.element(in: app, identifier: "button.closeDay.write").exists)
         try audit(app)
 
         // No sentence: the last step opens all the same, and its one button closes the flow.

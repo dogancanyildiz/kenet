@@ -267,6 +267,17 @@ final class CloseDayModel {
         choices[Self.key(row)] = choice == .keep ? nil : choice
     }
 
+    /// Undecided tasks ("Kalsın") that "Hepsini yarına" would move.
+    var hasUndecidedTasks: Bool { tasks.contains { choice(for: $0) == .keep } }
+
+    /// Chooses "Yarına" for every undecided task and writes nothing: "Uygula" confirms it.
+    func chooseTomorrowForUndecided() {
+        for row in tasks where choice(for: row) == .keep { choose(.tomorrow, for: row) }
+    }
+
+    /// The step after the tasks also shows their report: a clean "Uygula" moves on by itself.
+    var showsReport: Bool { step == .tasks || (steps.first == .tasks && step == steps[1]) }
+
     var canApply: Bool {
         !isApplying && store.canAddEvent && tasks.contains { choice(for: $0) != .keep }
     }
@@ -333,6 +344,12 @@ final class CloseDayModel {
         return false
     }
 
+    /// The diary step's one tap: writes and goes on to the summary. Any error keeps the step.
+    func writeSentenceAndAdvance() async {
+        guard canWriteSentence else { return }
+        if await writeSentenceToClose() { advance() }
+    }
+
     /// The sentence is the user's; a refusal names the file, not the text that was typed.
     static func diaryMessage(for error: any Error) -> String {
         switch error {
@@ -349,7 +366,8 @@ final class CloseDayModel {
     }
 
     /// Writes the chosen tasks only. Each one is read again right before its own write; a task
-    /// that changed since it was listed is counted and skipped, the rest still write.
+    /// that changed since it was listed is counted and skipped, the rest still write. A clean result
+    /// that leaves no open task goes on to the next step.
     func apply() async {
         guard canApply else { return }
         isApplying = true
@@ -397,6 +415,8 @@ final class CloseDayModel {
         await loadDay()
         choices = [:]
         report = result
+        // Nothing left to decide and nothing to read twice: a partial or failed result stays here.
+        if !result.isPartial, result.failureText == nil, tasks.isEmpty, step == .tasks { advance() }
     }
 
     /// A choice belongs to the task as it was listed. A row without a block identifier is named

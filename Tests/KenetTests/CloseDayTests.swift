@@ -812,6 +812,102 @@ struct CloseDayTests {
         #expect(!model.hasUnwrittenSentence)
     }
 
+    /// "Hepsini yarına" chooses for the undecided tasks alone and writes nothing; "Uygula" then
+    /// writes everything once and, with no task left, goes on with its report still shown.
+    @Test func allToTomorrowKeepsMadeChoicesAndACleanApplyMovesOn() async throws {
+        let context = try TaskTestContext()
+        defer { context.clean() }
+        await context.start()
+        try await write(
+            [
+                "diary/2026-10-03.md":
+                    "## Tasks\n- [ ] done 📅 2026-10-03 ^done\n- [ ] week 📅 2026-10-02 ^week\n"
+                    + "- [ ] plain ^plain\n- [ ] water 🔁 every day 📅 2026-10-03 ^water\n"
+            ], in: context)
+        let before = try vaultFiles(context)
+        let model = try await CloseDayModel.opened(store: context.store, today: context.today)
+        model.choose(.done, for: try await context.row("done"))
+        model.choose(.nextWeek, for: try await context.row("week"))
+        model.chooseTomorrowForUndecided()
+        #expect(model.choice(for: try await context.row("done")) == .done)
+        #expect(model.choice(for: try await context.row("week")) == .nextWeek)
+        #expect(model.choice(for: try await context.row("plain")) == .tomorrow)
+        #expect(model.choice(for: try await context.row("water")) == .tomorrow)
+        #expect(!model.hasUndecidedTasks && model.step == .tasks)
+        #expect(try vaultFiles(context) == before)
+
+        async let first: Void = model.apply()
+        async let second: Void = model.apply()
+        _ = await (first, second)
+        let report = try #require(model.report)
+        #expect(report.completed == 1 && report.moves == TaskMoveReport(moved: 3))
+        // One step on, not two, and the report is on it; the summary no longer shows it.
+        #expect(model.step == .diary && model.showsReport)
+        let text = try String(contentsOf: context.file, encoding: .utf8)
+        #expect(text.contains("- [ ] plain 📅 2026-10-04 ^plain"))
+        // Moved like "Yarına": the recurring task keeps its rule and gets no second instance.
+        #expect(text.contains("- [ ] water 🔁 every day 📅 2026-10-04 ^water"))
+        #expect(text.components(separatedBy: "water 🔁").count == 2)
+        model.advance()
+        #expect(model.step == .summary && !model.showsReport)
+    }
+
+    /// A partial result, and a clean one that leaves an undecided task, stay on the task step.
+    @Test func applyStaysWhileSomethingIsLeftToReadOrDecide() async throws {
+        let context = try TaskTestContext()
+        defer { context.clean() }
+        await context.start()
+        try await write(
+            ["diary/2026-10-03.md": "- [ ] one 📅 2026-10-03 ^one\n- [ ] two 📅 2026-10-03 ^two\n"], in: context)
+        let model = try await CloseDayModel.opened(store: context.store, today: context.today)
+        model.choose(.done, for: try await context.row("one"))
+        await model.apply()
+        #expect(model.report?.completed == 1 && model.step == .tasks)
+
+        // Closed outside after it was listed: nothing is open any more, and the count says why.
+        let row = try await context.row("two")
+        model.choose(.done, for: row)
+        let text = try String(contentsOf: context.file, encoding: .utf8)
+        try Data(text.replacingOccurrences(of: "- [ ] two", with: "- [x] two").utf8).write(to: context.file)
+        await model.apply()
+        #expect(model.report?.isPartial == true && model.step == .tasks)
+    }
+
+    /// One tap writes the sentence and opens the summary; a second one writes nothing more. A
+    /// failed write stays on the step with the text.
+    @Test func writingTheSentenceMovesOnOnlyWhenItIsWritten() async throws {
+        let context = try TaskTestContext()
+        defer { context.clean() }
+        await context.start()
+        let store = context.store
+        let calls = CallCount()
+        let model = try await CloseDayModel.opened(
+            store: store, today: context.today,
+            append: { day, lines in
+                calls.value += 1
+                if calls.value == 1 { throw VaultStoreError.staleTarget }
+                try await store.appendToDiary(on: day, lines: lines)
+            })
+        await model.writeSentenceAndAdvance()
+        #expect(model.step == .diary && calls.value == 0)
+        model.sentence = "Bir cümle"
+        await model.writeSentenceAndAdvance()
+        #expect(model.step == .diary && model.sentence == "Bir cümle" && model.diaryError != nil)
+
+        async let first: Void = model.writeSentenceAndAdvance()
+        async let second: Void = model.writeSentenceAndAdvance()
+        _ = await (first, second)
+        #expect(calls.value == 2 && model.step == .summary && model.sentence.isEmpty && model.diaryNotice != nil)
+        #expect(try String(contentsOf: context.file, encoding: .utf8).components(separatedBy: "Bir cümle").count == 2)
+
+        // "Geri" and a second sentence in the same opening.
+        model.back()
+        model.sentence = "İkinci"
+        await model.writeSentenceAndAdvance()
+        #expect(model.step == .summary)
+        #expect(try String(contentsOf: context.file, encoding: .utf8).contains("İkinci"))
+    }
+
     /// A diary reminder opens today's flow on the diary step. The day in the identifier is not
     /// the flow's day, so a reminder from yesterday does the same.
     @Test func diaryReminderOpensTodaysCloseDayOnTheDiaryStep() throws {

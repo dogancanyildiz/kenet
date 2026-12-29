@@ -11369,6 +11369,22 @@
         }
       }
     },
+    "Hepsini yarına" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All to tomorrow"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hepsini yarına"
+          }
+        }
+      }
+    },
     "Her %lld ay" : {
       "localizations" : {
         "en" : {

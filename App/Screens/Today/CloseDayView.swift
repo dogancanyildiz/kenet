@@ -53,6 +53,10 @@ struct CloseDayView: View {
                 let summary = model.summary(locale: locale)
                 // The last step names what was done; what is left open is not counted there.
                 if model.step != .summary { summaryCards(summary) }
+                if model.showsReport { reportBands }
+                if model.step == .summary, let notice = model.diaryNotice {
+                    InfoBand(kind: .info, verbatim: notice)
+                }
                 switch model.step {
                 case .tasks: tasksStep
                 case .goals: goalsStep
@@ -99,10 +103,19 @@ struct CloseDayView: View {
         .task(id: model.store.lastUpdated) { await model.loadDay() }
         // The page changes under the same title: VoiceOver starts over and reads the new step.
         .onChange(of: model.step) { AccessibilityNotification.ScreenChanged().post() }
-        // "Yaz" keeps the focus and the field empties: the outcome is read out.
-        .onChange(of: model.diaryNotice ?? model.diaryError) { _, text in
-            if let text { AccessibilityNotification.Announcement(text).post() }
+        // Both writes can move to the next step: their outcome is read out over the new page.
+        .onChange(of: model.diaryNotice ?? model.diaryError) { _, text in announce(text) }
+        .onChange(of: model.report) { _, report in
+            announce([report?.text(locale: locale), report?.failureText].compactMap(\.self).joined(separator: ". "))
         }
+    }
+
+    /// High priority: the step change's own announcement would cut a normal one short.
+    private func announce(_ text: String?) {
+        guard let text, !text.isEmpty else { return }
+        var announcement = AttributedString(text)
+        announcement.accessibilitySpeechAnnouncementPriority = .high
+        AccessibilityNotification.Announcement(announcement).post()
     }
 
     private func requestClose() {
@@ -184,6 +197,15 @@ struct CloseDayView: View {
 
     // MARK: - Tasks
 
+    @ViewBuilder private var reportBands: some View {
+        if let report = model.report, let text = report.text(locale: locale) {
+            InfoBand(kind: report.isPartial ? .warning : .info, verbatim: text)
+        }
+        if let failure = model.report?.failureText {
+            InfoBand(kind: .error, verbatim: failure)
+        }
+    }
+
     @ViewBuilder private var tasksStep: some View {
         let tasks = model.tasks
         SectionHeader(title: String(localized: "Görevler", bundle: bundle, locale: locale), count: tasks.count)
@@ -191,13 +213,13 @@ struct CloseDayView: View {
             EmptyState("Bugün için açık görev yok.")
         } else {
             InkCard(padded: true) {
-                if let report = model.report, let text = report.text(locale: locale) {
-                    InfoBand(kind: report.isPartial ? .warning : .info, verbatim: text)
-                }
-                if let failure = model.report?.failureText {
-                    InfoBand(kind: .error, verbatim: failure)
-                }
                 hint("Seçim yapmadığın görev olduğu gibi kalır.")
+                if tasks.count > 1 {
+                    Button("Hepsini yarına") { model.chooseTomorrowForUndecided() }
+                        .buttonStyle(InkTextButtonStyle())
+                        .disabled(!model.hasUndecidedTasks)
+                        .accessibilityIdentifier("button.closeDay.allTomorrow")
+                }
                 ForEach(tasks) { row in
                     VStack(alignment: .leading, spacing: 0) {
                         Text(verbatim: row.text.plainText)
@@ -294,11 +316,16 @@ struct CloseDayView: View {
 
     @ViewBuilder private var diaryButtons: some View {
         if model.canGoBack { backButton }
-        Button("Yaz") { Task { await model.writeSentence() } }
-            .buttonStyle(InkPrimaryButtonStyle())
-            .disabled(!model.canWriteSentence)
-            .accessibilityIdentifier("button.closeDay.write")
-        nextButton
+        // A sentence that cannot be written (another vault) does not close the way to the summary.
+        if model.hasUnwrittenSentence, model.canWriteSentence || model.isApplying {
+            Button("Yaz") { Task { await model.writeSentenceAndAdvance() } }
+                .buttonStyle(InkPrimaryButtonStyle())
+                .accessibilityIdentifier("button.closeDay.write")
+        } else {
+            Button("İleri") { model.advance() }
+                .buttonStyle(InkPrimaryButtonStyle())
+                .accessibilityIdentifier("button.closeDay.next")
+        }
     }
 
     @ViewBuilder private var stepButtons: some View {

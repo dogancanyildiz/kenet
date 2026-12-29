@@ -79,7 +79,11 @@ final class GoalCardTapUITests: XCTestCase {
         UITestSupport.type(XCUIKeyboardKey.delete.rawValue + "5", into: field, expecting: "5")
         // Back without Enter or ✓: the page goes away and writes the typed value.
         // The iPhone page draws its own back item; the split shell (iPad) keeps the system bar's.
-        try tour.goBack()
+        if UITestSupport.isSplitShell(app) {
+            try tour.goBack()
+        } else {
+            app.buttons["button.back"].firstMatch.tap()
+        }
         try tour.waitFor(ids: ["screen.day"])
         XCTAssertTrue(
             waitUntil { (card.value as? String)?.contains("5/8") == true },

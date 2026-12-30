@@ -86,9 +86,9 @@ struct MacDaysColumn: View {
             Button(action: openSummaries) {
                 Label("Özetler", systemImage: "chart.bar")
                     // One word: at accessibility sizes it shrinks in the narrow iPad column instead of
-                    // breaking ("Sum- / maries"). Only there: the iOS 26 audit reads the limit as clipping.
+                    // breaking ("Sum- / maries"). 0.6 still cut it at AX5 ("Summari…", run 52650383640).
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? 1 : nil)
-                    .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.6 : 1)
+                    .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.4 : 1)
             }
             .accessibilityIdentifier("button.summaries")
             // Like the iPhone row: once this week is reviewed, the link says so.

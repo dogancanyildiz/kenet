@@ -255,9 +255,11 @@ struct DayRow: View {
                     Spacer(minLength: 0)
                 }
                 // Today is named in words too, not by the accent alone.
+                // On its own line at accessibility sizes it wraps: kept whole, it was wider than the
+                // iPad column at AX5 and the row was cut at both edges.
                 dayCountsMeta(todayAccent: true, showsMonth: false)
-                    .lineLimit(1)
-                    .fixedSize()
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                    .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
             }
             if let preview = day.displayPreview {
                 previewText(preview)

@@ -71,12 +71,15 @@ enum InkWordFit {
 enum InkWordFitStyle: Sendable {
     /// `Font.ink.content`.
     case content
+    /// `Font.ink.section`.
+    case section
     /// `Font.ink.sectionTitle`.
     case sectionTitle
 
     var weight: Font.Weight {
         switch self {
         case .content: .regular
+        case .section: .semibold
         case .sectionTitle: .bold
         }
     }
@@ -85,6 +88,7 @@ enum InkWordFitStyle: Sendable {
         var textStyle: UIFont.TextStyle {
             switch self {
             case .content: .body
+            case .section: .headline
             case .sectionTitle: .title3
             }
         }
@@ -92,6 +96,7 @@ enum InkWordFitStyle: Sendable {
         var platformWeight: UIFont.Weight {
             switch self {
             case .content: .regular
+            case .section: .semibold
             case .sectionTitle: .bold
             }
         }

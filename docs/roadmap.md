@@ -11,14 +11,14 @@
 
 | Konu | Değer |
 |---|---|
-| Son güncelleme | `2026-12-29` |
+| Son güncelleme | `2026-12-30` |
 | Aktif aşama | Yayın sonrası `1.0.x`: Düzeltmeler |
 | Aktif aşamanın işi | "1.0.x: Düzeltmeler" tablosu ve "Yayına kalanlar" tablosunun açık "İyi olur" satırları |
 | Birlikte yürüyen | Aşama 8 ve 11'in Şart kutuları Y6, Y7, Y10 kapandı (`2026-12-08`). Y8 yayın sonrası. |
 | Kod işi biten aşamalar | 0–7, 9, 10, 12, 14–17 |
 | Sürüm | `v1.0.1` `main` dalındadır (`2026-12-16`, #442). `v1.0.0` `main`'e `2026-12-07` çıktı. |
 | Mağaza durumu | iOS `1.0.1` yayında (`2026-12-16`). Mac `1.0.1` yayında (`2026-12-23`). 3 destek ürünü onaylı (`2026-12-17`). |
-| Kullanıcıda bekleyen | Karar: Y15 onayı |
+| Kullanıcıda bekleyen | `1.1.0` cihaz denemesi (TestFlight); Karar: Y15 onayı |
 | Dağıtım kanalı | `main` App Store; `dev` TestFlight. Kullanıcı `2026-11-23` teyit etti. |
 | Mağaza yükleme | `testflight.sh --store` `main`'den yükler (#434). iOS ve Mac birlikte, elle yayına girer. CD (Y29) açık. |
 
@@ -84,7 +84,7 @@ Sınıflar `2026-11-23` kullanıcı onayıyla kilitlidir. Ayrıntı [karar günl
 | Y33 | Büyük yazıda kalan üç kusur düzeldi (`2026-12-25`): yıllık çubuk grafik, Kanban sütun başlığı, doğum günü çipi. Kırpılma denetimi: `LargeTextAuditUITests`, AX3. | Kod | Bitti `2026-12-25` | Yayın sonrası | Büyük yazı turları |
 | Y34 | Görev başlığı iki satır oldu; Görevler son bölümünde açılır (`2026-12-27`). iPad'de Graph başlığı tuvalle aynı kenardan başlar. | Kod | Bitti `2026-12-29` | Yayın sonrası | Test turu |
 | Y35 | Mac ekran turunda atlanan 9 adım düzeltildi; turun koşusu kaldı. Mac'te boş ayrıntı kartı #458 ile bitti. | Kod | Kullanıcının uygun saati | Yayın sonrası | Test turu; belge denetimi |
-| Y36 | Core'da indekssiz yazma (açık soru 13). GRDB yükseltmesi #425 ile bitti. | Kod | Ertelendi `2026-12-25`: `1.2` ve sonrası | Yayın sonrası | Karar günlüğü |
+| Y36 | Core'da indekssiz yazma (açık soru 13). GRDB yükseltmesi #425 ile bitti. | Kod | Ertelendi `2026-12-25`: `1.3` ve sonrası | Yayın sonrası | Karar günlüğü |
 | Y37 | Gerçek kullanım ölçütleri | Kullanıcı | Haftalar süren kullanım | Yayın sonrası | "Gerçek kullanım ölçütleri" |
 | Y38 | Kasa format sürümü yükseltme planı: eski istemcili cihaz ne görür | Kullanıcı kararı; sonra kod | - | Yayın sonrası | Açık soru 17 |
 | Y39 | `conflicts/` kopyalarını Tanılama'dan onayla silme ve yedek anlatımı | Kod | Bitti `2026-12-27` | Yayın sonrası | Karar günlüğü |
@@ -160,8 +160,9 @@ Biten parçalar "Tamamlanan aşamalar" tablosundadır. Biten maddelerin cihaz de
 | Sürüm | Odak | Koşul |
 |---|---|---|
 | `1.0.x` | Saha düzeltmeleri ve eşitleme sağlamlığı. `1.0.1` `main`'de: #440, #441. | İlk kullanıcı geri bildirimi |
-| `1.1` | Mac, Duo, otomasyon | Runner imajında Xcode 27 |
-| `1.2` ve sonrası | Karar bekleyen temalar | Her tema ayrı karar ister |
+| `1.1` | Başarı akışı, kısalan gün kapatma, çakışma kopyası silme, büyük yazı ve iPad düzeltmeleri | Cihaz denemesi |
+| `1.2` | Mac, Duo, otomasyon | Runner imajında Xcode 27 |
+| `1.3` ve sonrası | Karar bekleyen temalar | Her tema ayrı karar ister |
 
 Numaralama SemVer'dir; kuralı `AGENTS.md` sürüm tablosu verir. **Varsayım:** Sürüm ataması öneridir; kullanıcı sırayı onaylamadı.
 
@@ -171,7 +172,7 @@ Numaralama SemVer'dir; kuralı `AGENTS.md` sürüm tablosu verir. **Varsayım:**
 |---|---|---|
 | Saha düzeltmeleri | Y35; ilk kullanıcı geri bildirimi | Yok |
 
-### 1.1: Mac, Duo ve otomasyon
+### 1.2: Mac, Duo ve otomasyon
 
 | Tema | İçerik | Bağımlılık |
 |---|---|---|
@@ -181,7 +182,7 @@ Numaralama SemVer'dir; kuralı `AGENTS.md` sürüm tablosu verir. **Varsayım:**
 | Sesle giriş | Cihaz üstü sesle giriş | Yok |
 | Tanıma kalitesi | Sık geçen sözcüğün takma ad olması | Gerçek kasalardan örnek |
 
-### 1.2 ve sonrası: Karar bekleyen temalar
+### 1.3 ve sonrası: Karar bekleyen temalar
 
 | Tema | İçerik | Bağımlılık |
 |---|---|---|

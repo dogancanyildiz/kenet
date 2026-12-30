@@ -13,6 +13,7 @@ struct MacDaysColumn: View {
     let store: IndexStore
     @Binding var selection: String?
     let openSummaries: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showsWeeklyReview = false
     @State private var weeklyReviewNotice: WeeklyReviewNotice?
     /// Nil until the first query returns; a reload keeps the previous rows until then.
@@ -84,9 +85,10 @@ struct MacDaysColumn: View {
         VStack(alignment: .leading, spacing: 0) {
             Button(action: openSummaries) {
                 Label("Özetler", systemImage: "chart.bar")
-                    // One word: it shrinks in the narrow iPad column instead of breaking ("Sum- / maries").
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    // One word: at accessibility sizes it shrinks in the narrow iPad column instead of
+                    // breaking ("Sum- / maries"). Only there: the iOS 26 audit reads the limit as clipping.
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 1 : nil)
+                    .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.6 : 1)
             }
             .accessibilityIdentifier("button.summaries")
             // Like the iPhone row: once this week is reviewed, the link says so.
@@ -96,8 +98,8 @@ struct MacDaysColumn: View {
                 } label: {
                     Label("Haftalık inceleme", systemImage: "checklist")
                         // Two words, a line each at most: it shrinks too instead of breaking one ("incelem- / e").
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.6)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : nil)
+                        .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.6 : 1)
                 }
                 .accessibilityIdentifier("button.weeklyReview")
                 WeeklyReviewEntryStatus()

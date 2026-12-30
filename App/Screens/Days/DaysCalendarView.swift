@@ -125,23 +125,32 @@ struct DaysCalendarView: View {
         .buttonStyle(.borderless)
     }
 
+    @ViewBuilder
     private var monthTitle: some View {
-        let style = Date.FormatStyle.dateTime.month(.wide).year().locale(locale)
-        let title = LocalDay.instant(for: model.month).formatted(style)
+        let date = LocalDay.instant(for: model.month)
+        let format = Date.FormatStyle.dateTime.month(.wide).year()
         // A narrow column at accessibility sizes: a month wider than the room between the arrows
-        // shrinks ("Decem- / ber").
-        let fitsWord = self.style == .column && dynamicTypeSize.isAccessibilitySize
-        return Text(verbatim: title)
+        // shrinks ("Decem- / ber"). Only there: at the default size the iOS 26 audit reports the
+        // fitted text as clipped (run 52628488809).
+        if style == .column, dynamicTypeSize.isAccessibilitySize {
+            let title = date.formatted(format.locale(locale))
+            monthText(Text(verbatim: title))
+                .modifier(
+                    InkWordFitModifier(
+                        wordWidth: InkWordFit.wordWidth(in: title, style: .section, size: dynamicTypeSize)))
+        } else {
+            monthText(Text(date, format: format))
+        }
+    }
+
+    private func monthText(_ text: Text) -> some View {
+        text
             .font(.ink.section)
             .foregroundStyle(.ink.text)
             .accessibilityIdentifier("days.calendar.month")
-            // Month and year on two lines there, never cut, even where the column's stack is
-            // short of height.
+            // A narrow column at accessibility sizes: month and year on two lines, never cut,
+            // even where the column's stack is short of height.
             .fixedSize(horizontal: false, vertical: true)
-            .modifier(
-                InkWordFitModifier(
-                    wordWidth: fitsWord
-                        ? InkWordFit.wordWidth(in: title, style: .section, size: dynamicTypeSize) : 0))
     }
 
     private var arrowColor: Color { style == .column ? .ink.accent : .ink.text }

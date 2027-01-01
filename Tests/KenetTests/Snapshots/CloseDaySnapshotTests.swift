@@ -1,3 +1,7 @@
+import GoalTracking
+
+@testable import Kenet
+
 #if os(iOS)
     import SnapshotTesting
     import SwiftUI
@@ -13,6 +17,10 @@
         @Test func tasksLight() async throws { try await run(.tasks, "tasksLight") }
         @Test func goalsLight() async throws { try await run(.goals, "goalsLight") }
         @Test func diaryLight() async throws { try await run(.diary, "diaryLight") }
+        @Test func summaryLight() async throws { try await run(.summary, "summaryLight") }
+        @Test func summaryAX5Light() async throws {
+            try await run(.summary, "summaryAX5Light", type: .accessibility5)
+        }
 
         private func run(
             _ step: CloseDayStep, _ name: String, scheme: SnapshotColorScheme = .light,
@@ -25,12 +33,13 @@
             // Goals: the sample day with two daily goals still short of their targets.
             let day = step == .tasks ? snapshotDay : goalsSnapshotDay
             let probe = try await CloseDayModel.opened(store: store, today: day, step: step)
+            if step == .summary { await probe.finishEverything() }
             let rows = try await store.computeDayTasks(on: day)
             // The day page's strip model, loaded, as Today opens the flow with it.
             let strip = GoalDayModel(store: store, day: day)
             await strip.load()
             #expect(probe.step == step)
-            #expect(step == .diary ? probe.steps == [.tasks, .goals, .diary] : !probe.steps.isEmpty)
+            #expect(step == .diary ? probe.steps == [.tasks, .goals, .diary, .summary] : !probe.steps.isEmpty)
             // Goal rows are drawn disabled until the day's history is read.
             let ready = CloseDayReadyBox()
             await SnapshotHost.assertView(
@@ -76,6 +85,7 @@
         @Test func goalsMacDark() async throws { try await run(.goals, "goalsMacDark", scheme: .dark) }
         @Test func diaryMacLight() async throws { try await run(.diary, "diaryMacLight", scheme: .light) }
         @Test func diaryMacDark() async throws { try await run(.diary, "diaryMacDark", scheme: .dark) }
+        @Test func summaryMacLight() async throws { try await run(.summary, "summaryMacLight", scheme: .light) }
 
         private func run(_ step: CloseDayStep, _ name: String, scheme: ColorScheme) async throws {
             let context = try TaskTestContext(sample: true)
@@ -85,6 +95,7 @@
             // The same sample days as the iPhone references.
             let day = CalendarDate(step == .tasks ? "2026-09-20" : "2026-09-17")!
             let probe = try await CloseDayModel.opened(store: store, today: day, step: step)
+            if step == .summary { await probe.finishEverything() }
             let rows = try await store.computeDayTasks(on: day)
             let strip = GoalDayModel(store: store, day: day)
             await strip.load()
@@ -158,3 +169,16 @@
         var isReady = false
     }
 #endif
+
+extension CloseDayModel {
+    /// The summary's reference shows a finished day: every task of the flow done, every goal met.
+    fileprivate func finishEverything() async {
+        for row in tasks { choose(.done, for: row) }
+        await apply()
+        await goals.load()
+        for goal in pendingGoals {
+            _ = await goals.set(goal, value: goal.kind == .number ? .number(goal.target) : .boolean(true))
+            await goals.load()
+        }
+    }
+}

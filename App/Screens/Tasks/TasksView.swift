@@ -403,6 +403,7 @@ struct TaskProjectCard: View {
                     Text(verbatim: project).font(.ink.content.weight(.semibold)).foregroundStyle(.ink.text)
                         .lineLimit(1)
                         .minimumScaleFactor(stacked ? 0.6 : 1)
+                        .accessibilityIdentifier("tasks.projectCard.name")
                 }
                 HStack(spacing: 6) {
                     if stacked { dot(color) }
@@ -412,6 +413,7 @@ struct TaskProjectCard: View {
                                 localized: "%1$d/%2$d görev", locale: locale), completed, total)
                     )
                     .font(.ink.meta).monospacedDigit().foregroundStyle(.ink.secondaryText)
+                    .accessibilityIdentifier("tasks.projectCard.count")
                 }
                 ProjectProgressBar(fraction: total == 0 ? 0 : Double(completed) / Double(total), color: color)
             }
@@ -452,6 +454,9 @@ struct ProjectStateChip: View {
                 .font(.ink.meta)
                 .foregroundStyle(.ink.secondaryText)
                 .lineLimit(1)
+                // The iPad list column at AX5 cut it to "Not start…": it shrinks like the name.
+                .minimumScaleFactor(0.6)
+                .accessibilityIdentifier("tasks.projectCard.state")
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 3)

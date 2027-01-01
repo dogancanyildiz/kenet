@@ -122,11 +122,11 @@ Gerçek kullanım ölçütü iki uygulamanın telefondan silinmesidir: alışkan
 | Hedefler | Günlük, haftalık ve yıllık hedefler; zincir, ısı haritası ve ilerleme takibi. Alışkanlık hedefin günlük biçimidir. |
 | Otomasyon | Görev ve hedef bildirimleri, akşam günlük hatırlatması, GPS konum önerisi, konuma girince hedef işaretleme, Siri ve Kısayollar |
 | Proje görünümleri | Kanban, zaman çizelgesi, proje sayfaları, tekrarlayan görevler, öncelik |
-| Özetler | Haftalık, aylık ve yıllık örüntüler, sayılara dayalı; kişi sayfasında son görüşme özeti; graph ve harita |
+| Özetler | Haftalık, aylık ve yıllık örüntüler, sayılara dayalı; kişi sayfasında son görüşme özeti; Graph ve Harita |
 | Kasa ve güvenlik | İlk kullanım, var olan Obsidian kasasını yerinde açma, uygulama kilidi, özel varlık tipleri |
 | Bağlam ve geri dönüş | Bu gün geçmişte, takvimden olay taslağı, bağlanmamış anmalar, önemli tarihler, görüşme ritmi, zincir affı, suçlamasız taşıma, günü kapat, haftalık inceleme, rehberden kişi içe aktarma, bu güne bağlananlar |
 | Eşitleme | iCloud kasası, dosya koordinasyonu, gün kopyası birleştirme, eşitleme durumu göstergesi |
-| Widget'lar ve uzantılar | Zincir, vadesi gelen görev sayısı, sıradaki takvim etkinliği, hızlı giriş; kilit ekranı, Denetim Merkezi, paylaşım uzantısı. Mac widget'ları planlıdır; kodda yoktur. |
+| Widget'lar ve uzantılar | Zincir, vadesi gelen görev sayısı, sıradaki takvim etkinliği, hızlı giriş; kilit ekranı, Denetim Merkezi, paylaşım uzantısı. Mac widget'ları: yol haritası Y31. |
 
 ## Ayırt eden bağlam
 
@@ -150,7 +150,7 @@ Ekim 2026 sektör taraması benzer ürünlerin o günkü durumunu karşılaştı
 | Gerçek kaynak | Dosya gerçek kaynaktır, dışa aktarmaya gerek yoktur ve kasa Obsidian ile aynıdır. Markdown dışa aktarması tek başına fark değildir. |
 | Vaat cümlesi önerisi | "Yaz; kim, nerede ve ne zaman kendiliğinden bağlansın. Dosyalar hep senin." |
 
-Taramada Kenet beş alanda geride kalmıştı. Beşi de artık kodda var: bu gün geçmişte, widget ve kilit girişleri, paylaşım uzantısı, eşitleme, görsel kimlik. Fotoğraf, sesle giriş, içe aktarma, Y30 ve Y31 yol haritasının "Yayın sonrası" bölümündedir.
+Taramada Kenet beş alanda geride kalmıştı. Beşi de artık kodda var: bu gün geçmişte, widget ve kilit girişleri, paylaşım uzantısı, eşitleme, görsel kimlik. Fotoğraf, sesle giriş, içe aktarma ve Y31 yol haritasının "Yayın sonrası" bölümündedir.
 
 ### Kaçınılacak davranışlar
 
@@ -185,9 +185,10 @@ Taramada Kenet beş alanda geride kalmıştı. Beşi de artık kodda var: bu gü
 
 | Konu | Karar |
 |---|---|
-| Sıra | Önce yalnız kişisel kullanım, sonra mağaza yayını. |
+| Sıra | Önce yalnız kişisel kullanım, sonra mağaza yayını. Mağaza yayını `v1.0.0` ile başladı. |
+| Kanal | App Store: iPhone, iPad ve Mac aynı sürümle çıkar. TestFlight test yapılarını taşır. |
 | Lisans | Tüm hakları saklıdır. Depo herkese açıktır. |
-| Gelir modeli | Gönüllü destek; uygulama hiçbir özelliği kilitlemez. Ayrıntı: [Ekranlar](screens.md#ayarlar--keneti-destekle), karar 2026-11-13. |
+| Gelir modeli | Gönüllü destek: üç tüketilebilir ürün. Uygulama hiçbir özelliği kilitlemez. Ayrıntı: [Ekranlar](screens.md#ayarlar--keneti-destekle), karar 2026-11-13. |
 
 Gerekçeler [karar günlüğündedir](decisions.md#karar-günlüğü). Sürüm ve kimlik bilgisi [ajan kurallarındadır](../AGENTS.md).
 

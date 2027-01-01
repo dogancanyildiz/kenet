@@ -12,20 +12,28 @@ concurrency:
 
 permissions:
   contents: read
+  # "Değişen dosyalar" işi sınanmış ağaç işaretini (artifact) arar.
+  actions: read
 
 jobs:
   # Yalnız belge değiştiren PR'da Core ve uygulama işleri atlanır; "Biçim ve kurallar" her zaman
   # koşar. Karar .github/scripts/ci-changes.py betiğindedir: dar bir belge listesi dışındaki her
-  # yol koddur, emin olunamayan her durumda her şey koşar. dev'e itmede atlama yoktur: art arda
-  # birleştirmelerde önceki koşu iptal edilir (concurrency), son koşu ağacın tamamını sınamalıdır.
+  # yol koddur, emin olunamayan her durumda her şey koşar. dev'e itmede belge atlaması yalnız itmeden
+  # önceki dev commit'inin itme koşusu yeşilse yapılır: art arda birleştirmelerde önceki koşu iptal
+  # edilir (concurrency), o durumda son koşu ağacın tamamını sınar (ağaç daha önce sınanmadıysa).
+  # Aynı ağaç daha önce tam ve yeşil sınandıysa (ci-tree-tested.py; squash sonrası dev itmesi,
+  # dev'den main'e sürüm PR'ı) ağır işler atlanır; tam Auckland kümesi ve ölçek bütçesi o zaman
+  # gece koşar (mac-nightly.yml). Ağaç aynıysa kaynak, testler ve iş akışı da aynıdır.
   changes:
     name: Değişen dosyalar
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       docs_only: ${{ steps.detect.outputs.docs_only }}
+      tested: ${{ steps.tested.outputs.tested }}
+      tree: ${{ steps.tested.outputs.tree }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Fark ortak atadan alınır; sığ kopyada betik "kod değişti" der.
           fetch-depth: 0
@@ -35,14 +43,35 @@ jobs:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
         run: |
           result="docs_only=false"
           if [ "$EVENT" = "pull_request" ]; then
             result=$(python3 .github/scripts/ci-changes.py "$BASE" "$HEAD") || result="docs_only=false"
           else
-            echo "Olay $EVENT: atlama yok, her şey koşar."
+            green=$(gh api "repos/$REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$BEFORE&event=push&branch=dev&status=success&per_page=1" --jq .total_count) || green=0
+            if [ "$green" = "1" ]; then
+              result=$(python3 .github/scripts/ci-changes.py "$BEFORE" "$GITHUB_SHA") || result="docs_only=false"
+            else
+              echo "Önceki dev commit'inin yeşil itme koşusu yok: belge atlaması yapılmaz."
+            fi
           fi
           [ "$result" = "docs_only=true" ] || result="docs_only=false"
+          echo "$result"
+          echo "$result" >> "$GITHUB_OUTPUT"
+      - name: Ağaç daha önce sınandı mı
+        id: tested
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          REPOSITORY_ID: ${{ github.repository_id }}
+        run: |
+          tree=$(git rev-parse 'HEAD^{tree}')
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
+          result=$(TREE="$tree" python3 -I .github/scripts/ci-tree-tested.py | tail -n 1) || result="tested=false"
+          [ "$result" = "tested=true" ] || result="tested=false"
           echo "$result"
           echo "$result" >> "$GITHUB_OUTPUT"
 
@@ -51,7 +80,7 @@ jobs:
   core-linux:
     name: Core (Linux)
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.tested != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     container:
@@ -59,9 +88,9 @@ jobs:
       # Kabın varsayılan DNS'i 2026-11-11'de Ubuntu aynalarını çözemedi; açık çözücüler apt'i ayakta tutar.
       options: --dns 1.1.1.1 --dns 8.8.8.8
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: SwiftPM önbelleği
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: Packages/Core/.build
           key: spm-${{ runner.os }}-${{ hashFiles('Packages/Core/Package.swift', 'Packages/Core/Package.resolved') }}
@@ -79,27 +108,28 @@ jobs:
   # görünür. Core'un tamamı Linux işinde koşar (yetkili); burada yalnız `#if os(macOS)` /
   # `canImport(Darwin)` dalı olan kümeler koşar (2026-10-23 kısaltması). Mac testleri iki saat
   # diliminde koşar (olay saati / gün kayması): UTC tam; Pacific/Auckland PR'da yalnız saat dilimine
-  # duyarlı kümeler (timezone-suites.sh), dev'e itmede tam. Ölçek bütçesi yalnız dev'e birleşince.
+  # duyarlı kümeler (timezone-suites.sh), dev'e itmede tam. Ölçek bütçesi yalnız dev itmesinde.
+  # Sınanmış ağaçta iş atlanır; ikisi her gece mac-nightly.yml'de koşar.
   # İmza yok (CODE_SIGNING_ALLOWED=NO); runner'da sertifika bulunmaz. Süre: PR ~18, itme ~26 dk
   # (tahmin); iş sınırı bunun ~1,5 katı.
   app-macos:
     name: Uygulama (macOS ve Core)
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.tested != 'true'
     runs-on: macos-26
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Xcode
         uses: ./.github/actions/xcode
       - name: SwiftPM önbelleği (Core)
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: Packages/Core/.build
           key: spm-${{ runner.os }}-${{ hashFiles('Packages/Core/Package.swift', 'Packages/Core/Package.resolved') }}
           restore-keys: spm-${{ runner.os }}-
       - name: Paket önbelleği (uygulama)
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           # .github/actions/ios-build ile aynı anahtar: iOS ve macOS işleri aynı paketleri indirir.
           # Yalnız paket indirmeleri; derleme ürünleri önbelleklenmez (bayat test paketi riski).
@@ -133,7 +163,8 @@ jobs:
       - name: macOS testleri (UTC)
         id: mac_utc
         if: ${{ !cancelled() && steps.project.outcome == 'success' }}
-        timeout-minutes: 20
+        # Derleme dahil; yüklü runner'da 20 dk aşıldı (2026-12-15, testler geçmişti).
+        timeout-minutes: 25
         env:
           TEST_RUNNER_KENET_REQUIRE_AX: "1"
           TZ: UTC
@@ -159,7 +190,7 @@ jobs:
       # koşuda yüklenmez (boş paket üretiyordu).
       - name: macOS test sonuç paketi (yalnız düşünce)
         if: failure() && (steps.mac_utc.outcome == 'failure' || steps.mac_auckland.outcome == 'failure')
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mac-test-results
           path: |
@@ -185,11 +216,11 @@ jobs:
   app-iphone:
     name: Uygulama (iPhone)
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.tested != 'true'
     runs-on: macos-26
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Derle
         id: build
         uses: ./.github/actions/ios-build
@@ -250,7 +281,7 @@ jobs:
           sh .github/scripts/ios-test-diagnostics.sh ios-test-diagnostics "${{ steps.build.outputs.udid }}"
       - name: iOS test sonuç paketi (düşünce ya da zaman aşımında)
         if: failure() && (steps.ios_boot.outcome == 'failure' || steps.ios_unit.outcome == 'failure')
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-test-results
           path: |
@@ -288,7 +319,7 @@ jobs:
             | python3 -I .github/scripts/case-durations.py --title "iPhone ekran görüntüsü"
       - name: Ekran görüntüsü farkları (yalnız düşünce)
         if: failure() && steps.screen_snapshots.outcome == 'failure'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: screen-snapshot-diffs
           path: |
@@ -301,23 +332,25 @@ jobs:
   # simülatörüyle. Tek iş 28 dk sürüyordu ve kritik yoldu (koşu 40385010425: derleme 6,2 + açılış
   # 2,4 + test 18,4 dk; 24 vaka 906 sn). Bölme ad kuralıyla yapılır: .github/scripts/ui-audit-suites.sh
   # denetim kümelerini listeler (adı AccessibilityUITests/AuditUITests ile biten sınıflar); akış işi
-  # bu listeyi -skip-testing ile koşar (~376 sn). Denetim işi listeyi --iphone ile alır: iPad işinin de
+  # bu listeyi -skip-testing ile koşar. Denetim işi listeyi --iphone ile alır: iPad işinin de
   # koştuğu ortak küme (AccessibilityAuditUITests, --shared; 6 vaka ~370 sn) iPhone'da koşmaz, kalan
-  # kümeler -only-testing ile koşar (~185 sn). Ad kuralına uymayan yeni küme akış işine düşer. Yeni açılmış simülatörde ilk koşu yavaştır; iki
+  # kümeler -only-testing ile koşar. Liste süre dengesi için iki küme daha taşır (SettingsHubUITests,
+  # CloseDayUITests; ~5 dk): akış adımı ~17 dk'ya çıkıp 20 dk sınırını aştı (koşu 49762829473).
+  # Ad kuralına uymayan yeni küme akış işine düşer. Yeni açılmış simülatörde ilk koşu yavaştır; iki
   # iş de bu bedeli öder, yine de kısalır. İki iş de PR kapısıdır. Bölmeyle bir PR beş macOS işi
   # tutar, eşzamanlı sınırın tamamı: aynı anda koşan ikinci PR ya da dev itmesindeki iki TestFlight
   # denetimi sıra bekler.
   #
-  # Akış: duman turu, görev satırı, fixture kasası, denetim istisnaları, denetim çağıran öteki
-  # kümeler (CloseDayUITests). Süre ~19 dk (tahmin); iş sınırı ~1,5 katı.
+  # Akış: duman turu, takvim, görev satırı, fixture kasası, denetim istisnaları. Süre ~22 dk
+  # (tahmin: 27 dk - 5 dk); iş sınırı ~1,4 katı.
   app-iphone-ui:
     name: Uygulama (iPhone arayüz)
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.tested != 'true'
     runs-on: macos-26
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Derle
         id: build
         uses: ./.github/actions/ios-build
@@ -328,7 +361,7 @@ jobs:
         timeout-minutes: 10
         run: xcrun simctl bootstatus "${{ steps.build.outputs.udid }}" -b
       # Test başına sınır (XCTest, dakikaya yuvarlanır): sessiz asılma adımı öldürmek yerine test
-      # adıyla düşer. En uzun akış testi CI'da ~2,2 dk (SmokeUITests 131 sn).
+      # adıyla düşer. En uzun akış testi CI'da ~2,1 dk (CalendarEventUITests 129 sn).
       - name: iOS arayüz akışı
         id: ios_ui
         timeout-minutes: 20
@@ -358,23 +391,24 @@ jobs:
         run: python3 -I .github/scripts/a11y-issues.py UIFlowTests.xcresult --title "iOS arayüz akışı"
       - name: Arayüz akışı sonuç paketi (yalnız düşünce)
         if: failure() && steps.ios_ui.outcome == 'failure'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ui-flow-results
           path: UIFlowTests.xcresult
           retention-days: 7
 
-  # Denetim: yalnız iPhone'a özgü erişilebilirlik denetimi kümeleri (ui-audit-suites.sh --iphone); ortak
-  # küme iPad işinde koşar. Süre ~14 dk (tahmin: 20 dk - 6 dk); iş sınırı ~1,7 katı. En uzun denetim
-  # testi CI'da iPhone'da ~1,2 dk (70 sn), iPad'de ~2,5 dk (141 sn).
+  # Denetim: iPhone'a özgü erişilebilirlik denetimi kümeleri ve süre dengesi için taşınan iki küme
+  # (ui-audit-suites.sh --iphone); ortak küme iPad işinde koşar. Süre ~20 dk (tahmin: 15 dk + 5 dk);
+  # iş sınırı ~1,5 katı. En uzun test CI'da ~2,9 dk (SettingsHubUITests 176 sn).
   app-iphone-audit:
     name: Uygulama (iPhone arayüz denetimi)
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.tested != 'true'
     runs-on: macos-26
-    timeout-minutes: 25
+    # Koşular 19-26 dk sürdü, biri 30 dk sınırında kesildi (51808262556); sınır bunun ~1,5 katı.
+    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Derle
         id: build
         uses: ./.github/actions/ios-build
@@ -387,7 +421,7 @@ jobs:
       # Liste boşsa betik düşer: -only-testing verilmezse xcodebuild bütün testleri koşar.
       - name: iOS arayüz denetimi
         id: ios_audit
-        timeout-minutes: 15
+        timeout-minutes: 27
         run: |
           AUDIT=$(sh .github/scripts/ui-audit-suites.sh --iphone)
           sh .github/scripts/xcodebuild-retry.sh "${{ steps.build.outputs.udid }}" test-without-building \
@@ -413,7 +447,7 @@ jobs:
         run: python3 -I .github/scripts/a11y-issues.py UIAuditTests.xcresult --title "iOS arayüz denetimi"
       - name: Arayüz denetimi sonuç paketi (yalnız düşünce)
         if: failure() && steps.ios_audit.outcome == 'failure'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ui-audit-results
           path: UIAuditTests.xcresult
@@ -421,15 +455,16 @@ jobs:
 
   # iPad: görüntü kümeleri (snapshot-suites.sh --pad) ve erişilebilirlik denetimi, yeni açılmış
   # tek simülatörde. iPad referansları dik duran simülatörde çizilir; denetim aygıtı yatay döndürür
-  # ve bitince dik bırakır, bu yüzden görüntüler önce koşar. Süre ~20-22 dk (tahmin); iş sınırı ~1,5 katı.
+  # ve bitince dik bırakır, bu yüzden görüntüler önce koşar. İş 36 dk,
+  # denetim 22 dk sürdü (koşu 52601177289). İki sınır ~1,5 katı.
   app-ipad:
     name: Uygulama (iPad)
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.tested != 'true'
     runs-on: macos-26
-    timeout-minutes: 35
+    timeout-minutes: 55
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Derle
         id: build
         uses: ./.github/actions/ios-build
@@ -461,7 +496,7 @@ jobs:
             | python3 -I .github/scripts/case-durations.py --title "iPad ekran görüntüsü"
       - name: iPad ekran görüntüsü farkları (yalnız düşünce)
         if: failure() && steps.pad_snapshots.outcome == 'failure'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pad-snapshot-diffs
           path: |
@@ -470,15 +505,17 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       # Aynı derleme ürünü UI test koşucusunu da taşır (ios-build: build-for-testing, Kenet_iOS).
-      # Ortak denetim kümesi (ui-audit-suites.sh --shared: AccessibilityAuditUITests) yalnız burada
-      # koşar; iPhone denetim işi onu atlar. Denetim bölünmüş kabukta kenar çubuğuyla gezer ve aygıtı
-      # yatay döndürür; bitince dik bırakır. Dil ayarı iPhone arayüz işleriyle aynı (verilmez). Yerelde
-      # ~1,5 dk, CI'da ~5 dk (6 vaka 300 sn). Test başına sınır iPhone arayüz işleriyle aynı: sessiz
-      # asılma test adıyla düşer. Liste boşsa betik düşer: boş -only-testing her şeyi koşturur.
+      # Ortak denetim kümeleri (ui-audit-suites.sh --shared: AccessibilityAuditUITests ve
+      # PadPagesAuditUITests) yalnız burada koşar; iPhone denetim işi onları atlar. Listedeki öbür 6
+      # vaka iPhone'da da koşar. Denetim bölünmüş kabukta kenar çubuğuyla gezer ve aygıtı yatay
+      # döndürür; bitince dik bırakır. Dil ayarı iPhone arayüz işleriyle aynı (verilmez). CI'da ilk 6
+      # denetim ~5 dk (300 sn); 7 sayfa ve 6 vakayla 22 dk. Test başına sınır iPhone arayüz
+      # işleriyle aynı: sessiz asılma test adıyla düşer. Liste boşsa betik düşer: boş -only-testing
+      # her şeyi koşturur.
       - name: iPad erişilebilirlik denetimi
         id: pad_a11y
         if: ${{ !cancelled() && steps.pad_boot.outcome == 'success' }}
-        timeout-minutes: 15
+        timeout-minutes: 33
         run: |
           AUDIT=$(sh .github/scripts/ui-audit-suites.sh --shared)
           sh .github/scripts/xcodebuild-retry.sh "${{ steps.build.outputs.udid }}" test-without-building \
@@ -504,7 +541,7 @@ jobs:
         run: python3 -I .github/scripts/a11y-issues.py PadAccessibility.xcresult --title "iPad erişilebilirlik denetimi"
       - name: iPad erişilebilirlik sonuç paketi (yalnız düşünce)
         if: failure() && steps.pad_a11y.outcome == 'failure'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pad-a11y-results
           path: PadAccessibility.xcresult
@@ -520,7 +557,7 @@ jobs:
       # Kabın varsayılan DNS'i 2026-11-11'de Ubuntu aynalarını çözemedi; açık çözücüler apt'i ayakta tutar.
       options: --dns 1.1.1.1 --dns 8.8.8.8
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Biçim ve lint
         run: swift format lint --strict --recursive Packages App Tests Widgets ShareExtension Shared
       - name: Core içinde yasak import
@@ -555,16 +592,18 @@ jobs:
         run: |
           python3 .github/scripts/test-ci-changes.py
           python3 .github/scripts/test-ci-gate.py
+          python3 -I .github/scripts/test-ci-tree-tested.py
           python3 .github/scripts/test-case-durations.py
           python3 -I .github/scripts/test-a11y-issues.py
           python3 -I .github/scripts/test-check-catalog-keys.py
 
   # Dal korumasının zorunlu tuttuğu tek denetim. Yol filtresi yoktur; her PR'da koşar.
-  # Karar .github/scripts/ci-gate.py betiğindedir: atlanan iş yalnız belge PR'ında başarı sayılır,
-  # düşen ya da iptal olan iş hiçbir zaman; argümandaki işlerin atlanmasına hiç izin yoktur.
+  # Karar .github/scripts/ci-gate.py betiğindedir: atlanan iş yalnız belge değişikliğinde ya da
+  # sınanmış ağaçta başarı sayılır, düşen ya da iptal olan iş hiçbir zaman; argümandaki işlerin atlanmasına hiç izin yoktur.
   # PR'da her zaman koşar: iptal edilen PR koşusu kırmızı kalır, birleşme kapısı kapanır. dev'e
   # itmede koşu iptal edildiyse (yeni birleşme önceki koşuyu concurrency ile keser) koşmaz: iptal
-  # kırmızı değil gri görünür. dev itmesini ruleset denetlemez; son koşu ağacın tamamını sınar.
+  # kırmızı değil gri görünür. dev itmesini ruleset denetlemez; son koşu ağacın tamamını sınar ya da
+  # ağacın daha önce tam sınandığını işaretten okur.
   ci:
     name: ci
     if: ${{ always() && (github.event_name == 'pull_request' || !cancelled()) }}
@@ -572,9 +611,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Tüm işler başarılı mı
         env:
           NEEDS: ${{ toJSON(needs) }}
           DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
+          TREE_TESTED: ${{ needs.changes.outputs.tested }}
         run: python3 .github/scripts/ci-gate.py changes lint
+      # Hiçbir işi atlanmamış yeşil koşu ağacını işaretler; aynı ağaç yeniden gelirse ağır işler atlanır.
+      # İşaret yüklenemezse kapı kırmızı olmaz: işaretsiz sonraki koşu yalnız tam koşar.
+      - name: Sınanan ağacı işaretle
+        if: needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.tested != 'true'
+        continue-on-error: true
+        env:
+          TREE: ${{ needs.changes.outputs.tree }}
+        run: echo "$TREE" > tree.txt
+      - name: Sınanan ağaç işareti
+        if: needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.tested != 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-tree-${{ needs.changes.outputs.tree }}
+          path: tree.txt
+          # Kısa: runner imajı ve araç sürümleri kayarsa aynı ağaç birkaç gün içinde yeniden tam sınanır.
+          retention-days: 5
+          overwrite: true

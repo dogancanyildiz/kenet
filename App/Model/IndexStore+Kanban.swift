@@ -4,9 +4,13 @@ import VaultStore
 extension IndexStore {
     /// Resolve against the dragged snapshot; never apply a stale card to a newer row.
     func moveTask(_ row: TaskRow, to status: TaskStatus, on day: CalendarDate) async throws {
-        try await performEdit(path: row.file) { writer in
-            try await self.applyStatusChange(
-                of: row, writer: writer, to: status, completionDate: status == .done ? day : nil)
+        switch status {
+        case .done: try await completeTask(row, on: day)
+        case .todo: try await reopenTask(row)
+        default:
+            try await performEdit(path: row.file) { writer in
+                try await self.applyStatusChange(of: row, writer: writer, to: status, completionDate: nil)
+            }
         }
     }
 

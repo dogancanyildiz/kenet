@@ -1,5 +1,6 @@
 import Foundation
 import VaultFormat
+import VaultIndex
 
 extension VaultStore {
     /// Deletes only a definition; incoming links and diary bytes remain in the vault.
@@ -10,6 +11,20 @@ extension VaultStore {
     /// Deletes only the goal file, retaining every historical goal log.
     public func deletingGoal(path: String) async throws {
         try await perform { try self.deleteDefinition(path: path, goal: true) }
+    }
+
+    /// Deletes one version a day copy merge saved under `conflicts/`. Only a path Diagnostics lists
+    /// passes (`VaultIndex.conflictCopies`): any other name, a folder or a link is left alone.
+    /// The copy is not in the index, so nothing else changes.
+    public func deletingConflictCopy(path: String) async throws {
+        try await perform {
+            let url = self.root.appendingPathComponent(path)
+            try self.fileCoordination.coordinate(.delete(url)) { _ in
+                guard try VaultIndex.conflictCopies(vaultRoot: self.root).contains(where: { $0.copy == path })
+                else { throw VaultStoreError.invalidPath }
+                try self.removeFile(url)
+            }
+        }
     }
 
     private nonisolated func deleteDefinition(path: String, goal: Bool) throws {

@@ -1252,6 +1252,38 @@
         }
       }
     },
+    "%@: %lld gün üst üste" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$lld days in a row"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$lld gün üst üste"
+          }
+        }
+      }
+    },
+    "%@: en uzun zincirin, %lld gün" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: your longest streak, %2$lld days"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: en uzun zincirin, %2$lld gün"
+          }
+        }
+      }
+    },
     "%@: hangisi?" : {
       "localizations" : {
         "en" : {
@@ -2507,6 +2539,22 @@
         }
       }
     },
+    "Gün tamam" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day complete"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gün tamam"
+          }
+        }
+      }
+    },
     "Güncel zincir: 4" : {
       "localizations" : {
         "en" : {
@@ -2972,6 +3020,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld gündür"
+          }
+        }
+      }
+    },
+    "%lld güne %lld gün" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld more to a %1$lld-day streak"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld güne %2$lld gün"
           }
         }
       }
@@ -4727,6 +4791,22 @@
         }
       }
     },
+    "Anılan kişiler" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People mentioned"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anılan kişiler"
+          }
+        }
+      }
+    },
     "Anmalar bağlanamadı. Metni kontrol edip yeniden dene." : {
       "localizations" : {
         "en" : {
@@ -5124,22 +5204,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Açık görevler: başta %lld, sonda %lld; en çok %@ %lld"
-          }
-        }
-      }
-    },
-    "Açık işler" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open tasks"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Açık işler"
           }
         }
       }
@@ -6250,6 +6314,22 @@
         }
       }
     },
+    "Bitir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitir"
+          }
+        }
+      }
+    },
     "Bitti" : {
       "localizations" : {
         "en" : {
@@ -7094,6 +7174,22 @@
         }
       }
     },
+    "Bu hafta %lld gün yazdın, geçen hafta aynı güne kadar %lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You wrote on %1$lld days this week, and %2$lld by this day last week."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hafta %1$lld gün yazdın, geçen hafta aynı güne kadar %2$lld."
+          }
+        }
+      }
+    },
     "Bugün" : {
       "localizations" : {
         "en" : {
@@ -7122,6 +7218,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bugün %lld/%lld tamam"
+          }
+        }
+      }
+    },
+    "Bugün %lld olay yazdın." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You wrote %lld event today."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You wrote %lld events today."
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bugün %lld olay yazdın."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bugün %lld olay yazdın."
+                }
+              }
+            }
           }
         }
       }
@@ -7159,6 +7295,22 @@
         }
       }
     },
+    "Bugün bir satırla başla." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start today with a single line."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün bir satırla başla."
+          }
+        }
+      }
+    },
     "Bugün bekleyen hedefler: %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7176,6 +7328,22 @@
         }
       }
     },
+    "Bugün bunları yaptın." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You did these today."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün bunları yaptın."
+          }
+        }
+      }
+    },
     "Bugün için açık görev yok." : {
       "localizations" : {
         "en" : {
@@ -7188,6 +7356,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bugün için açık görev yok."
+          }
+        }
+      }
+    },
+    "Bugün için bu kadar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That’s all for today."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün için bu kadar."
           }
         }
       }
@@ -7463,6 +7647,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bugünün dosyasındaki günlük bölümüne eklenemiyor. Kapanmamış kod bloğunu ya da dosyanın başındaki alanları kontrol et."
+          }
+        }
+      }
+    },
+    "Bugünün görevleri bitti" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's tasks are done"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünün görevleri bitti"
+          }
+        }
+      }
+    },
+    "Bugünün hedefleri tamam" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's goals are done"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünün hedefleri tamam"
           }
         }
       }
@@ -8996,22 +9212,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geri"
-          }
-        }
-      }
-    },
-    "Geç" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Late"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geç"
           }
         }
       }
@@ -11261,6 +11461,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hepsini bugüne"
+          }
+        }
+      }
+    },
+    "Hepsini yarına" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All to tomorrow"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hepsini yarına"
           }
         }
       }
@@ -14585,6 +14801,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rehberden aktar"
+          }
+        }
+      }
+    },
+    "Rekoruna %lld gün" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day to your record"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days to your record"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rekoruna %lld gün"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rekoruna %lld gün"
+                }
+              }
+            }
           }
         }
       }
@@ -18294,6 +18550,22 @@
         }
       }
     },
+    "Yazdığın cümle günlüğe eklenmedi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sentence you wrote has not been added to the diary."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazdığın cümle günlüğe eklenmedi."
+          }
+        }
+      }
+    },
     "Yazdığın not günlüğe eklenmedi." : {
       "localizations" : {
         "en" : {
@@ -20934,6 +21206,22 @@
         }
       }
     },
+    "İlk hedefini ekle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your first goal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk hedefini ekle"
+          }
+        }
+      }
+    },
     "İlk kez: %@" : {
       "localizations" : {
         "en" : {
@@ -21763,6 +22051,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$lld görev"
+          }
+        }
+      }
+    },
+    "Kopyayı sil: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete copy: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopyayı sil: %@"
+          }
+        }
+      }
+    },
+    "Çakışma kopyasını sil?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this conflict copy?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çakışma kopyasını sil?"
+          }
+        }
+      }
+    },
+    "%@ silinecek. Bu sürüm yalnız bu kopyada kalmış olabilir. Bu işlem geri alınamaz." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ will be deleted. This version may exist only in this copy. This cannot be undone."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ silinecek. Bu sürüm yalnız bu kopyada kalmış olabilir. Bu işlem geri alınamaz."
+          }
+        }
+      }
+    },
+    "Gerekeni gün dosyasına aldıktan sonra kopyayı silebilirsin. Kenet kopyaları kendiliğinden silmez." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can delete a copy once you've moved what you need into the day file. Kenet never deletes copies on its own."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerekeni gün dosyasına aldıktan sonra kopyayı silebilirsin. Kenet kopyaları kendiliğinden silmez."
+          }
+        }
+      }
+    },
+    "Yedek almak için kasa klasörünü başka bir yere kopyala. Bütün kayıtların bu klasördedir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To back up, copy the vault folder somewhere else. All your entries are in it."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yedek almak için kasa klasörünü başka bir yere kopyala. Bütün kayıtların bu klasördedir."
           }
         }
       }

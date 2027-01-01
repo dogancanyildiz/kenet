@@ -73,6 +73,7 @@ struct ContentView: View {
                             LegacyDayFolderBand(store: store)
                         }
                     }
+                    .successFeedback(store.success)
             }
         }
         .environment(\.openSearch, search.open)

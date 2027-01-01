@@ -198,18 +198,19 @@ extension View {
 
 #if os(macOS)
     private struct InkPageScrollColumn: ViewModifier {
-        @State private var width: CGFloat = 0
+        @State private var side: CGFloat = 0
 
         func body(content: Content) -> some View {
-            let side = max(0, (width - InkSpacing.macPageWidth) / 2)
             // Safe-area padding, not content margins: a Mac `List` ignores content margins.
             content
                 .safeAreaPadding(.horizontal, side)
                 .frame(maxWidth: .infinity)
+                // The side, not the width: the split view tries narrow widths back and forth in its
+                // first layout, and none of them changes the side.
                 .onGeometryChange(for: CGFloat.self) {
-                    $0.size.width
+                    max(0, ($0.size.width - InkSpacing.macPageWidth) / 2)
                 } action: {
-                    width = $0
+                    side = $0
                 }
         }
     }

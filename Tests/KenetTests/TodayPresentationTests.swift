@@ -548,6 +548,29 @@ struct TodayPresentationTests {
         #expect(both.openTasksDisclosure == "3 more tasks")
     }
 
+    /// Carried-over tasks do not push all of today's own tasks behind the fold.
+    @Test(arguments: [
+        // carried, today's, shown carried, shown today's, the fold's words
+        (5, 1, 2, 1, "3 devreden daha"), (3, 3, 2, 1, "3 görev daha"), (6, 2, 2, 1, "5 görev daha"),
+        (1, 5, 1, 2, "3 görev daha"), (6, 0, 3, 0, "3 devreden daha"),
+    ])
+    func openTaskFoldKeepsOneOfTodaysTasks(
+        carried: Int, todays: Int, shownCarried: Int, shownTodays: Int, words: String
+    ) throws {
+        var groups = TaskGroups(rows: [], on: day, isToday: true)
+        groups.overdue = try (0..<carried).map { try row($0, due: "2026-09-0\($0 + 1)") }
+        groups.dated = try (20..<(20 + todays)).map { try row($0, due: day.description) }
+        var value = try make(
+            goals: 3, locale: "tr_TR", groups: groups, foldsOpenTasks: true, foldViewportHeight: 694)
+        try #require(value.shouldFoldOpenTasks)
+        #expect(
+            value.visibleOpenTasks.map(\.id)
+                == (groups.overdue.prefix(shownCarried) + groups.dated.prefix(shownTodays)).map(\.id))
+        #expect(value.openTasksDisclosure == words)
+        value.isTasksExpanded = true
+        #expect(value.visibleOpenTasks.map(\.id) == (groups.overdue + groups.dated).map(\.id))
+    }
+
     @Test func dayTaskSecondaryExposesDateRecurrencePriorityAndCarried() throws {
         let locale = Locale(identifier: "tr_TR")
         var fields: [String: Any] = [

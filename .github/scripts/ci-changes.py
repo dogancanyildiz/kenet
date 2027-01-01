@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """İki commit arasında değişen dosyaların TAMAMI belge mi, onu söyler.
 
-CI bunu yalnız belge değiştiren PR'larda Core ve uygulama işlerini atlamak için kullanır
-(.github/workflows/ci.yml, "changes" işi). Kural tek yönlüdür: yalnız aşağıdaki dar listeye
+CI bunu yalnız belge değiştiren PR'larda ve yeşil bir dev commit'inin üstüne gelen belge
+itmelerinde Core ve uygulama işlerini atlamak için kullanır (.github/workflows/ci.yml, "changes" işi). Kural tek yönlüdür: yalnız aşağıdaki dar listeye
 uyan yollar belgedir, bilinmeyen her yol koddur. Emin olunamayan her durumda (eksik ya da
 geçersiz commit, sığ kopya, ortak ata yok, boş fark, git hatası) yanıt "kod değişti"dir.
 

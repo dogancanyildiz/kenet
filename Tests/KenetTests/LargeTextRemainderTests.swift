@@ -2,6 +2,7 @@ import Foundation
 import GoalTracking
 import SwiftUI
 import Testing
+import VaultFormat
 
 @testable import Kenet
 
@@ -153,8 +154,14 @@ struct LargeTextRuleTests {
         // MARK: Sözcük sığdırma
 
         private static func fitted(_ text: String, style: InkWordFitStyle, size: DynamicTypeSize) -> some View {
-            Text(verbatim: text)
-                .font(style == .content ? .ink.content : .ink.sectionTitle)
+            let font: Font =
+                switch style {
+                case .content: .ink.content
+                case .section: .ink.section
+                case .sectionTitle: .ink.sectionTitle
+                }
+            return Text(verbatim: text)
+                .font(font)
                 .modifier(InkWordFitModifier(wordWidth: InkWordFit.wordWidth(in: text, style: style, size: size)))
         }
 
@@ -162,7 +169,7 @@ struct LargeTextRuleTests {
         /// where the same text without the fit breaks the word and takes more lines.
         @Test(arguments: accessibilitySizes)
         func wordFitHoldsAWordOnOneLine(_ size: DynamicTypeSize) {
-            for style in [InkWordFitStyle.content, .sectionTitle] {
+            for style in [InkWordFitStyle.content, .section, .sectionTitle] {
                 let width: CGFloat = 256
                 let word = Self.size(
                     of: Self.fitted("görüşmediklerin", style: style, size: size), size: size, width: width)
@@ -220,6 +227,15 @@ struct LargeTextRuleTests {
             let word = Self.size(of: title("değerlendirmesi"), size: size, width: width).height
             let letter = Self.size(of: title("d"), size: size, width: width).height
             #expect(word <= letter, "the word broke at \(size): \(word) pt, one line is \(letter) pt")
+        }
+
+        /// The carried-over date in an iPad column wraps instead of losing its day ("from Se…").
+        @Test func kanbanCarriedDateWrapsInANarrowColumn() throws {
+            let label = KanbanCarriedLabel(
+                date: try #require(CalendarDate("2026-09-14")), today: try #require(CalendarDate("2026-10-01")))
+            let wide = Self.size(of: label, size: .accessibility3, width: 900)
+            let narrow = Self.size(of: label, size: .accessibility3, width: 150)
+            #expect(narrow.height > wide.height)
         }
 
         // MARK: Bölüm başlığı

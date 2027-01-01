@@ -3,12 +3,15 @@
 
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
 
 SCRIPT = Path(__file__).resolve().parent / "ci-changes.py"
+WORKFLOW = SCRIPT.parent.parent / "workflows" / "ci.yml"
 ZERO = "0" * 40
 
 
@@ -168,6 +171,47 @@ class ChangesTests(unittest.TestCase):
         empty = Path(self.temp.name) / "empty"
         empty.mkdir()
         self.assertFalse(self.decide(self.base, self.base, repo=empty))
+
+    # ci.yml "Yalnız belge mi" adımı: run bloğu gerçek depoda, sahte gh ile koşar.
+
+    def run_step(self, event, head, gh="echo 1"):
+        """(karar, gh'nin aldığı argümanlar)"""
+        lines = WORKFLOW.read_text().split("        id: detect\n")[1].split("        run: |\n")[1].splitlines()
+        end = next(i for i, line in enumerate(lines) if line.strip() and not line.startswith(" " * 10))
+        scripts = self.repo / ".github" / "scripts"
+        scripts.mkdir(parents=True, exist_ok=True)
+        shutil.copy(SCRIPT, scripts)
+        tools = Path(self.temp.name) / "bin"
+        tools.mkdir(exist_ok=True)
+        log, output = tools / "log", tools / "output"
+        log.write_text("")
+        output.write_text("")
+        (tools / "gh").write_text(f'#!/bin/sh\necho "$@" >> "{log}"\n{gh}\n')
+        (tools / "gh").chmod(0o755)
+        environment = dict(os.environ, PATH=f"{tools}:{os.environ['PATH']}", EVENT=event, REPOSITORY="sahip/depo",
+                           BASE=self.base, HEAD=head, BEFORE=self.base, GITHUB_SHA=head, GITHUB_OUTPUT=str(output))
+        done = subprocess.run(["bash", "-e", "-c", textwrap.dedent("\n".join(lines[:end]))],
+                              cwd=self.repo, env=environment, text=True, capture_output=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn(output.read_text(), ("docs_only=true\n", "docs_only=false\n"))
+        return output.read_text() == "docs_only=true\n", log.read_text()
+
+    def test_push_skips_documents_only_after_a_green_push_run(self):
+        head = self.change({"docs/a.md": "a\n"})
+        skipped, asked = self.run_step("push", head)
+        self.assertTrue(skipped)
+        for part in ["actions/workflows/ci.yml/runs", f"head_sha={self.base}", "event=push", "branch=dev",
+                     "status=success"]:
+            self.assertIn(part, asked)
+        for gh in ["echo 0", "exit 1", "echo 1; exit 1", "true", "echo null"]:
+            with self.subTest(gh=gh):
+                self.assertFalse(self.run_step("push", head, gh)[0])
+
+    def test_push_with_code_runs_even_after_a_green_run(self):
+        self.assertFalse(self.run_step("push", self.change({"App/Main.swift": "// başka\n"}))[0])
+
+    def test_pull_request_step_does_not_ask_for_runs(self):
+        self.assertEqual(self.run_step("pull_request", self.change({"docs/a.md": "a\n"}), "exit 1"), (True, ""))
 
 
 if __name__ == "__main__":

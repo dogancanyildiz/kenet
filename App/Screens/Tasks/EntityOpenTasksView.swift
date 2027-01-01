@@ -20,7 +20,7 @@ struct EntityOpenTasksView: View {
         if !rows.isEmpty || model.errorText != nil {
             Section {
                 SectionHeader(
-                    title: PresentationLocalization.string(localized: "Açık işler", locale: locale),
+                    title: PresentationLocalization.string(localized: "Açık görevler", locale: locale),
                     count: rows.count
                 )
                 .inkListRow()

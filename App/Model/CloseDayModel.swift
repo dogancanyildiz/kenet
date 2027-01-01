@@ -1,19 +1,21 @@
 import Foundation
 import GoalTracking
 import Observation
+import Summaries
 import VaultFormat
 import VaultStore
 
 /// Steps of the "close the day" flow, in order. Empty task and goal steps are left out of one
-/// opening; the diary step stays.
+/// opening; the diary and summary steps stay.
 enum CloseDayStep: Int, CaseIterable, Sendable {
     case tasks
     case goals
     case diary
+    case summary
 }
 
 /// One opening of the sheet. The row starts on the first step that has something to do; a diary
-/// reminder starts on the diary step.
+/// reminder starts on the diary step, and a finished day's row on the summary.
 struct CloseDayRoute: Identifiable {
     let id = UUID()
     var step: CloseDayStep
@@ -29,8 +31,38 @@ enum CloseDayChoice: Hashable, Sendable {
 
 /// The Today row that opens the flow.
 enum CloseDayEntry {
+    /// "Günü kapat": something is still open.
+    case closeDay
+    /// "Gün tamam": no task or daily goal is open and something was finished today. A missing diary
+    /// entry does not hold it back; the summary's "Geri" leads to the diary step.
+    case dayDone
+
+    var step: CloseDayStep { self == .dayDone ? .summary : .tasks }
+    func title(locale: Locale) -> String {
+        self == .dayDone
+            ? PresentationLocalization.string(localized: "Gün tamam", locale: locale)
+            : PresentationLocalization.string(localized: "Günü kapat", locale: locale)
+    }
+
+    /// The row Today shows, or nil when it takes no space. The strip's model also has to say that
+    /// no daily goal is open: the page's own statuses can still be loading, and then count none.
+    @MainActor
+    static func resolve(
+        isToday: Bool, presentation: TodayPresentation, day: DaySummary, goals: GoalDayModel
+    ) -> CloseDayEntry? {
+        guard isToday, goals.hasLoaded else { return nil }
+        if isOffered(isToday: isToday, presentation: presentation, hasDiary: true) { return .closeDay }
+        if goals.goals.allSatisfy({ $0.period != .day || goals.status(for: $0).progress.isComplete }),
+            presentation.completedTaskCount > 0
+                || goals.goals.contains(where: { CloseDaySummary.isFinished($0, in: goals) })
+        {
+            return .dayDone
+        }
+        return hasDiary(day) ? nil : .closeDay
+    }
+
     /// Only on Today, while a task the flow lists or a daily goal is still open, or while today
-    /// has no diary entry yet. Otherwise the row takes no space. A past day never offers it.
+    /// has no diary entry yet. A past day never offers it.
     static func isOffered(isToday: Bool, presentation: TodayPresentation, hasDiary: Bool) -> Bool {
         isToday
             && (presentation.closeDayTaskCount > 0 || presentation.remainingGoalCount > 0 || !hasDiary)
@@ -112,9 +144,13 @@ final class CloseDayModel {
     /// Daily goals that were unmarked when the flow opened. A goal marked here stays listed (and
     /// can be unmarked) until the flow is opened again.
     let pendingGoalIDs: [String]
-    /// Steps of this opening. Empty task and goal steps are omitted; the diary step stays.
+    /// Steps of this opening. Empty task and goal steps are omitted; the others stay.
     let steps: [CloseDayStep]
     private(set) var step: CloseDayStep
+    /// Opened from "Gün tamam": the sheet carries that name and counts no steps.
+    let opensOnSummary: Bool
+    /// Turns true once per opening, when the user first walks to the summary (its haptic).
+    private(set) var hasReachedSummary = false
     private(set) var report: CloseDayReport?
     private(set) var isApplying = false
     /// The sentence waiting to be appended. A paste may contain line breaks; they are kept.
@@ -129,13 +165,17 @@ final class CloseDayModel {
 
     /// The day's candidate rows (``IndexStore/computeDayTasks(on:)``), refreshed after each write.
     private var rows: [TaskRow]
+    /// The day's events and diary, refreshed with `rows`; nil until known.
+    private(set) var day: DaySummary?
+    /// The opened day's week, asked for by the summary step alone.
+    private(set) var week: PeriodSummary?
 
     /// - Parameters:
     ///   - tasks: the day's rows as Today drew them; the steps are decided from them.
     ///   - goals: the Today strip's loaded model; the goal step is decided from its goals and history.
     init(
         store: IndexStore, today: CalendarDate, tasks: [TaskRow], goals strip: GoalDayModel,
-        step: CloseDayStep = .tasks, calendar: Calendar = .autoupdatingCurrent,
+        day: DaySummary? = nil, step: CloseDayStep = .tasks, calendar: Calendar = .autoupdatingCurrent,
         append: (@MainActor (CalendarDate, [String]) async throws -> Void)? = nil
     ) {
         self.store = store
@@ -153,22 +193,58 @@ final class CloseDayModel {
             .filter { $0.period == .day && statuses[$0.key]?.progress.isComplete != true }
             .map(\.id)
         rows = tasks
+        self.day = day
         let open = Self.openTasks(tasks, today: today)
         var included: [CloseDayStep] = []
         if !open.isEmpty { included.append(.tasks) }
         if !pendingGoalIDs.isEmpty { included.append(.goals) }
-        included.append(.diary)
+        included += [.diary, .summary]
         steps = included
         self.step = included.contains(step) ? step : included[0]
+        opensOnSummary = step == .summary
     }
 
     /// Carried-over tasks, today's tasks and undated tasks written today; closed ones are gone.
     var tasks: [TaskRow] { Self.openTasks(rows, today: today) }
 
-    /// Asks the index for the day's rows again; a reload cancelled or outlived by its vault leaves
-    /// them as they were. The steps stay as the flow opened.
-    func loadTasks() async {
+    /// Asks the index for the day again; a reload cancelled or outlived by its vault leaves it as
+    /// it was. The steps stay as the flow opened.
+    func loadDay() async {
         if let loaded = try? await store.computeDayTasks(on: today) { rows = loaded }
+        if let loaded = try? await store.computeDay(on: today) { day = loaded }
+    }
+
+    /// The opened day as it is now, counted the way Today counts it.
+    func summary(locale: Locale) -> CloseDaySummary {
+        let presentation = TodayPresentation(
+            day: day ?? DaySummary(empty: today), groups: TaskGroups(rows: rows, on: today, isToday: true),
+            goals: [], goalStatuses: [:], goalStatusesDay: nil, today: today, locale: locale, calendar: calendar,
+            completedTasks: rows.filter(\.isClosed))
+        return CloseDaySummary(presentation: presentation, goals: goals)
+    }
+
+    /// People linked from the day's events and diary, each once, in the order they are written.
+    func people() -> [String] {
+        let byID = InkLinkMapping.entityIndex(store.content.entities)
+        let texts = (day?.events.map(\.text) ?? []) + (day?.diary.map(\.text) ?? [])
+        var seen: Set<String> = []
+        return texts.flatMap(\.spans).compactMap { span in
+            guard let path = span.destination, let entity = byID[path], entity.kind == "person",
+                seen.insert(path).inserted
+            else { return nil }
+            return entity.name
+        }
+    }
+
+    func loadWeek() async {
+        if let loaded = try? await store.periodSummary(.week, containing: today, today: today) { week = loaded }
+    }
+
+    /// Written days of the running week and of the week before up to the same weekday, as
+    /// Summaries counts them. Nil unless this week is ahead of a week that has records.
+    var writtenDaysAhead: (now: Int, before: Int)? {
+        guard let week, week.previous.writtenDays > 0, week.change.writtenDays > 0 else { return nil }
+        return (week.counts.writtenDays, week.previous.writtenDays)
     }
 
     /// Today's open rows except those due later: their due day is already chosen, and Yarına
@@ -191,6 +267,17 @@ final class CloseDayModel {
         choices[Self.key(row)] = choice == .keep ? nil : choice
     }
 
+    /// Undecided tasks ("Kalsın") that "Hepsini yarına" would move.
+    var hasUndecidedTasks: Bool { tasks.contains { choice(for: $0) == .keep } }
+
+    /// Chooses "Yarına" for every undecided task and writes nothing: "Uygula" confirms it.
+    func chooseTomorrowForUndecided() {
+        for row in tasks where choice(for: row) == .keep { choose(.tomorrow, for: row) }
+    }
+
+    /// The step after the tasks also shows their report: a clean "Uygula" moves on by itself.
+    var showsReport: Bool { step == .tasks || (steps.first == .tasks && step == steps[1]) }
+
     var canApply: Bool {
         !isApplying && store.canAddEvent && tasks.contains { choice(for: $0) != .keep }
     }
@@ -198,8 +285,11 @@ final class CloseDayModel {
     /// Blank or whitespace-only text writes nothing and creates no file. Another vault selected
     /// since the flow opened is not written either.
     var canWriteSentence: Bool {
-        !isApplying && store.canAddEvent && store.vaultURL == root && !sentence.allSatisfy(\.isWhitespace)
+        !isApplying && store.canAddEvent && store.vaultURL == root && hasUnwrittenSentence
     }
+
+    /// Typed and not in the diary yet: the field keeps it between steps, and closing asks first.
+    var hasUnwrittenSentence: Bool { !sentence.allSatisfy(\.isWhitespace) }
 
     /// While a write is in flight the sheet stays, so that its result is seen.
     var canClose: Bool { !isApplying }
@@ -207,12 +297,12 @@ final class CloseDayModel {
     /// 1-based place of the current step among the steps this opening actually shows.
     var stepNumber: Int { (steps.firstIndex(of: step) ?? 0) + 1 }
     var stepCount: Int { steps.count }
-    var canAdvance: Bool { (steps.firstIndex(of: step) ?? 0) + 1 < steps.count }
     var canGoBack: Bool { (steps.firstIndex(of: step) ?? 0) > 0 }
 
     func advance() {
         guard let index = steps.firstIndex(of: step), index + 1 < steps.count else { return }
         step = steps[index + 1]
+        if step == .summary { hasReachedSummary = true }
     }
 
     func back() {
@@ -245,6 +335,21 @@ final class CloseDayModel {
         }
     }
 
+    /// "Yaz" on the question asked while closing. True when the sheet can close; otherwise the diary
+    /// step is shown, where the error stands and the field still holds an unwritten sentence.
+    func writeSentenceToClose() async -> Bool {
+        await writeSentence()
+        if diaryError == nil, !hasUnwrittenSentence { return true }
+        step = .diary
+        return false
+    }
+
+    /// The diary step's one tap: writes and goes on to the summary. Any error keeps the step.
+    func writeSentenceAndAdvance() async {
+        guard canWriteSentence else { return }
+        if await writeSentenceToClose() { advance() }
+    }
+
     /// The sentence is the user's; a refusal names the file, not the text that was typed.
     static func diaryMessage(for error: any Error) -> String {
         switch error {
@@ -261,14 +366,15 @@ final class CloseDayModel {
     }
 
     /// Writes the chosen tasks only. Each one is read again right before its own write; a task
-    /// that changed since it was listed is counted and skipped, the rest still write.
+    /// that changed since it was listed is counted and skipped, the rest still write. A clean result
+    /// that leaves no open task goes on to the next step.
     func apply() async {
         guard canApply else { return }
         isApplying = true
         defer { isApplying = false }
         // Choices are matched against the rows as they are now: an outside edit since the list was
         // drawn must not carry a choice onto another task.
-        await loadTasks()
+        await loadDay()
         let root = store.vaultURL
         let chosen = tasks.map { (row: $0, choice: choice(for: $0)) }
         var result = CloseDayReport()
@@ -306,9 +412,11 @@ final class CloseDayModel {
             if result.failureText == nil { result.failureText = moved.failureText }
         }
         // The list shows what is left as soon as the report does.
-        await loadTasks()
+        await loadDay()
         choices = [:]
         report = result
+        // Nothing left to decide and nothing to read twice: a partial or failed result stays here.
+        if !result.isPartial, result.failureText == nil, tasks.isEmpty, step == .tasks { advance() }
     }
 
     /// A choice belongs to the task as it was listed. A row without a block identifier is named

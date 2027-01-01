@@ -58,6 +58,14 @@ struct VaultDisplayTextTests {
         #expect(VaultDisplayText.line(multi) == "bir\niki\nüç")
     }
 
+    @Test func noteBodyShowsHeadingsWithoutMarks() {
+        let body = VaultDisplayText.noteBody("# [[Ada|A]] planı\nmetin #etiket\n\n### Alt\n#etiket\n```\n# kod\n```")
+        #expect(String(body.characters) == "A planı\nmetin #etiket\n\nAlt\n#etiket\n```\n# kod\n```")
+        let headings = body.runs.filter { $0.font != nil }.map { String(body[$0.range].characters) }
+        #expect(headings == ["A planı", "Alt"])
+        #expect(body.runs.compactMap(\.accessibilityHeadingLevel) == [.h1, .h3])
+    }
+
     @Test func multilinePreservesStructure() {
         let input = "[[Ada|A]] bir\n\nikinci ^x9y8z7\n"
         #expect(VaultDisplayText.multiline(input) == "A bir\n\nikinci\n")

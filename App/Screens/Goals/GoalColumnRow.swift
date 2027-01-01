@@ -35,7 +35,7 @@ struct GoalColumnRow: View {
                 GoalRing(progress: progress, diameter: ringSide, emphasizesArc: true)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 6) {
-                    titleLine
+                    titleLine.accessibilityIdentifier("goals.row.title")
                     subLine
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

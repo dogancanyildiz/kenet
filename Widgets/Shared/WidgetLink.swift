@@ -29,6 +29,8 @@ enum WidgetLink: Equatable, Sendable {
     case write
     /// Open the app on Today and mark the yes/no goal with this App Intent identifier for today.
     case markGoal(id: String)
+    /// Open the number goal with this App Intent identifier, its amount field focused.
+    case openGoal(id: String)
 
     static let scheme = "kenet-widget"
 
@@ -42,6 +44,9 @@ enum WidgetLink: Equatable, Sendable {
             components.host = "today"
         case .markGoal(let id):
             components.host = "mark"
+            components.queryItems = [URLQueryItem(name: "goal", value: id)]
+        case .openGoal(let id):
+            components.host = "goal"
             components.queryItems = [URLQueryItem(name: "goal", value: id)]
         }
         return components.url!
@@ -58,10 +63,10 @@ enum WidgetLink: Equatable, Sendable {
             else { return nil }
             self = .write
         case "today": self = .today
-        case "mark":
+        case "mark", "goal":
             guard let id = components.queryItems?.first(where: { $0.name == "goal" })?.value, !id.isEmpty
             else { return nil }
-            self = .markGoal(id: id)
+            self = components.host == "mark" ? .markGoal(id: id) : .openGoal(id: id)
         default: return nil
         }
     }

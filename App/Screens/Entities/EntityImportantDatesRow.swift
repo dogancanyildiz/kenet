@@ -18,6 +18,13 @@ struct EntityImportantDatesChip: View {
     let model: ImportantDatesModel
     @Environment(\.locale) private var locale
     @Environment(\.timeZone) private var timeZone
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// A capsule on two lines rounds into the text, so accessibility sizes use a plain corner.
+    private var shape: AnyShape {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyShape(RoundedRectangle(cornerRadius: 20, style: .continuous)) : AnyShape(Capsule())
+    }
 
     var body: some View {
         if let entry = model.nearest(file: file) {
@@ -26,8 +33,8 @@ struct EntityImportantDatesChip: View {
                 .foregroundStyle(.ink.text)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
-                .background(Color.ink.surface, in: Capsule())
-                .overlay { Capsule().stroke(Color.ink.rule, lineWidth: 1) }
+                .background(Color.ink.surface, in: shape)
+                .overlay { shape.stroke(Color.ink.rule, lineWidth: 1) }
                 .accessibilityIdentifier("entity.importantDate")
         }
     }

@@ -108,7 +108,7 @@ struct WidgetMarkingTests {
         let okuma = try #require(snapshot.days[0].goals.first { $0.key == "okuma" })
         #expect(snapshot.tap(for: esneme) == .markInWidget(goalID: try harness.goalID("esneme")))
         // A number goal's amount is entered in the app.
-        #expect(snapshot.tap(for: okuma) == .open(.today))
+        #expect(snapshot.tap(for: okuma) == .open(.openGoal(id: try harness.goalID("okuma"))))
         // The vault folder the app saw on this device; without it the tap is the app's.
         #expect(snapshot.cloudVaultIdentity != nil)
         #expect(snapshot.cloudVaultIdentity == WidgetSnapshot.cloudVaultIdentity(at: harness.root))

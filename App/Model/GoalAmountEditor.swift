@@ -45,7 +45,7 @@ final class GoalAmountEditor {
         self.dayModel = dayModel
         openedGoal = goal
         self.locale = locale
-        let shown = Self.display(Self.amount(in: dayModel, goal: goal), locale: locale)
+        let shown = Self.shown(in: dayModel, goal: goal, locale: locale)
         text = shown
         shownText = shown
     }
@@ -94,7 +94,7 @@ final class GoalAmountEditor {
     /// The saved value changed (a write here or a reload): the field follows it unless it holds
     /// a change of the person's.
     func refresh() {
-        let shown = Self.display(dayValue, locale: locale)
+        let shown = Self.shown(in: dayModel, goal: goal, locale: locale)
         if !isDirty { text = shown }
         shownText = shown
         if text == shownText { errorText = nil }
@@ -175,7 +175,7 @@ final class GoalAmountEditor {
         }
         let written = await dayModel.set(goal, value: value)
         if written {
-            shownText = Self.display(dayValue, locale: locale)
+            shownText = Self.shown(in: dayModel, goal: goal, locale: locale)
             if text == typed { text = shownText }
             errorText = dayModel.errorText
             if errorText == nil { GoalAmountNotice.shared.message = nil }
@@ -212,6 +212,12 @@ final class GoalAmountEditor {
 
     private static func amount(in model: GoalDayModel, goal: GoalDefinition) -> Double {
         if case .number(let number) = model.value(for: goal) { number } else { 0 }
+    }
+
+    /// The saved amount as the field shows it; empty without a record (the "0" is a placeholder, so
+    /// the first digit typed is not "05").
+    private static func shown(in model: GoalDayModel, goal: GoalDefinition, locale: Locale) -> String {
+        model.value(for: goal) == nil ? "" : display(amount(in: model, goal: goal), locale: locale)
     }
 
     /// Lossless and in ASCII digits: a whole amount without a mark, else the shortest decimal

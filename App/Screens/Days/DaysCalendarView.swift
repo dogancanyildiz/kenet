@@ -17,6 +17,7 @@ struct DaysCalendarView: View {
     let select: (CalendarDate) -> Void
     @Environment(\.locale) private var locale
     @Environment(\.clockNow) private var clockNow
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var month: CalendarDate?
     /// The last month whose days were queried. Until the asked month's answer arrives it stays on
     /// screen, so the grid never shows a month without its marks; before the first answer the
@@ -48,7 +49,9 @@ struct DaysCalendarView: View {
                     InkCard { grid }
                 #else
                     // iPad drawing (c-mac): the month lies on the column without a card.
-                    grid.padding(.horizontal, 12)
+                    // Seven 44 pt targets can be wider than the column: the month then takes the
+                    // side padding, and does not widen the column's stack and cut the day rows.
+                    grid.padding(.horizontal, 12).frame(minWidth: 0, maxWidth: .infinity)
                 #endif
             }
         }
@@ -122,12 +125,31 @@ struct DaysCalendarView: View {
         .buttonStyle(.borderless)
     }
 
+    @ViewBuilder
     private var monthTitle: some View {
-        Text(LocalDay.instant(for: model.month), format: .dateTime.month(.wide).year())
+        let date = LocalDay.instant(for: model.month)
+        let format = Date.FormatStyle.dateTime.month(.wide).year()
+        // A narrow column at accessibility sizes: a month wider than the room between the arrows
+        // shrinks ("Decem- / ber"). Only there: at the default size the iOS 26 audit reports the
+        // fitted text as clipped (run 52628488809).
+        if style == .column, dynamicTypeSize.isAccessibilitySize {
+            let title = date.formatted(format.locale(locale))
+            monthText(Text(verbatim: title))
+                .modifier(
+                    InkWordFitModifier(
+                        wordWidth: InkWordFit.wordWidth(in: title, style: .section, size: dynamicTypeSize)))
+        } else {
+            monthText(Text(date, format: format))
+        }
+    }
+
+    private func monthText(_ text: Text) -> some View {
+        text
             .font(.ink.section)
             .foregroundStyle(.ink.text)
-            // A narrow column at accessibility sizes: month and year on two lines, never
-            // cut, even where the column's stack is short of height.
+            .accessibilityIdentifier("days.calendar.month")
+            // A narrow column at accessibility sizes: month and year on two lines, never cut,
+            // even where the column's stack is short of height.
             .fixedSize(horizontal: false, vertical: true)
     }
 

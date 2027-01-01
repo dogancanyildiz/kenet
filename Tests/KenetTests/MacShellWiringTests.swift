@@ -143,6 +143,30 @@
 
         /// Audit finding 8: an empty detail column was system white (dark: gray) with the prompt
         /// inside a paper box. The column is paper, and the prompt is ink on that paper.
+        /// The empty detail's card stands inside the page margin and the reading column, like a
+        /// page's cards: in a wide detail column it ran edge to edge.
+        @Test(arguments: [CGFloat(900), 472])
+        func emptyDetailCardKeepsThePageMargin(_ width: CGFloat) throws {
+            let view = NSHostingView(rootView: MacEmptyDetail("Bir görev seç").background(Color.ink.paper))
+            view.appearance = NSAppearance(named: .aqua)
+            view.frame = NSRect(x: 0, y: 0, width: width, height: 600)
+            view.layoutSubtreeIfNeeded()
+            let rep = try DetailPixels.render(view)
+            let paper = DetailPixels.paper(.aqua)
+            func isPaper(_ x: Int, _ y: Int) -> Bool {
+                DetailPixels.color(rep, x: x, y: y).near(paper, tolerance: 3)
+            }
+            // Just above the card's bottom edge: below the icon and the sentence, the card alone.
+            let bottom = try #require((300..<600).first { isPaper(Int(width) / 2, $0) }, "no card in the middle")
+            let inked = (0..<Int(width)).filter { !isPaper($0, bottom - 6) }
+            let leading = CGFloat(try #require(inked.first, "no card"))
+            let trailing = CGFloat(try #require(inked.last)) + 1
+            #expect(leading >= InkSpacing.margin - 1, "card starts at \(leading)")
+            #expect(trailing <= width - InkSpacing.margin + 1, "card ends at \(trailing) of \(width)")
+            #expect(trailing - leading <= InkSpacing.macPageWidth - 2 * InkSpacing.margin + 2, "card width")
+            #expect(abs((leading + trailing) / 2 - width / 2) <= 1, "card is not centered")
+        }
+
         @Test(arguments: [NSAppearance.Name.aqua, .darkAqua])
         func emptyDetailColumnIsPaperWithoutABox(appearance: NSAppearance.Name) async throws {
             let shell = try await Shell(appearance: appearance)
@@ -298,7 +322,7 @@
         }
 
         /// Same origin as ``InkListSelectionTests``: y grows downward from the top of the view.
-        private static func color(_ rep: NSBitmapImageRep, x: Int, y: Int) -> Sample {
+        static func color(_ rep: NSBitmapImageRep, x: Int, y: Int) -> Sample {
             guard let color = rep.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else {
                 return Sample(r: 0, g: 0, b: 0)
             }

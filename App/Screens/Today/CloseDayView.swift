@@ -2,7 +2,8 @@ import GoalTracking
 import SwiftUI
 import VaultFormat
 
-/// The short evening pass over what is still open today: tasks, then daily goals, then one sentence.
+/// The short evening pass over what is still open today: tasks, then daily goals, then one sentence,
+/// then what was done.
 ///
 /// Nothing here is a draft to save, and each step writes on its own (a marked goal at once,
 /// tasks on "Uygula"), so the bar holds "Kapat" alone: "Vazgeç" would promise to take those
@@ -19,21 +20,19 @@ struct CloseDayView: View {
     @Environment(\.locale) private var locale
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    private let summary: CloseDaySummary
+    @State private var leavePrompt = false
 
     /// - Parameters:
     ///   - tasks: the day's rows as Today drew them (``DayTasksModel/rows``).
     ///   - goals: the Today strip's loaded model.
-    ///   - summary: event / done / remaining counts for the top number cards.
+    ///   - day: the day as Today drew it, so the numbers are right in the first frame.
     init(
         store: IndexStore, today: CalendarDate, tasks: [TaskRow], goals: GoalDayModel,
-        step: CloseDayStep = .tasks,
-        summary: CloseDaySummary = CloseDaySummary(
-            events: 0, completedTasks: 0, remainingTasks: 0)
+        day: DaySummary? = nil, step: CloseDayStep = .tasks
     ) {
         _model = State(
-            initialValue: CloseDayModel(store: store, today: today, tasks: tasks, goals: goals, step: step))
-        self.summary = summary
+            initialValue: CloseDayModel(
+                store: store, today: today, tasks: tasks, goals: goals, day: day, step: step))
     }
 
     private var bundle: Bundle { PresentationLocalization.bundle(locale) }
@@ -45,16 +44,28 @@ struct CloseDayView: View {
 
     var body: some View {
         InkSheetScaffold(
-            "Günü kapat", byline: stepText, closeIdentifier: "button.closeDay.close",
+            model.opensOnSummary ? "Gün tamam" : "Günü kapat",
+            byline: model.opensOnSummary ? nil : stepText, closeIdentifier: "button.closeDay.close",
             // The report of a write in flight is still to come: the sheet stays until it shows.
-            onClose: { if model.canClose { dismiss() } }
+            onClose: requestClose
         ) {
             VStack(alignment: .leading, spacing: InkSpacing.section) {
-                summaryCards
+                let summary = model.summary(locale: locale)
+                // The last step names what was done; what is left open is not counted there.
+                if model.step != .summary { summaryCards(summary) }
+                if model.showsReport { reportBands }
+                if model.step == .summary, let notice = model.diaryNotice {
+                    InfoBand(kind: .info, verbatim: notice)
+                }
                 switch model.step {
                 case .tasks: tasksStep
                 case .goals: goalsStep
                 case .diary: diaryStep
+                case .summary:
+                    CloseDaySummaryStep(
+                        summary: summary, people: model.people(), writtenDays: model.writtenDaysAhead
+                    )
+                    .task(id: model.store.lastUpdated) { await model.loadWeek() }
                 }
             }
         }
@@ -65,26 +76,58 @@ struct CloseDayView: View {
         .presentationBackground(Color.ink.elevated)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if model.step == .tasks, !model.tasks.isEmpty {
-                bottomApplyBar
+                bottomBar { applyButtons }
+            } else if model.step == .summary {
+                // A long day scrolls: the one button that ends the flow stays in sight.
+                bottomBar { finishButtons }
             }
         }
         .disabled(!model.canClose)
-        .interactiveDismissDisabled(!model.canClose)
-        .preference(key: GoalsStripReadyKey.self, value: model.goals.hasLoaded && !model.goals.isLoading)
+        .interactiveDismissDisabled(!model.canClose || model.hasUnwrittenSentence)
+        .confirmationDialog("Kaydedilmemiş değişiklikler", isPresented: $leavePrompt) {
+            Button("Yaz") { Task { if await model.writeSentenceToClose() { dismiss() } } }
+                .disabled(!model.canWriteSentence)
+            Button("At", role: .destructive) { dismiss() }
+            Button("Vazgeç", role: .cancel) {}
+        } message: {
+            Text("Yazdığın cümle günlüğe eklenmedi.")
+        }
+        .sensoryFeedback(.success, trigger: model.hasReachedSummary) { _, _ in
+            model.summary(locale: locale).hasFinishedWork
+        }
+        .preference(
+            key: GoalsStripReadyKey.self,
+            value: model.goals.hasLoaded && !model.goals.isLoading && model.day != nil
+                && (model.step != .summary || model.week != nil)
+        )
         .task(id: model.store.lastUpdated) { await model.goals.load() }
-        .task(id: model.store.lastUpdated) { await model.loadTasks() }
+        .task(id: model.store.lastUpdated) { await model.loadDay() }
         // The page changes under the same title: VoiceOver starts over and reads the new step.
         .onChange(of: model.step) { AccessibilityNotification.ScreenChanged().post() }
-        // "Yaz" keeps the focus and the field empties: the outcome is read out.
-        .onChange(of: model.diaryNotice ?? model.diaryError) { _, text in
-            if let text { AccessibilityNotification.Announcement(text).post() }
+        // Both writes can move to the next step: their outcome is read out over the new page.
+        .onChange(of: model.diaryNotice ?? model.diaryError) { _, text in announce(text) }
+        .onChange(of: model.report) { _, report in
+            announce([report?.text(locale: locale), report?.failureText].compactMap(\.self).joined(separator: ". "))
         }
+    }
+
+    /// High priority: the step change's own announcement would cut a normal one short.
+    private func announce(_ text: String?) {
+        guard let text, !text.isEmpty else { return }
+        var announcement = AttributedString(text)
+        announcement.accessibilitySpeechAnnouncementPriority = .high
+        AccessibilityNotification.Announcement(announcement).post()
+    }
+
+    private func requestClose() {
+        guard model.canClose else { return }
+        if model.hasUnwrittenSentence { leavePrompt = true } else { dismiss() }
     }
 
     /// The day's three numbers in one card: three cards side by side left a third of the width
     /// minus two paddings per label, and "Biten görev" broke inside its word (accessibility audit:
     /// text clipped). Accessibility sizes stack the numbers.
-    private var summaryCards: some View {
+    private func summaryCards(_ summary: CloseDaySummary) -> some View {
         let layout =
             dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
@@ -95,7 +138,7 @@ struct CloseDayView: View {
                     value: summary.events,
                     label: String(localized: "Olay", bundle: bundle, locale: locale))
                 summaryStat(
-                    value: summary.completedTasks,
+                    value: summary.completedTasks.count,
                     label: String(localized: "Biten görev", bundle: bundle, locale: locale))
                 summaryStat(
                     value: summary.remainingTasks,
@@ -118,24 +161,54 @@ struct CloseDayView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var bottomApplyBar: some View {
-        HStack(spacing: InkSpacing.section) {
-            Button("Uygula") { Task { await model.apply() } }
-                .buttonStyle(InkPrimaryButtonStyle())
-                .disabled(!model.canApply)
-                .accessibilityIdentifier("button.closeDay.apply")
-            Button(model.report != nil ? "İleri" : "Atla") { model.advance() }
-                .buttonStyle(InkTextButtonStyle())
-                .accessibilityIdentifier("button.closeDay.next")
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, InkSpacing.margin)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity)
-        .background(Color.ink.elevated)
+    @ViewBuilder private var applyButtons: some View {
+        Button("Uygula") { Task { await model.apply() } }
+            .buttonStyle(InkPrimaryButtonStyle())
+            .disabled(!model.canApply)
+            .accessibilityIdentifier("button.closeDay.apply")
+        Button(model.report != nil ? "İleri" : "Atla") { model.advance() }
+            .buttonStyle(InkTextButtonStyle())
+            .accessibilityIdentifier("button.closeDay.next")
+    }
+
+    @ViewBuilder private var finishButtons: some View {
+        backButton
+        Button("Bitir", action: requestClose)
+            .buttonStyle(InkPrimaryButtonStyle())
+            .accessibilityIdentifier("button.closeDay.finish")
+    }
+
+    private func bottomBar(@ViewBuilder _ buttons: () -> some View) -> some View {
+        buttonRow(buttons)
+            .padding(.horizontal, InkSpacing.margin)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.ink.elevated)
+            // The audit tells a row scrolled under the bar from the bar's own buttons by this container.
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("bar.closeDay")
+    }
+
+    /// One line; one button per line at accessibility sizes. Not `ViewThatFits`: the same content in
+    /// two branches fails the XCUI Dynamic Type audit.
+    private func buttonRow(@ViewBuilder _ buttons: () -> some View) -> some View {
+        let layout =
+            dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: InkSpacing.row))
+            : AnyLayout(HStackLayout(spacing: InkSpacing.section))
+        return layout { buttons() }
     }
 
     // MARK: - Tasks
+
+    @ViewBuilder private var reportBands: some View {
+        if let report = model.report, let text = report.text(locale: locale) {
+            InfoBand(kind: report.isPartial ? .warning : .info, verbatim: text)
+        }
+        if let failure = model.report?.failureText {
+            InfoBand(kind: .error, verbatim: failure)
+        }
+    }
 
     @ViewBuilder private var tasksStep: some View {
         let tasks = model.tasks
@@ -144,13 +217,13 @@ struct CloseDayView: View {
             EmptyState("Bugün için açık görev yok.")
         } else {
             InkCard(padded: true) {
-                if let report = model.report, let text = report.text(locale: locale) {
-                    InfoBand(kind: report.isPartial ? .warning : .info, verbatim: text)
-                }
-                if let failure = model.report?.failureText {
-                    InfoBand(kind: .error, verbatim: failure)
-                }
                 hint("Seçim yapmadığın görev olduğu gibi kalır.")
+                if tasks.count > 1 {
+                    Button("Hepsini yarına") { model.chooseTomorrowForUndecided() }
+                        .buttonStyle(InkTextButtonStyle())
+                        .disabled(!model.hasUndecidedTasks)
+                        .accessibilityIdentifier("button.closeDay.allTomorrow")
+                }
                 ForEach(tasks) { row in
                     VStack(alignment: .leading, spacing: 0) {
                         Text(verbatim: row.text.plainText)
@@ -177,11 +250,7 @@ struct CloseDayView: View {
             }
         }
         if tasks.isEmpty {
-            HStack(spacing: InkSpacing.section) {
-                Button("İleri") { model.advance() }
-                    .buttonStyle(InkTextButtonStyle())
-                    .accessibilityIdentifier("button.closeDay.next")
-            }
+            nextButton
         }
     }
 
@@ -246,24 +315,34 @@ struct CloseDayView: View {
                 InfoBand(kind: .error, verbatim: error)
             }
         }
-        HStack(spacing: InkSpacing.section) {
-            if model.canGoBack { backButton }
-            Button("Yaz") { Task { await model.writeSentence() } }
+        buttonRow { diaryButtons }
+    }
+
+    @ViewBuilder private var diaryButtons: some View {
+        if model.canGoBack { backButton }
+        // A sentence that cannot be written (another vault) does not close the way to the summary.
+        if model.hasUnwrittenSentence, model.canWriteSentence || model.isApplying {
+            Button("Yaz") { Task { await model.writeSentenceAndAdvance() } }
                 .buttonStyle(InkPrimaryButtonStyle())
-                .disabled(!model.canWriteSentence)
                 .accessibilityIdentifier("button.closeDay.write")
+        } else {
+            Button("İleri") { model.advance() }
+                .buttonStyle(InkPrimaryButtonStyle())
+                .accessibilityIdentifier("button.closeDay.next")
         }
     }
 
     @ViewBuilder private var stepButtons: some View {
         HStack(spacing: InkSpacing.section) {
             if model.canGoBack { backButton }
-            if model.canAdvance {
-                Button("İleri") { model.advance() }
-                    .buttonStyle(InkTextButtonStyle())
-                    .accessibilityIdentifier("button.closeDay.next")
-            }
+            nextButton
         }
+    }
+
+    private var nextButton: some View {
+        Button("İleri") { model.advance() }
+            .buttonStyle(InkTextButtonStyle())
+            .accessibilityIdentifier("button.closeDay.next")
     }
 
     private var backButton: some View {

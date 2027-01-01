@@ -173,7 +173,7 @@ struct TimelineDayBoard: View {
 
 /// A task in a zone card (Gün and Hafta): project color bar with the project name as text
 /// (projectless: `control` and "Projesiz"); a carried-over task adds a 1 pt warning frame and
-/// the "Geç" chip, so the cue never rests on color alone.
+/// the "Devreden" chip, so the cue never rests on color alone.
 struct TimelineTaskCard: View {
     let task: TaskRow
     let today: CalendarDate
@@ -189,7 +189,7 @@ struct TimelineTaskCard: View {
                     ?? PresentationLocalization.string(localized: "Projesiz", locale: locale),
                 barColor: ProjectColor.color(for: task.project),
                 kindLabel: isLate
-                    ? PresentationLocalization.string(localized: "Geç", locale: locale) : nil,
+                    ? PresentationLocalization.string(localized: "Devreden", locale: locale) : nil,
                 isCompleted: task.isClosed
             )
             .overlay {

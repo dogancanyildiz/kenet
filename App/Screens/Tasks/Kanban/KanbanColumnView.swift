@@ -9,6 +9,7 @@ struct KanbanColumnView: View {
     @State private var targeted = false
     @Environment(\.shellKind) private var shellKind
     @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         #if os(macOS)
@@ -83,21 +84,28 @@ struct KanbanColumnView: View {
         if isBoxed {
             SectionHeader(title: columnTitle, count: column.rows.count)
         } else {
-            // Phone: state icon, name and a count capsule ("○ Yapılacak 4").
-            HStack(spacing: 6) {
-                if let icon = statusIcon {
-                    Image(systemName: icon)
-                        .font(.ink.meta.weight(.semibold))
-                        .foregroundStyle(.ink.secondaryText)
-                        .accessibilityHidden(true)
+            // Phone: state icon, name and a count capsule ("○ Yapılacak 4"). At accessibility sizes the
+            // name takes the whole line and wraps; the capsule goes under it.
+            let stacks = dynamicTypeSize.isAccessibilitySize
+            let layout =
+                stacks
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 6))
+            layout {
+                HStack(spacing: 6) {
+                    if let icon = statusIcon {
+                        Image(systemName: icon)
+                            .font(.ink.meta.weight(.semibold))
+                            .foregroundStyle(.ink.secondaryText)
+                            .accessibilityHidden(true)
+                    }
+                    Text(verbatim: columnTitle)
+                        .font(.ink.section)
+                        .foregroundStyle(.ink.text)
+                        .lineLimit(stacks ? nil : 1)
                 }
-                Text(verbatim: columnTitle)
-                    .font(.ink.section)
-                    .foregroundStyle(.ink.text)
-                    .lineLimit(1)
                 TasksCountPill(count: column.rows.count, isOutlined: true)
-                Spacer(minLength: 0)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
         }

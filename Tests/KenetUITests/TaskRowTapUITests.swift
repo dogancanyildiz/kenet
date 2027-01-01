@@ -43,6 +43,14 @@ final class TaskRowTapUITests: XCTestCase {
         let first = try taskText(textLineTask, in: app)
         let firstFrame = first.frame
         touch(x: firstFrame.midX, y: firstFrame.midY, in: app)
+        if UITestSupport.isSplitShell(app) {
+            // The split shell (iPad) selects the row: its detail opens and the task stays open.
+            XCTAssertTrue(
+                app.staticTexts["Bir görev seç"].firstMatch.waitForNonExistence(timeout: 15),
+                "touch on the row did not open its detail")
+            XCTAssertTrue(first.exists, "touch on the row completed the task instead of selecting it")
+            return
+        }
         // A completed task leaves "Yaklaşan".
         XCTAssertTrue(
             first.waitForNonExistence(timeout: 15),
@@ -72,10 +80,9 @@ final class TaskRowTapUITests: XCTestCase {
         UITestSupport.openTab(app, identifier: "tab.tasks", screen: "screen.tasks")
 
         let row = try taskText(textLineTask, in: app)
-        row.press(forDuration: 1.2)
         let done = app.buttons.matching(NSPredicate(format: "label == %@", "Bitti")).firstMatch
-        XCTAssertTrue(done.waitForExistence(timeout: 10), "the row menu has no \"Bitti\"")
-        done.tap()
+        UITestSupport.openMenu(of: row, bringing: done)
+        tapMenuItem(done)
         XCTAssertTrue(row.waitForNonExistence(timeout: 15), "\"Bitti\" in the row menu did not complete the task")
     }
 
@@ -89,17 +96,34 @@ final class TaskRowTapUITests: XCTestCase {
                 + ScreenTourDriver.turkish)
         UITestSupport.waitForExistence(UITestSupport.element(in: app, identifier: "screen.today"), timeout: 30)
         UITestSupport.openTab(app, identifier: "tab.tasks", screen: "screen.tasks")
+        if UITestSupport.isSplitShell(app) {
+            // The split shell (iPad) starts on "Yaklaşan": it does not restore the last run's section.
+            app.buttons["tasks.menu"].firstMatch.tap()
+            let completed = app.buttons.matching(NSPredicate(format: "label == %@", "Tamamlanan")).firstMatch
+            UITestSupport.waitForExistence(completed)
+            tapMenuItem(completed)
+        }
 
         let row = try taskText(completedTask, in: app)
-        row.press(forDuration: 1.2)
         let reopen = app.buttons.matching(NSPredicate(format: "label == %@", "Görevi yeniden aç")).firstMatch
-        XCTAssertTrue(reopen.waitForExistence(timeout: 10), "the closed row's menu has no \"Görevi yeniden aç\"")
+        UITestSupport.openMenu(of: row, bringing: reopen)
         XCTAssertFalse(
             app.buttons.matching(NSPredicate(format: "label == %@", "Bitti")).firstMatch.exists,
             "the closed row's menu still offers \"Bitti\"")
-        reopen.tap()
+        tapMenuItem(reopen)
         XCTAssertTrue(
             row.waitForNonExistence(timeout: 15), "\"Görevi yeniden aç\" did not take the task out of Tamamlanan")
+    }
+
+    /// Taps a context menu item. On a slow runner the item once stayed highlighted with the
+    /// menu open for 15 s: the touch-up was lost. A second tap is sent only while the menu stays
+    /// open; a broken action still leaves the row in place and fails the caller's check.
+    @MainActor
+    private func tapMenuItem(_ item: XCUIElement) {
+        item.tap()
+        if !item.waitForNonExistence(timeout: 3), item.isHittable {
+            item.tap()
+        }
     }
 
     @MainActor

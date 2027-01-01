@@ -29,6 +29,10 @@ final class AccessibilityAuditUITests: XCTestCase {}
 @MainActor final class BarAuditUITests: XCTestCase {}
 final class SmokeUITests: XCTestCase {}
 final class AccessibilityAuditExemptionTests: XCTestCase {}
+final class SettingsHubUITests: XCTestCase {}
+final class CloseDayUITests: XCTestCase {}
+final class OldSettingsHubUITests: XCTestCase {}
+final class CloseDayUITestsExtra: XCTestCase {}
 SWIFT
 cat > "$ui/B.swift" <<'SWIFT'
 // final class GhostAccessibilityUITests: XCTestCase {}
@@ -47,10 +51,12 @@ want="AccessibilityAuditUITests
 BarAuditUITests
 BazAccessibilityUITests
 CAvailableAccessibilityUITests
+CloseDayUITests
 DSubAuditUITests
 EDeeperAccessibilityUITests
 FooAccessibilityUITests
-NamedAuditUITests"
+NamedAuditUITests
+SettingsHubUITests"
 got=$(sh "$script" "$tmp/fake") || fail "sahte depoda çıkış sıfır değil"
 [ "$got" = "$want" ] || { fail "ad kuralı"; printf 'beklenen:\n%s\nalınan:\n%s\n' "$want" "$got"; }
 # Kipler: --shared yalnız ortak kümeyi, --iphone geri kalanı verir; ikisi birlikte tam listedir.
@@ -85,11 +91,28 @@ classes=$(find "$repo/Tests/KenetUITests" -type f -name '*.swift' -exec cat {} +
 for name in $list; do
   printf '%s\n' "$classes" | grep -qx "$name" || fail "$name Tests/KenetUITests içinde XCTestCase sınıfı değil"
 done
+# Süre dengesiyle taşınan kümeler listede olmalı: sınıf yeniden adlandırılırsa akış işi sessizce uzar.
+for name in CloseDayUITests SettingsHubUITests; do
+  printf '%s\n' "$list" | grep -qx "$name" || fail "$name listede yok (balanced listesini güncelle)"
+done
 flow=$(printf '%s\n' "$classes" | grep -vxF "$list" || true)
 [ -n "$flow" ] || fail "akış işine küme kalmadı"
 shared=$(sh "$script" --shared) || fail "gerçek depoda ortak küme yok"
 iphone=$(sh "$script" --iphone) || fail "gerçek depoda iPhone denetim listesi boş"
-[ "$(printf '%s\n%s\n' "$shared" "$iphone" | sort -u)" = "$list" ] || fail "--shared ve --iphone birlikte tam liste değil"
+# `both` vakaları iPhone'da da koşar: tam listede olmayan ya da --iphone'da da geçen satırlar onlardır.
+only_pad=$(printf '%s\n' "$shared" | grep -xF "$list" | grep -vxF "$iphone" || true)
+[ "$(printf '%s\n%s\n' "$only_pad" "$iphone" | sort -u)" = "$list" ] || fail "--shared ve --iphone birlikte tam liste değil"
+for name in AccessibilityAuditUITests PadPagesAuditUITests; do
+  printf '%s\n' "$only_pad" | grep -qx "$name" || fail "$name yalnız iPad listesinde olmalı"
+done
+# iPad listesinin her satırı gerçek bir sınıf ya da vakadır: var olmayan ad hiçbir şey koşturmaz.
+for name in DayGraphAccessibilityUITests WeeklyReviewAuditUITests $shared; do
+  printf '%s\n' "$shared" | grep -qx "$name" || fail "$name iPad listesinde yok"
+  file=$(grep -rlE --include='*.swift' "class[[:space:]]+${name%%/*}[[:space:]]*:" "$repo/Tests/KenetUITests" | head -n 1)
+  [ -n "$file" ] || { fail "$name: sınıf yok"; continue; }
+  case $name in */*) grep -q "func ${name#*/}()" "$file" || fail "$name: vaka yok" ;; esac
+done
+[ "$(printf '%s\n' "$shared" | grep -c /)" -eq 4 ] || fail "iki aygıtta koşan vakalardan biri iPad listesinden düştü"
 # Adında Accessibility ya da Audit geçen ve uygulamayı açan sınıf denetim listesinde olmalı.
 for name in $(printf '%s\n' "$classes" | grep -E 'Accessibility|Audit' || true); do
   file=$(grep -rlE --include='*.swift' "class[[:space:]]+$name[[:space:]]*:" "$repo/Tests/KenetUITests" | head -n 1)

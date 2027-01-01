@@ -81,26 +81,44 @@
 
         static func nodes(under root: Any) -> [Node] {
             var found: [Node] = []
-            var seen = Set<ObjectIdentifier>()
-            func step(_ item: Any) {
-                guard let object = item as? NSObject, seen.insert(ObjectIdentifier(object)).inserted else { return }
+            walk(root) { object in
                 // SwiftUI's link rotor elements throw on their label when the text has no links yet;
                 // they only mirror the text's own node.
                 found.append(node(object))
-                if object.responds(to: Selectors.children),
-                    let children = object.perform(Selectors.children)?.takeUnretainedValue() as? [Any]
-                {
-                    children.forEach(step)
-                }
-                (object as? NSView)?.subviews.forEach(step)
+                return false
             }
-            step(root)
             return found
         }
 
-        /// The node with this accessibility identifier.
+        /// Visits the tree in order until `visit` returns true.
+        private static func walk(_ root: Any, visit: (NSObject) -> Bool) {
+            var seen = Set<ObjectIdentifier>()
+            func step(_ item: Any) -> Bool {
+                guard let object = item as? NSObject, seen.insert(ObjectIdentifier(object)).inserted else {
+                    return false
+                }
+                if visit(object) { return true }
+                if object.responds(to: Selectors.children),
+                    let children = object.perform(Selectors.children)?.takeUnretainedValue() as? [Any],
+                    children.contains(where: step)
+                {
+                    return true
+                }
+                return (object as? NSView)?.subviews.contains(where: step) ?? false
+            }
+            _ = step(root)
+        }
+
+        /// The node with this accessibility identifier. Reads only identifiers on the way: SwiftUI
+        /// resolves every label and value anew, seconds for the whole shell.
         static func node(_ identifier: String, in mount: HostedLayout.Mount) -> Node? {
-            nodes(in: mount).first { $0.identifier == identifier }
+            var found: Node?
+            walk(mount.window.contentView as Any) { object in
+                guard string(object, Selectors.identifier) == identifier else { return false }
+                found = node(object)
+                return true
+            }
+            return found
         }
 
         /// Every label and value under the mount, in tree order.

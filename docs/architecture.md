@@ -18,7 +18,7 @@
 | Çekirdek | `Core` Swift paketi; Apple arayüz ve sistem çerçevelerine bağımsız |
 | Veri | Markdown dosyaları; gerçek kaynak |
 | İndeks | SQLite, GRDB, FTS5 |
-| Eşitleme | iCloud Drive, uygulamanın kendi kapsayıcısı (`Documents/Kenet`): [Kasa konumu](#kasa-konumu). İki cihaz denemesi 2026-12-08'de geçti. Çakışan sürüm çözümleme açıktır: `roadmap.md` Y30 |
+| Eşitleme | iCloud Drive, uygulamanın kendi kapsayıcısı (`Documents/Kenet`): [Kasa konumu](#kasa-konumu). Uygulama çakışan sürümü listeler, çözmez: `decisions.md`, `2026-12-25` |
 | Widget | WidgetKit, yalnız iOS: `KenetWidgets` hedefi. Zincir, kilit ekranı ve hızlı giriş widget'ı ile Denetim Merkezi kontrolü. Veriyi App Group'taki anlık görüntüden okur. iCloud kasasında açık evet/hayır hedefini kendi sürecinde işaretler |
 | Paylaşım uzantısı | Share extension, yalnız iOS: `KenetShare` hedefi. Paylaşılan metni ya da sayfa bağlantısını olay olarak ekler |
 | Sistem girişleri | App Intents: Kısayollar ve Siri |
@@ -71,7 +71,7 @@ flowchart TD
   TestKatmani -. okur .-> Fixtures
 ```
 
-Klasör ağacının tek kaynağı [Ajan kuralları](../AGENTS.md#dizin-yapısı) belgesindeki "Dizin yapısı" bölümüdür.
+Klasör ağacını belge tutmaz; ağaç depodan okunur.
 
 ## Proje ayarları
 
@@ -86,11 +86,11 @@ Klasör ağacının tek kaynağı [Ajan kuralları](../AGENTS.md#dizin-yapısı)
 | Kimlik sonekleri | Test hedefleri ve uzantılar sonek ekler: `.tests`, `.uitests`, `.widgets`, `.share`; test konağı `.testhost.widgets` ve `.testhost.share`. Kapsayıcı kimlikleri bundle kimliğinden türemez; betik bundle kimliğini değiştirse de kapsayıcı aynı kalır |
 | Kimliklerin kullanımı | iCloud kimliğini kasa konumu ve iOS widget'ının işaretlemesi kullanır. App Group'u iOS'ta widget anlık görüntüsü ve paylaşım kuyruğu kullanır; Mac kullanmaz |
 | Görünen ad | Kullanıcı Kenet adını görür: `CFBundleDisplayName`, `CFBundleName`. Hedef, modül ve iki platformun paketi de `Kenet` adını taşır: `Kenet.app` |
-| Cihaz | iOS hedefi iPhone ve iPad içindir: `TARGETED_DEVICE_FAMILY: "1,2"`. iPhone dikey kilitlidir; iPad dört yöne döner; `testflight.sh` ikisini de denetler. iPad uygulaması Mac'te listelenmez (`SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO`); Mac hedefi ayrıdır |
+| Cihaz | iOS hedefi iPhone ve iPad içindir: `TARGETED_DEVICE_FAMILY: "1,2"`. iPhone dikey kilitlidir; iPad dört yöne döner; `ReleaseConfigurationTests` ikisini de denetler. `testflight.sh` cihaz ailesini ve iPad'in dört yönünü denetler. iPad uygulaması Mac'te listelenmez (`SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO`); Mac hedefi ayrıdır |
 | Kabuk seçimi | `AdaptiveNavigation` iki boyut sınıfı da düzenliyse `MacNavigation`, öteki durumda `PhoneNavigation` seçer. Kapı cihaz türüne ve ekran boyuna bakmaz. Kabuk durumu tek `ShellNavigationState` nesnesidir; seçim, sheet'ler ve taslaklar kabuk değişiminde korunur. Duo dış ekranı yalnız dikeydir |
 | İmza | Takım kimliği repoya girmez. `Config/Signing.xcconfig`, varsa izlenmeyen `Config/Local.xcconfig` dosyasını içerir. Örnek dosya: `Config/Local.xcconfig.example`. Dosya yoksa Xcode projeyi `CODE_SIGNING_ALLOWED=NO` ile imzasız derler |
 | Yetki dosyaları | Her platformun kendi dosyası vardır; hepsi iCloud Documents ve App Group taşır. Mac dosyası ek olarak sandbox, seçilen dosyalar, uygulama kapsamlı yer imi (`.withSecurityScope`), takvim, konum ve giden bağlantı taşır. Giden bağlantıyı Harita'nın MapKit döşemeleri kullanır. Günlük önerileri yetkisi yalnız `Kenet-iOS.entitlements` içindedir |
-| Ad hoc imza | Mac Debug ve DebugTest ad hoc imzalanır ve `Kenet-macOS-AdHoc.entitlements` kullanır: yalnız sandbox ve giden bağlantı. Ad hoc imza iCloud ve App Group taşıyamaz. Release, arşiv ve `install-mac.sh` tam dosyayla geliştirme imzası ister |
+| Ad hoc imza | Mac Debug ve DebugTest ad hoc imzalanır ve `Kenet-macOS-AdHoc.entitlements` kullanır. Bu dosya Mac dosyasının iCloud ve App Group dışındaki anahtarlarını taşır. Ad hoc imza iCloud ve App Group taşıyamaz. Release, arşiv ve `install-mac.sh` tam dosyayla geliştirme imzası ister |
 | Uzantı yetkileri | `KenetWidgets.entitlements` ve `KenetShare.entitlements` iOS uygulamasının dört iCloud ve App Group anahtarını taşır. Uygulamanın ve iki uzantının App ID'sinde iki yetenek de açık olmalıdır |
 | Sürüm numarası | Derleme numarayı kök dizindeki `VERSION` dosyasından okur ve Info.plist'e yazar |
 | Yapı numarası | Derleme `CFBundleVersion` değerini `.github/scripts/build-number.sh` ile üretir. Biçim ve durumlar: [Geliştirme](development.md#yapı-numarası) |
@@ -607,7 +607,7 @@ flowchart LR
 | Kuvvet yerleşimi | `ForceLayout` | Graph'ın canlı kuvvet benzetimi: Barnes-Hut itmesi, yay, merkez çekimi, çarpışma, sönümleme. Sabit tohumlu ve belirlenimci |
 | Yazma kapısı | `VaultStore` | Kasa yazmalarını sıralama, dosya koordinasyonu, indeks güncellemesi |
 
-Kısıt: `Core` yalnız Foundation ve SQLite katmanını kullanır. Bu sayede aynı kod uygulamada, widget'ta ve testlerde çalışır. Kodu ileride başka dile çevirmek de kolay olur. `VaultFormat` hedefinin paket bağımlılığı yoktur. Hedef Foundation ve tek dosyada CoreFoundation (`VaultFormatVersion.swift`) dışında çerçeve kullanmaz. `VaultIndex` dosyalara yazmaz; tam yeniden üretim ve küçük bir sorgu API'si sunar.
+Kısıt: `Core` yalnız Foundation ve SQLite katmanını kullanır. Bu sayede aynı kod uygulamada, widget'ta ve testlerde çalışır. Başka platform gerekçesi: [Taşınabilirlik](#taşınabilirlik). `VaultFormat` hedefinin paket bağımlılığı yoktur. Hedef Foundation ve tek dosyada CoreFoundation (`VaultFormatVersion.swift`) dışında çerçeve kullanmaz. `VaultIndex` dosyalara yazmaz; tam yeniden üretim ve küçük bir sorgu API'si sunar.
 
 ### Açık bağlar
 
@@ -1151,7 +1151,7 @@ Ham alanlar bağlantı satırı değildir; bu yüzden tarama onları koordinasyo
 | `persist` ve `atomicWrite` içinde iç içe koordinasyon başlatma | Bu ikisi zaten açık sınırın içinde çalışır |
 | İndeks veritabanını koordine etme | Veritabanı kasa dışında, uygulamaya özel konumdadır |
 
-Uygulamanın kendi dosya sunucusu yoktur; yol haritasında da planlı iş yoktur. İndeks taraması ve yenileme dosyaları koordinasyonsuz okur.
+Uygulamanın kendi dosya sunucusu yoktur. İndeks taraması ve yenileme dosyaları koordinasyonsuz okur.
 
 ### Okuma kuyruğu
 
@@ -1417,7 +1417,7 @@ Güncelleme değişen yolların dosya adı ve yol anahtarlarına sahip bağlant�
 | Arayüz | Eşitleme göstergesi `SyncStatusIndicator` ana pencerenin üstünde, yalnız iCloud kasasında. Birleştirme sonucu bandı aynı yerde |
 | Eşitlenen klasör tespiti | `SyncedFolderKind`: yol kalıpları ve `isUbiquitousItemKey`. Sağlayıcılar: iCloud Drive, Dropbox, OneDrive, Google Drive, File Provider |
 | Çakışan sürüm `NSFileVersion` | Var: tespit ve listeleme; çözümleme yok. Yalnız iCloud Drive kasasında. `ConflictVersionSource` |
-| Çakışma kopyası listesi | `VaultIndex.conflictCopies(vaultRoot:)`; her kasada. Ad kuralı `ConflictCopyName` |
+| Çakışma kopyası listesi ve silme | `VaultIndex.conflictCopies(vaultRoot:)`; her kasada. Ad kuralı `ConflictCopyName`. Silme `VaultStore.deletingConflictCopy`; yalnız listedeki yolu kabul eder |
 
 **NOT:** Uygulama her kasada koordineli yazar. İndirme isteği ve gün kopyası birleştirmesi yalnız iCloud kapsayıcısındaki kasada çalışır. Öteki eşitlenen klasörde uygulama gün kopyasını birleştirmez; kopyayı Tanılama'da listeler.
 
@@ -1541,10 +1541,8 @@ Tanılama listeyi `store.lastUpdated` değişince ve sahne ön plana her dönün
 
 | Konu | Davranış |
 |---|---|
-| Kasa konumu | iCloud kapsayıcısı, yerel kasa ve seçilen klasör. İki cihaz denemesi 2026-12-08'de Dosyalar görünürlüğünü ve çakışma kopyasının gösterimini doğruladı. |
 | Sunucu | Sunucu, hesap ya da özel eşitleme servisi yoktur |
-| iCloud kapalı | Kayıtlı iCloud kasası erişilemez ekranında kalır; tür değiştirilmez ve dosyalar silinmez. Kullanıcı yerel kasayla devam etmeyi açıkça seçebilir. |
-| İlk açılış | Uygulama kasa konumunu ilk açılışta belirler ve cihazda kaydeder: iCloud açıksa kapsayıcı, değilse yerel |
+| Kasa konumu ve iCloud kapalı | [Kasa konumu](#kasa-konumu) bölümündeki iki tablo |
 | iCloud durumu değişti | Uygulama kendiliğinden diğer konuma geçmez. Kayıtlı konuma erişim yoksa yeni kasa açmaz, durumu bildirir |
 | Konumlar arası taşıma | Yerel varsayılan kasadan iCloud’a doğrulanmış kopya; kullanıcı onayı gerekir ve yerel kaynak korunur. Aynı anda taşıyan iki cihaz aynı `Kenet` klasörüne yazabilir; aynı yoldaki dosyalar çakışan sürüm olur. Veri kaybolmaz; çakışma kuralları geçerlidir. |
 | Çakışma | Birleştirme satırları blok kimliğine göre birleştirir. Birleşmeyen içerik kopya olarak kalır. iCloud'un aynı gün için ayırdığı kopya dosyalar da aynı işlevle birleşir. Kurallar: `vault-format.md` |
@@ -1589,7 +1587,7 @@ flowchart LR
 | Kilit | Uygulama kilitliyken yazıcı dosyaya dokunmaz. Arka plana geçişte kilidin devreye gireceği anı yazar (`lockedAfter`); "Hemen" kipinde dosyayı siler. An geçince widget işaretlemez ve "Kenet'i aç" gösterir. Kilit açılınca yazıcı anı siler |
 | Kilit: sahne evreleri | Uygulama anı `.inactive` evresinde de yazar. Widget'ı yalnız arka plan evresi yeniler, çünkü her yenileme WidgetKit bütçesinden düşer. Bilinen sınır: süreç `.inactive` evresini görmeden sonlanırsa an yazılmaz |
 | Gün değişimi | Zaman çizelgesi bugünün girişini hemen, yarının girişini gece yarısından gösterir. Yarının girişi Core'un yarın için hesapladığı durumdur. Yarından sonra "Kenet'i aç" gelir |
-| Dokunma | Hızlı giriş widget'ı `kenet-widget://write` ile Bugün'ü ve hızlı giriş odağını açar. Küçük zincir widget'ı Bugün'ü açar. Orta widget'ın evet/hayır satırı iCloud kasasında widget içinde işaretler. Öteki kasada `kenet-widget://mark?goal=<kimlik>` uygulamayı açar ve `IntentActions.markGoal` çağırır |
+| Dokunma | Hızlı giriş widget'ı `kenet-widget://write` ile Bugün'ü ve hızlı giriş odağını açar. Küçük zincir widget'ı Bugün'ü açar. Orta widget'ın evet/hayır satırı iCloud kasasında widget içinde işaretler. Öteki kasada `kenet-widget://mark?goal=<kimlik>` uygulamayı açar ve `IntentActions.markGoal` çağırır. Sayı hedefinin satırı `kenet-widget://goal?goal=<kimlik>` ile hedefin ayrıntısını açar |
 | URL şeması | Uygulama URL şeması kaydetmez; bağlantıyı yalnız kendi widget'ı açar (`ReleaseConfigurationTests`). Şema kaydedilirse `WidgetLinkHandler` önce kaynağı denetlemelidir |
 | Widget içinden yazma | Yalnız iCloud kasasında: `MarkGoalInWidgetIntent` widget sürecinde çalışır. `WidgetGoalMarker` şu durumda yazmaz: anlık görüntü yok, `lockedAfter` geçti, hedef bekleyen evet/hayır hedefi değil. Kapsayıcı ya da `.app/vault.json` yoksa, `cloudVaultIdentity` dosya numaraları tutmuyorsa da yazmaz |
 | Widget içinden yazma: sonuç | Core `VaultStore.settingGoalValue` gün dosyasını koordineli yazar; inmemiş dosyaya yazmaz (`awaitingDownload`). Widget anlık görüntüde zinciri bir uzatır, 7'nin katında zincir günü ekler (en çok 3). Sonra `markedAt` yazar ve zaman çizelgesini yeniler |
@@ -1709,9 +1707,7 @@ Uygulama satın almayı hiçbir yere yazmaz: dosyaya, indekse ve UserDefaults'a 
 | Mac: profilde `get-task-allow` doğru değil | Profil | Hata ayıklamaya açık yapı |
 | Sürüm `1.1.0` öncesi | `CFBundleShortVersionString` | `1.1.0` ve sonraki her yapı |
 
-Geliştirme imzalı yapı da `sandbox` ortamında çalışır; yerel yapıyı profil şartları eler. Doğrulanmamış `sandbox` yanıtı ayrı değerdir (`SupportDistribution.sandboxUnverified`) ve rozeti engellemez. Gerekçe: [Kararlar](decisions.md), 2026-11-16 satırları.
-
-`1.0.x` TestFlight yapıları da rozeti verir. Böylece yayından sonra uygulamayı silip yeniden kuran test kullanıcısı rozeti geri alır. **Varsayım:** TestFlight'ın `.verified` sonucu ve Mac profil yükü ölçülmedi.
+Geliştirme imzalı yapı da `sandbox` ortamında çalışır; yerel yapıyı profil şartları eler. Doğrulanmamış `sandbox` yanıtı ayrı değerdir (`SupportDistribution.sandboxUnverified`) ve rozeti engellemez. **Varsayım:** TestFlight'ın `.verified` sonucu ölçülmedi. Gerekçe: [Kararlar](decisions.md), 2026-11-16, 2026-12-08 ve 2026-12-15 satırları.
 
 **Tablo satın alma çağrısının attığı hatanın hangi duruma gittiğini gösterir.**
 

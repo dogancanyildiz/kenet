@@ -4,11 +4,13 @@
 Kural:
 - Her iş "success" ise geçer.
 - "skipped" yalnız şu durumda başarı sayılır: PR yalnız belge değiştiriyor (DOCS_ONLY tam
-  olarak "true") VE iş, atlanmasına hiçbir zaman izin verilmeyenlerden değil.
+  olarak "true") ya da aynı ağaç daha önce tam ve yeşil sınandı (TREE_TESTED tam olarak "true",
+  ci-tree-tested.py) VE iş, atlanmasına hiçbir zaman izin verilmeyenlerden değil.
 - "failure", "cancelled" ve tanınmayan her sonuç hiçbir koşulda başarı sayılmaz.
 - Atlanamayan işler (argümanlar) eksikse ya da girdi okunamıyorsa düşer.
 
-Kullanım: NEEDS='<toJSON(needs)>' DOCS_ONLY=<true|false> python3 ci-gate.py <atlanamayan iş>...
+Kullanım: NEEDS='<toJSON(needs)>' DOCS_ONLY=<true|false> TREE_TESTED=<true|false>
+python3 ci-gate.py <atlanamayan iş>...
 Çıkış kodu: 0 geçti, 1 düştü.
 """
 
@@ -17,10 +19,10 @@ import os
 import sys
 
 
-def evaluate(needs, docs_only, never_skipped):
+def evaluate(needs, docs_only, never_skipped, tree_tested=""):
     """Düşme nedenlerinin listesi; boşsa geçti.
 
-    needs: {iş kimliği: {"result": ...}} (GitHub'ın `needs` bağlamı), docs_only: dizgi.
+    needs: {iş kimliği: {"result": ...}} (GitHub'ın `needs` bağlamı), docs_only ve tree_tested: dizgi.
     """
     if not isinstance(needs, dict) or not needs:
         return ["iş sonuçları okunamadı ya da boş"]
@@ -28,7 +30,7 @@ def evaluate(needs, docs_only, never_skipped):
     for job in sorted(never_skipped):
         if job not in needs:
             problems.append(f"{job}: beklenen iş sonuçlarda yok")
-    skip_allowed = docs_only == "true"
+    skip_allowed = docs_only == "true" or tree_tested == "true"
     for job in sorted(needs):
         entry = needs[job]
         result = entry.get("result") if isinstance(entry, dict) else None
@@ -43,6 +45,7 @@ def evaluate(needs, docs_only, never_skipped):
 def main(argv, environ):
     never_skipped = set(argv[1:])
     docs_only = environ.get("DOCS_ONLY", "")
+    tree_tested = environ.get("TREE_TESTED", "")
     try:
         needs = json.loads(environ.get("NEEDS", ""))
     except ValueError:
@@ -51,17 +54,17 @@ def main(argv, environ):
         for job in sorted(needs):
             entry = needs[job]
             print(f"{job}: {entry.get('result') if isinstance(entry, dict) else entry}")
-    print(f"Yalnız belge: {docs_only!r}; atlanamayan işler: {sorted(never_skipped)}")
+    print(f"Yalnız belge: {docs_only!r}; ağaç sınandı: {tree_tested!r}; atlanamayan işler: {sorted(never_skipped)}")
     if not never_skipped:
         print("Atlanamayan iş listesi boş; karar verilemez.")
         return 1
-    problems = evaluate(needs, docs_only, never_skipped)
+    problems = evaluate(needs, docs_only, never_skipped, tree_tested)
     if problems:
         print("Başarısız, iptal edilmiş ya da izinsiz atlanmış iş var:")
         for problem in problems:
             print("  " + problem)
         return 1
-    print("Tüm işler başarılı (belge PR'ında atlananlar dahil).")
+    print("Tüm işler başarılı (belge PR'ında ya da sınanmış ağaçta atlananlar dahil).")
     return 0
 
 

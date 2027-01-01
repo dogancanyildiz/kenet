@@ -101,7 +101,9 @@ extension ScreenTourDriver {
     }
 
     private static func text(_ text: String) -> NSPredicate {
-        NSPredicate(format: "label ==[c] %@ OR value ==[c] %@ OR title ==[c] %@", text, text, text)
+        NSPredicate(
+            format: "label ==[c] %@ OR value ==[c] %@ OR title ==[c] %@ OR label BEGINSWITH[c] %@",
+            text, text, text, text + ",")
     }
 
     /// Identifier first; then a control with this label; then a text showing it.
@@ -149,6 +151,32 @@ extension ScreenTourDriver {
     ) throws {
         try macRequire(texts, ids: ids, in: root, timeout: timeout).click()
         pause(0.5)
+    }
+
+    /// Scrolls until a control or text with one of these identifiers or labels is hittable.
+    func macReach(
+        _ texts: [String], ids: [String] = [], in root: XCUIElement? = nil, scrolls: Int = 6
+    ) throws -> XCUIElement {
+        for attempt in 0...scrolls {
+            if let match = macFind(texts, ids: ids, in: root, timeout: attempt == 0 ? 3 : 0.8) { return match }
+            if attempt < scrolls { scrollPage() }
+        }
+        throw ScreenTourError("bulunamadı (kaydırarak): kimlik \(ids), metin \(texts)")
+    }
+
+    /// Scrolls until a button with this exact label is hittable (avoids matching `"<name>, artır"`).
+    func macReachButton(_ label: String, in root: XCUIElement? = nil, scrolls: Int = 6) throws -> XCUIElement {
+        let root = root ?? app
+        let predicate = ScreenTourDriver.exact(label)
+        for attempt in 0...scrolls {
+            let deadline = Date().addingTimeInterval(attempt == 0 ? 3 : 0.8)
+            repeat {
+                if let match = firstHittable(root.buttons.matching(predicate), limit: 4) { return match }
+                pause(0.3)
+            } while Date() < deadline
+            if attempt < scrolls { scrollPage() }
+        }
+        throw ScreenTourError("düğme bulunamadı (kaydırarak): \(label)")
     }
 
     /// A text (or a control) that contains the string; scrolls the detail column when it is below the fold.
@@ -201,11 +229,11 @@ extension ScreenTourDriver {
     }
 
     /// Selects an entry of the sidebar (a root, a board or a project).
-    func sidebar(_ label: String) throws {
+    func sidebar(_ label: String, id: String? = nil) throws {
         closeOverlays()
         let outline = mainWindow.outlines.firstMatch
         guard outline.waitForExistence(timeout: 10) else { throw ScreenTourError("kenar çubuğu yok") }
-        guard let entry = macFind([label], in: outline, timeout: 4) else {
+        guard let entry = macFind([label], ids: id.map { [$0] } ?? [], in: outline, timeout: 4) else {
             throw ScreenTourError("kenar çubuğunda yok: \(label)")
         }
         entry.click()

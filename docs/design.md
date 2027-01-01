@@ -56,7 +56,7 @@ Parıltının yeri ve gücü bu yüzden sayıyla tanımlıdır.
 |---|---|
 | 1 | Gezinme sistemde kalır: iPhone'da `TabView`, Mac'te `NavigationSplitView`. Uygulama özel sekme çubuğu yazmaz. |
 | 2 | İçerik katmanında cam etkisi yoktur. Kart opaktır. Parıltı cam değildir: bulanıklık ve saydam katman taşımaz, zemine çizilir. Cam yalnız sistem kromundadır; hızlı giriş kapsülü opak `surface` zeminlidir. |
-| 3 | Açık ve koyu modda yerleşim aynıdır. Koyu birincil tasarım tonudur; uygulama yine sistem görünümünü izler. Uygulamaya özel görünüm anahtarı yoktur. Parıltının gücü moda göre değişir, yeri değişmez. |
+| 3 | Açık ve koyu modda yerleşim aynıdır. Koyu birincil tasarım tonudur; uygulama varsayılan olarak sistem görünümünü izler. Ayarlar → Görünüm cihaz tercihiyle Açık ya da Koyu seçtirir. Parıltının gücü moda göre değişir, yeri değişmez. |
 | 4 | Her renk belirtecinin 4 varyantı vardır: açık, koyu ve ikisinin Kontrastı Artır karşılığı. Gövde ve ikincil metin en az 4,5:1 kontrast taşır; hedef 7:1'dir. İri metin ve denetim sınırları en az 3:1 kontrast taşır. |
 | 5 | Durumu hiçbir zaman yalnız renk, gölge ya da opaklık anlatmaz. Bağlantı renkten başka bir ipucu daha taşır. Devreden görev işaret ve tarih taşır. Tamamlanan görev dolu onay işareti taşır ve metni okunur kalır. Zaman kartının sol çubuğu rengin yanında metin taşır: "14 Eyl'den", "Bitti". |
 | 6 | Devreden görevin tarihi kırmızı değildir; uyarı rengini ve işareti taşır. Kırmızı yalnız gerçek hatayı ve yıkıcı eylemi gösterir. |
@@ -133,6 +133,7 @@ Aşağıdaki 8 kalıp tek tanımdır. Her ekran kalıpları ortak bileşenlerle 
 | Mac | Sayfa adı yine sayfanın içinde sans manşettir. Her liste sütunu manşetle başlar. Pencere araç çubuğunda başlık yoktur. Araç çubuğu kendi zeminini çizmez; her sütunun `paper` zemini altına uzanır. Bugün'de gün başlığı şeridinin parıltısı da altına uzanır. |
 | Alt sayfa, iPhone | Manşetin üstünde gezinme satırı durur: solda "‹ Üst sayfa" metinli geri öğesi, sağda sayfanın simgeleri. Sistem çubuğu gizlenir; kenardan kaydırma yine üst sayfaya döner. Başlık `title1` boyutundadır (`subpageTitle`); künye tek satır `footnote`tur. |
 | Alt sayfa, iPad bölünmüş kabuk, Mac ve sheet | Sistem çubuğunda yalnız geri düğmesi kalır. Sayfanın eylemleri manşet satırındadır. |
+| Geniş tuval: Graph ve Harita | Manşet ve denetimler tuvalle aynı sol kenardan başlar. 680 pt okuma sütunu uygulanmaz. |
 | Kaydırma, iPhone ve iPad | Manşet satırı içerikle birlikte kayar. Bugün'de gün başlığı kaydırınca tek satıra iner ve üstte kalır. İstisna Ara sayfasıdır: manşet ve arama alanı sabittir, sonuçlar altta kayar. |
 | Kaydırma, Mac | Pencere sütunlarında manşet satırı sütunun üstünde sabittir; içerik altından kayar. İçerik kaydırılınca manşetin altında ince bir çizgi belirir, sayfa en üstteyken çizgi yoktur. |
 | Kaydırma, Mac: sabit parçalar | Görevler'de sayfa üstünün tamamı sabittir: manşet, görünüm sekmeleri ve menü satırı. Günlük sütununda manşetle birlikte Özetler ve Haftalık inceleme çipleri sabittir; takvim ve günler kayar. |
@@ -159,7 +160,7 @@ Kod karşılığı: `InkHeaderAction`, `InkHeaderMenu` ve `InkHeaderActionChrome
 
 | Yer | Kural |
 |---|---|
-| iPhone | Genel arama manşet satırının en sağındadır. Bugün istisnadır: arama Ayarlar'ın solundadır (çizim). Simge her ekranda aynıdır. |
+| iPhone | Simge her ekranda aynıdır. Yeri [Ekranlar](screens.md#gezinme-haritası) belgesindedir. |
 | Mac ve bölünmüş kabuk | Mac'te araç çubuğunda ve manşet satırlarında büyüteç yoktur. Aramanın yeri ve Ara sheet'i istisnası [Ekranlar](screens.md#geniş-düzen) belgesindedir. |
 | Kapsam çipleri | Ara sayfasında sonuç gruplarının üstünde: Hepsi, Olaylar, Görevler, Kişiler, Günler. Çip `well` zeminli, ince çizgili, yaklaşık 28 pt yüksekliğinde kapsüldür; dokunma hedefi 44 pt'dir. Seçili çip `accentSoft` zeminli, vurgu renginde ve kalındır; "Renksiz ayırt et" açıkken onay işareti de taşır. |
 | Süzgeç alanı | Sayfa içi süzgeç alanı Ara sayfasındaki alanla aynı bileşendir: `well` zemin, 12 pt köşe, 1 pt `rule` sınır, odakta vurgu çizgisi. Yer tutucu italik değildir. |
@@ -342,7 +343,7 @@ flowchart TD
 | Yasak içerik | Tehlike rengi, kişi ve konum bağlantısı ve üçüncül metin parıltı bölgesinde durmaz. |
 | Hale | "+" ve gönder düğmesinin çevresindeki ışık parıltı değildir. Hale yalnız birincil ekleme düğmesinde durur: `glowShadow`. |
 
-Parıltı bilgi taşımaz. Kod karşılığı `.inkGlow()` değiştiricisidir; Kontrastı Artır ve Saydamlığı Azalt'ta boş çizer. iPhone sekme kabuğunda `inkRootPageNavigationTitle` parıltıyı kök sayfaya kendisi verir; `inkPage()` parıltıyı kâğıdın üstüne çizer. Kök sayfanın liste satırları saydamdır; alt sayfa ve sheet parıltı almaz. Mac'te Bugün'ün sabit gün başlığı şeridi parıltının üst kısmını kendi zemininde çizer; içerikteki parıltıyla dikişsiz birleşir (`inkPinnedMasthead(glow:)`). Şeridin zemini pencere araç çubuğunun altına da uzanır; araç çubuğu kendi zeminini çizmez (`inkPage()`).
+Kod karşılığı `.inkGlow()` değiştiricisidir; Kontrastı Artır ve Saydamlığı Azalt'ta boş çizer. iPhone sekme kabuğunda `inkRootPageNavigationTitle` parıltıyı kök sayfaya kendisi verir; `inkPage()` parıltıyı kâğıdın üstüne çizer. Kök sayfanın liste satırları saydamdır; alt sayfa ve sheet parıltı almaz. Mac'te Bugün'ün sabit gün başlığı şeridi parıltının üst kısmını kendi zemininde çizer; içerikteki parıltıyla dikişsiz birleşir (`inkPinnedMasthead(glow:)`). Şeridin zemini pencere araç çubuğunun altına da uzanır; araç çubuğu kendi zeminini çizmez (`inkPage()`).
 
 ## Yazı belirteçleri
 
@@ -395,7 +396,7 @@ Kod karşılığı `InkCorner`: `xs`, `sm`, `md`, `lg`, `xl`. `InkCorner.card` b
 | `row` | 12 pt | Kart içinde satırlar arası dikey boşluk; satırlar arasında ayraç vardır |
 | `section` | 16 pt | Kartlar arası dikey boşluk |
 | Yok: `tapTarget()` değiştiricisi | 44 pt | En küçük dokunma hedefi; `InkSpacing` belirteci değildir |
-| `macPageWidth` | 680 pt | Mac okuma sütununun en çok genişliği |
+| `macPageWidth` | 680 pt | Mac okuma sütununun en çok genişliği; kaydırma alanı sütunu doldurur, yalnız içerik daralır |
 | `macSidebarMinWidth`, `macSidebarIdealWidth`, `macSidebarMaxWidth` | 180, 200, 240 pt | Mac kenar çubuğu: en az, ideal, en çok. iOS bölünmüş kabukta iki sütunun kenar çubuğu. Karar: `decisions.md` 2026-10-08 |
 | `macListMinWidth`, `macListIdealWidth`, `macListMaxWidth` | 280, 320, 400 pt | Mac liste sütunu: en az, ideal, en çok |
 | `macWindowMinWidth`, `macWindowMinHeight` | 1000 × 560 pt | Mac ana penceresi; en dar pencerede ayrıntı sütununa 480 pt kalır |
@@ -432,7 +433,7 @@ Kod karşılığı `InkCorner`: `xs`, `sm`, `md`, `lg`, `xl`. `InkCorner.card` b
 | `highPriority` | 2 pt | Yüksek öncelikli görev kutusu çerçevesi; ısı haritasında bugün ve af çerçevesi |
 | `rule` | 1 pt | Kart sınırı, satır ayracı; `hairline(scale:)` gerçek 1 pikseli verir |
 
-Bağlantı alt çizgisi sistemin standart alt çizgisidir; `InkStroke` bağlantı alt çizgisi için değer tutmaz. Kontrastı Artır'da alt çizgi kalınlaşmaz; yalnız renkler koyulaşır. Uygulama Mac'te sayfayı en çok 680 pt genişlikte ortalar; kaydırma alanı sütunu doldurur, yalnız içerik daralır.
+Bağlantı alt çizgisi sistemin standart alt çizgisidir; `InkStroke` bağlantı alt çizgisi için değer tutmaz. Kontrastı Artır'da alt çizgi kalınlaşmaz; yalnız renkler koyulaşır.
 
 ## Yüzey katmanları ve gölge
 
@@ -488,6 +489,8 @@ Gölge yalnız yüzen öğeyi zeminden ayırır. Doku ve kart zemininde gradyan 
 | `InkCard` | Bölüm kartıdır; `InkCardDivider` satır ayracıdır; `InkCardSegment` kartı birden çok `List` satırına böler. |
 | `inkListRow(cardSegment:)` | Liste satırını kartın parçası yapar: ilk satır üstte, son satır altta yuvarlanır. |
 | `InkTimelineCard` | Sol çubuklu zaman kartıdır: Mac, iPad ve iPhone zaman çizelgesi. |
+| `GoalRing` | Kullanıcının işareti halkayı doldurunca dolu halka bir kez büyüyerek yerine oturur; süre 0,4 saniyedir. Yükleme, eşitleme ve gün değişimi halkayı hareketsiz doldurur. |
+| `SuccessBand` | Başarı bildirimidir: metni kadar geniş, opak `surface` kapsül ve `rule` çizgisi. Simge `accent`, metin `text` rengindedir; gün sayısı yarı kalındır. Zincir ve rekor alev, öteki bildirimler onay simgesi taşır. Cam ve gölge taşımaz. |
 
 ### Görev kutusu durumları
 
@@ -630,7 +633,7 @@ Yazılan günün çubuğu en az 3 pt genişlik alır. Eşit oranda olay sayısı
 | Sol çubuk | 4 pt (`timelineBar`) | Proje rengi; projesiz görevde `control`, olayda kişi bağlantısı varsa `person`, konum varsa `place`, yoksa `accent` |
 | Etiket | Kartın içinde proje adı ya da "Olay"; durum metni: "14 Eyl'den", "Bitti" | İkincil metin |
 | Seçili | `accentSoft` dolgu, 1 pt `line` sınır | — |
-| Devreden görev | 1 pt uyarı çerçevesi ve "Geç" etiketi | `warning` |
+| Devreden görev | 1 pt uyarı çerçevesi ve "Devreden" etiketi | `warning` |
 | Biten | Metin ikincil renkte; "Bitti" etiketi | `secondaryText` |
 | Şimdi çizgisi | Yatay vurgu çizgisi ve saat rozeti | `accent`, rozet yazısı `onAccent` |
 
@@ -729,7 +732,7 @@ Mac'te parıltı yalnız ayrıntı sütununun üstündedir. iPad üç sütunda M
 |---|---|
 | Kontrastı Artır | KA renkleri; `rule` ve `line` iki kat güç; parıltı kalkar; hale kalkar, yerine 1 pt `line` sınır. |
 | Saydamlığı Azalt | Parıltı kalkar. |
-| Hareketi Azalt | Parıltı ve hale zaten durağandır. Hafta şeridinde gün değişimi canlandırma taşımaz. Graph oturmuş düzeni tek seferde gösterir. |
+| Hareketi Azalt | Parıltı ve hale zaten durağandır. Hafta şeridinde gün değişimi canlandırma taşımaz. Graph oturmuş düzeni tek seferde gösterir. Hedef halkası hareketsiz dolar; başarı bildirimi kaymadan görünür. |
 | Kalın Metin | Sistem yazısı ağırlığı artırır. Künye cümlesinde sayı ile bağlaç arasındaki ayrım renkle de sürer. |
 | Dynamic Type | [Büyük yazı](#büyük-yazı) bölümündedir. |
 | Renk Olmadan Ayırt Et | Devreden: işaret ve tarih metni. Zaman kartı çubuğu: metin etiketi. Graph: biçim. |
@@ -764,6 +767,9 @@ Parıltı bilgi taşımaz. Bu yüzden kalktığında hiçbir bilgi kaybolmaz.
 | Hızlı giriş: saat çipi ve öneri düğmesi | AX2 tavanı | AX2 boyutundan sonra büyümez. |
 | Sheet çubuğunun metin düğmeleri | AX2 tavanı | Çubuk sabit yükseklikte tek satırdır; sözcükler AX2 boyutundan sonra büyümez (`InkSheetButtonStyle`). Paylaşım formunun çubuğu aynı kurala uyar. |
 | Metin | AX1–AX5 | Sözcük ortasından bölünmez; 320 pt ekranda AX5'te de sözcük arasından sarar. |
+| Kanban sütun başlığı ve kartı, telefon | AX1–AX5 | Sütun adı satır kırar; sayı hapı adın altına iner. Kartta tarih proje çipinin altına geçer. |
+| Yıllık hedef grafiği | AX1–AX5 | Çubuk üstünde sayı yoktur; değeri dikey eksen verir. |
+| Doğum günü çipi | AX1–AX5 | Kapsül yerine 20 pt köşe kullanır; "Graph'ta göster" ile arası 8 pt'dir. |
 | Satırdan geniş tek sözcük | AX1–AX5 | Bölünmez, yazı küçülür: bölüm başlığında ve Kanban kartında en çok yarısına kadar. Küçülme ilk çizimde, tek yerleşim geçişinde olur (`InkWordFit`). |
 | Kart iç boşluğu | AX1–AX5 | En çok 22 pt olur: `accessibilityCardPaddingCeiling`. |
 | İşaret sütunu | AX1–AX5 | Metnin üstüne iner. |
@@ -822,8 +828,8 @@ Teşekkür anında rozet yaylanır ve `accent` ile `accentSoft` halkası açıl�
 |---|---|---|---|
 | olay | etkinlik, kayıt (olay yerine) | Event | Kullanıcının gün dosyasına yazdığı satır |
 | takvim etkinliği | olay | Calendar event | Cihaz takviminden okunan, kasaya yazılmayan öğe |
-| görev | iş, yapılacak (görev yerine) | Task | Kutulu satır: `- [ ]`. Katalogdaki "Açık işler" başlığı istisnadır. |
-| devreden | geciken, gecikmiş | Carried over | Bitişi geçmiş, açık görev. Zaman kartındaki etiketi "Geç"tir (Late). |
+| görev | iş, yapılacak (görev yerine) | Task | Kutulu satır: `- [ ]`. |
+| devreden | geciken, gecikmiş | Carried over | Bitişi geçmiş, açık görev. |
 | kart | yüzey, kutu (kart yerine) | Card | Bölümü taşıyan `surface` kap. Görev kutusu, simge kutusu ve yüzey katmanı ayrı adlardır. |
 | künye cümlesi | özet cümlesi, alt başlık | Summary line | Bugün'ün gün başlığının altındaki sayılı cümle |
 | künye çipi | içgörü çipi | (çipin kendi metni) | Künye cümlesinin altındaki 3 çip |
@@ -855,6 +861,8 @@ Teşekkür anında rozet yaylanır ve `accent` ile `accentSoft` halkası açıl�
 | zaman akışı | zaman çizelgesi (varlık ekranında) | Timeline | Varlık ekranında varlığın geçtiği olaylar ve günlük paragrafları, yeniden eskiye |
 | işaret sütunu | kenar boşluğu | (arayüzde yok) | Kart satırının solundaki 44 pt sütun: görev kutusu, hedef halkası, saat; `InkSpacing.gutter` |
 | bilgi bandı | uyarı çubuğu | (arayüzde yok) | Sayfanın üstünde durum ya da hata söyleyen bant; `InfoBand` |
+| başarı bildirimi | kutlama, ödül | (bildirimin kendi metni) | Bir eşik geçilince 4 saniye görünen kapsül; `SuccessBand` |
+| rekor | en iyi seri | Record | Bir hedefin en uzun zinciri; en az 7 gündür |
 
 ## İlgili belgeler
 

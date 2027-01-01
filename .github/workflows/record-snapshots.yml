@@ -25,12 +25,12 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Referanslar CI kapısıyla aynı Xcode'da çizilir.
       - name: Xcode
         uses: ./.github/actions/xcode
       - name: Paket önbelleği
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           # Betik -derivedDataPath .dd/snapshots kullanır; paketler orada durur.
           path: .dd/snapshots/SourcePackages
@@ -44,7 +44,7 @@ jobs:
           SNAPSHOT_TESTING_RECORD: failed
         run: sh .github/scripts/record-screen-snapshots.sh
       - name: Referans artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: screen-snapshot-references
           path: Tests/KenetTests/Snapshots/__Snapshots__
@@ -56,11 +56,11 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Xcode
         uses: ./.github/actions/xcode
       - name: Paket önbelleği
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .dd/snapshots/SourcePackages
           key: spm-xcode-ios-snapshots-${{ hashFiles('Packages/Core/Package.resolved', 'project.yml') }}
@@ -73,7 +73,7 @@ jobs:
           SNAPSHOT_TESTING_RECORD: failed
         run: sh .github/scripts/record-screen-snapshots.sh --pad
       - name: iPad referans artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pad-snapshot-references
           path: Tests/KenetTests/Snapshots/__Snapshots__/Pad*
@@ -88,11 +88,11 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Xcode
         uses: ./.github/actions/xcode
       - name: Paket önbelleği
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .dd/snapshots/SourcePackages
           key: spm-xcode-ios-snapshots-${{ hashFiles('Packages/Core/Package.resolved', 'project.yml') }}
@@ -110,7 +110,7 @@ jobs:
       - name: Duo referans artifact
         # Doğrulama düşse de yüklenir: kararsız vakanın çizimi incelenebilsin.
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: duo-snapshot-references
           # SnapshotTesting klasörü test DOSYASININ adıyla açar: ChromeSheetsDuoSnapshotTests,
@@ -125,11 +125,11 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Xcode
         uses: ./.github/actions/xcode
       - name: Paket önbelleği
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .dd/mac-snapshots/SourcePackages
           key: spm-xcode-mac-snapshots-${{ hashFiles('Packages/Core/Package.resolved', 'project.yml') }}
@@ -159,7 +159,7 @@ jobs:
           SNAPSHOT_TESTING_RECORD=never TEST_RUNNER_SNAPSHOT_TESTING_RECORD=never \
             xcodebuild test-without-building -project Kenet.xcodeproj -scheme Kenet_macOS -destination 'platform=macOS,arch=arm64' -derivedDataPath .dd/mac-snapshots $only CODE_SIGNING_ALLOWED=NO -quiet
       - name: Mac referans artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mac-snapshot-references
           # SnapshotTesting klasörü test DOSYASININ adıyla açar; Mac vakaları karma klasörlerde
@@ -182,7 +182,7 @@ jobs:
       pull-requests: write
     steps:
       # Sadece referans değişiklikleri dev üzerine uygulanır; kayıt dalının kodu PR'a girmez.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: dev
       - name: Mac referanslarını indir

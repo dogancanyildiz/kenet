@@ -534,7 +534,8 @@ struct WidgetSnapshotTests {
         #expect(snapshot(nil, nil).tap(for: open) == .open(.markGoal(id: id)))
         let cloud = snapshot(.icloud, "Documents/Kenet")
         #expect(cloud.tap(for: Self.goal("esneme", pending: false)) == .open(.today))
-        #expect(cloud.tap(for: Self.goal("su", pending: true, kind: .number)) == .open(.today))
+        let water = WidgetSnapshot.intentID(vaultID: "v", key: "su")
+        #expect(cloud.tap(for: Self.goal("su", pending: true, kind: .number)) == .open(.openGoal(id: water)))
     }
 
     /// A snapshot written before the vault's place was kept still reads; its taps open the app.
@@ -563,7 +564,108 @@ struct WidgetSnapshotTests {
 
         #expect(WidgetSnapshot.link(for: Self.goal("esneme", pending: true), vaultID: "abc") == mark)
         #expect(WidgetSnapshot.link(for: Self.goal("esneme", pending: false), vaultID: "abc") == .today)
-        #expect(WidgetSnapshot.link(for: Self.goal("su", pending: true, kind: .number), vaultID: "abc") == .today)
+        let open = WidgetLink.openGoal(id: "abc:su")
+        #expect(WidgetLink(url: open.url) == open)
+        #expect(WidgetLink(url: try #require(URL(string: "kenet-widget://goal?goal="))) == nil)
+        for pending in [true, false] {
+            #expect(
+                WidgetSnapshot.link(for: Self.goal("su", pending: pending, kind: .number), vaultID: "abc") == open)
+        }
+        // A widget drawn by the previous version keeps working.
+        #expect(WidgetLink(url: try #require(URL(string: "kenet-widget://today"))) == .today)
+        #expect(WidgetLink(url: try #require(URL(string: "kenet-widget://mark?goal=abc:esneme"))) == mark)
+        #expect(WidgetLink(url: try #require(URL(string: "kenet-widget://write"))) == .write)
+    }
+
+    /// A tap on a number goal opens it on Today once the app is unlocked, and writes nothing; a goal
+    /// deleted since, or a later tap, leaves Today alone.
+    @Test func widgetTapOpensTheNumberGoalAfterTheUnlock() async throws {
+        let context = try TaskTestContext(sample: true)
+        defer { context.clean() }
+        await context.start()
+        let store = context.store
+        var locked = true
+        let actions = IntentActions(store: store, permitsStart: { true }, isLocked: { locked })
+        let navigation = IntentNavigation()
+        var sheets = 0
+        navigation.sheetDepth = { sheets }
+        let handler = WidgetLinkHandler(actions: actions, navigation: navigation)
+        let water = try #require(try await store.goalDefinitions().first { $0.key == "su" })
+        let id = IntentGoal(definition: water, root: try #require(store.vaultURL)).id
+        let url = WidgetLink.openGoal(id: id).url
+
+        #expect(await handler.open(url))
+        #expect(navigation.todayRequest != nil && navigation.goalRequest == nil && handler.pendingGoal == id)
+        await handler.unlocked()
+        #expect(navigation.goalRequest == nil, "still locked")
+        locked = false
+        await handler.unlocked()
+        #expect(navigation.goalRequest == water && handler.pendingGoal == nil)
+        #expect(navigation.takeGoal() == water && navigation.goalRequest == nil)
+        #expect(!FileManager.default.fileExists(atPath: context.file.path))
+
+        // A locked tap replaced by another tap opens no goal.
+        locked = true
+        await handler.open(url)
+        await handler.open(WidgetLink.today.url)
+        locked = false
+        await handler.unlocked()
+        #expect(navigation.goalRequest == nil)
+
+        // An open editor: no route at all. Settings or Search closes by itself, unless a second
+        // sheet is over it. A shell swap can show the new sheet before the old one goes.
+        sheets = 1
+        let stays = navigation.todayRequest
+        await handler.open(url)
+        #expect(navigation.goalRequest == nil && navigation.todayRequest == stays)
+        let (old, new) = (UUID(), UUID())
+        navigation.shellSheets = [old]
+        navigation.shellSheets.insert(new)
+        navigation.shellSheets.remove(old)
+        await handler.open(url)
+        #expect(navigation.takeGoal() == water)
+        sheets = 2
+        let kept = navigation.todayRequest
+        await handler.open(url)
+        #expect(navigation.goalRequest == nil && navigation.todayRequest == kept)
+        // Its sheet never reported that it is gone: nothing is presented, so an editor counts again.
+        sheets = 0
+        await handler.open(url)
+        #expect(navigation.takeGoal() == water && navigation.shellSheets.isEmpty)
+
+        // The goal is gone: Today, no page.
+        try FileManager.default.removeItem(at: context.root.appendingPathComponent(water.id))
+        await store.refreshAndSettle()
+        let before = navigation.todayRequest
+        #expect(await handler.open(url))
+        #expect(navigation.todayRequest != before && navigation.goalRequest == nil)
+    }
+
+    /// The app locks while the vault answers: the goal waits for the unlock.
+    @Test func numberGoalWaitsWhenTheAppLocksDuringTheRead() async throws {
+        let context = try TaskTestContext(sample: true)
+        defer { context.clean() }
+        await context.start()
+        let store = context.store
+        // Open for the handler's first check and the read's own, locked from then on.
+        var openChecks = 2
+        let actions = IntentActions(
+            store: store, permitsStart: { true },
+            isLocked: {
+                openChecks -= 1
+                return openChecks < 0
+            })
+        let navigation = IntentNavigation()
+        navigation.sheetDepth = { 0 }
+        let handler = WidgetLinkHandler(actions: actions, navigation: navigation)
+        let water = try #require(try await store.goalDefinitions().first { $0.key == "su" })
+        let id = IntentGoal(definition: water, root: try #require(store.vaultURL)).id
+
+        await handler.open(WidgetLink.openGoal(id: id).url)
+        #expect(navigation.goalRequest == nil && handler.pendingGoal == id)
+        openChecks = .max
+        await handler.unlocked()
+        #expect(navigation.goalRequest == water && handler.pendingGoal == nil)
     }
 
     /// A tap on an open yes/no goal opens Today and marks it through the App Intent path; a tap

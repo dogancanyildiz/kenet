@@ -26,7 +26,7 @@ Kasa biçiminin kuralları [Kasa biçimi](vault-format.md) belgesindedir. Bu bel
 | `description` taşıyan kümeler | `summaries/`, `rename/`, `import/`, `recognition/<ad>/entities.json`; `goal-chain/cases.json` içinde 1 vaka |
 | `description` alanı eklenemeyen küme | `parse/`, `write/`, `merge/`: belge aileyi kümenin tablosunda anlatır. |
 
-Rastgele testler (`MergeRandomTests`, `IncrementalRandomTests`, `FrontmatterRandomTests`) ve `FixtureLoaderTests` kümeye bağlı değildir; tabloda yoktur.
+Rastgele testler (`*RandomTests` ve `RandomInputTests`; örnek: `MergeRandomTests`, `IncrementalRandomTests`, `FrontmatterRandomTests`) ve `FixtureLoaderTests` kümeye bağlı değildir; tabloda yoktur.
 
 ## Genel kurallar
 
@@ -412,9 +412,11 @@ Bu kümeye yalnız korunacak bir bayt özelliği taşıyan dosya koy.
 | `lines` | `due`, `start`, `priority`, `project` | `line`, alanın anahtarında değer, isteğe bağlı `id` | Görev alanını yazar ya da siler |
 | `lines` | `recurrence` | `line`, `rule` (kural ya da `null`), isteğe bağlı `id` | `🔁` alanını yazar ya da siler |
 | `lines` | `complete-recurring` | `line`, `id`, `completionDate` | Tekrarlayan görevi tamamlar ve sonraki görevi ekler |
-| `lines` | `stale-delete`, `stale-text` | `replacement` | `replacement` içindeki Markdown belgeye eski bloğu uygulamayı dener |
+| `lines` | `identifier` | `line`, `id` | Bloğun kimliğini değiştirir |
+| `lines` | `stale-delete`, `stale-text` | `line`, `text`, `replacement` | `replacement` içindeki Markdown belgeye eski bloğu uygulamayı dener |
 | `lines` | `wrong-status`, `wrong-time` | `line` | Yanlış türden hedefi sınar |
-| `lines` | `stale` | `line` | Hedef okunduktan sonra metni `Su` yapar ve eski hedefle düzenlemeyi dener |
+| `lines` | `stale` | `line`, `text` | Hedef okunduktan sonra metni `Su` yapar; sonra eski hedefle metni `text` yapmayı dener |
+| `relation` | yok | `target`, `label`, `remove`, `error`; isteğe bağlı `source`, `extraFiles` | Yalnız `relations/` örnekleri. `source` kasadaki kaynak dosyadır; `extraFiles` kasaya dosya ekler; `error` Swift hata adıdır (`invalidTarget`) |
 | `mention` | yok | `vault`, `file`, `entity`, `line`, `byteRange`, `spelling` | Tek bir bağlanmamış anmayı bağlantıya çevirir |
 
 ```json
@@ -811,6 +813,7 @@ Kural kaynağı: [Tekrarlayan görevler](vault-format.md#tekrarlayan-görevler),
 | `series.json` | `logs[].value` | `"nan"`, `"inf"` ve `"-inf"` dizgileri bu sayıları gösterir; JSON NaN taşımaz. |
 | `writes/cases.json` | `day`, `key`, `value` | Gün, hedef anahtarı, değer (boolean, sayı ya da `null`) |
 | `writes/cases.json` | `input`, `expected` | Aynı klasördeki Markdown yolları; eksik girdi için `input` `null` |
+| `writes/cases.json` | `error` | İsteğe bağlı: beklenen hata. Tek değer `notAMapping`; `goals` alanı eşlem değilse yazıcı reddeder ve dosya değişmez. |
 | `creation/cases.json` | `input`, `expected`, `name`, `period`, `kind` | İsteğe bağlı `target` ve `unit`; kilometre taşı vakası `target` taşımaz. |
 
 **Tablo, vaka ailelerini verir. Bu dosyalarda `description` yoktur; `id` vakayı adlandırır.**
@@ -826,7 +829,8 @@ Kural kaynağı: [Tekrarlayan görevler](vault-format.md#tekrarlayan-görevler),
 | `cases.json`, uç tarih | Çok eski tek kayıt; geçmişte kalan af almış en uzun seri; yaz saati gün sınırı; yıl ve artık gün sınırı |
 | `series.json`, `daily` | Boş, seyrek ve dolu seri; görünür aralıktan önceye uzanan 7 günlük pencere; üç kayıt eşiği; çizgi kırılması; eşit hedef; son, gelecek ve türü uymayan kayıt; negatif ve NaN; sıfır; eşit tepede en yeni gün |
 | `series.json`, `periods` | Her iki dönemde boş, süren dönem sınırı ve dolu veri; haftada pazartesi ve pazar; yılda yıl geçişi, ilk kova ve bugün; haftalıkta negatif ve NaN; özel dönem sayısı; grafik gösterilmeyen türlerde `expected: null` |
-| `writes/` | Örnek kasanın 31 kaydı ve Spor, Kitap, Su tanımları korunur. Spor 14 ve 21 Eylül 2026 haftalarında üçer günle başarılıdır. `milestone-*` kilometre taşının tamamlanmasını ve geri alınmasını sınar. |
+| `vaults/sample/`, hedefler | Kasa 31 hedef kaydı ve Spor, Kitap, Su tanımlarını taşır (`GoalQueryTests`). Spor 14 ve 21 Eylül 2026 haftalarında üçer günle başarılıdır. |
+| `writes/` | Mevcut değeri değiştirme, silme, eşlem oluşturma, karışık satır sonu ve BOM; ham, skaler, liste ve boş `goals` alanı (`notAMapping`). `milestone-*` kilometre taşının tamamlanmasını sınar. |
 | `creation/` | Her `*-expected.md` yeni hedef dosyasının tam baytlarıdır ve bir vakaya bağlıdır. |
 
 | Konu | Kural ya da denetim |
@@ -863,6 +867,9 @@ Kural kaynağı: [Hedef dosyası](vault-format.md#hedef-dosyası), [Zincir](arch
 | `on-this-day.json` | `vaults/history/` | Bu gün geçmişte |
 | `period-rhythm.json` | `vaults/rhythm/` | Yıl dönemi, aynı tarihe kadar karşılaştırma, ritim birimleri, ilk kez geçenler, boş dönemde açık görevler |
 | `year-writing.json` | `vaults/rhythm/` ve satır içi | Özetler'in yazılan günler haritası |
+| `important-dates.json` | `vaults/anniversaries/` | Önemli tarihler |
+| `weekday-distribution.json` | `vaults/rhythm/` ve satır içi | Haftanın günlerine göre yazma oranı |
+| `weekly-rhythm.json` | `vaults/rhythm/` ve satır içi | Haftalık incelemenin kısa ritmi |
 | `task-flow.json` | yok | Açık görev eğrisi: birim sonu envanteri, başlangıç, bitiş ve en yüksek birim |
 | `entity-density.json` | yok | 12 takvim ayı çubuğu ve 90 günlük şerit hesabı |
 
@@ -958,7 +965,7 @@ Bir kasa değişirse ötekinde aynı değişikliği yap. Turun seçtiği satırl
 | `placeholder` | Gün, kişi, hedef ve kök klasördeki not için indirilmemiş yer tutucular; bildirilmeyen `.app/.types.json.icloud`. Bir gün hem yer tutucusunu hem yerel özgün dosyasını taşır. Diğer dosyalar sıradan gizli Markdown ve kişi yeniden adlandırma kaynağıdır. | Uygulama oluşturma ya da taşıma işlemini reddedince tüm kasa ve SQLite baytları aynı kalır. |
 | `placeholder`, dosyalar | `expected.json` bekleyen ve indekslenen yolları tanımlar; bekleyen liste indirme isteğinin de beklentisidir. `names.json` düşman adlar, boşluk ve NFD baytlarını koruyan saf ad eşlemesidir. | Uygulama testleri kasayı iCloud kasası, yerel kasa ve seçilen klasör olarak açar. |
 | `nfd-names` | `people/Baran Tunç.md` ve `places/Çınaraltı Kafe.md` adı ve takma adı NFD baytlarıyla yazar. `diary/2026-10-01.md` 3 bağlantı taşır: NFD `[[Baran Tunç]]`, NFD ve küçük harfli `[[places/çınaraltı kafe]]`, NFC `[[Baran Tunç]]`. | Ayrışmış yazım indekste birleşik (NFC) karşılaştırma anahtarına döner. |
-| `nfd-names`, test | Git ayrışmış adları birleştirir; test her yol parçasını NFD ile geçici kasada kurar ve baytları karşılaştırır (Swift `==` NFC ile NFD'yi eşit sayar). Diskteki ad NFD kalır; silinip geri eklenen kişinin gelen bağlantıları yeniden çözülür. | Diskteki ad NFD kalır. |
+| `nfd-names`, test | Git ayrışmış adları birleştirir; test her yol parçasını NFD ile geçici kasada kurar ve baytları karşılaştırır (Swift `==` NFC ile NFD'yi eşit sayar). Silinip geri eklenen kişinin gelen bağlantıları yeniden çözülür. | Diskteki ad NFD kalır. |
 | `turkce-buyuk-harf` | `Deniz`, `Işık` (takma ad `Irmak`), `Ian` ve `İstanbul` varlıkları; `diary/2026-10-05.md` büyük ve küçük harfli elle yazılmış bağlantılar ile düz yazımlar taşır. | [Ad karşılaştırma anahtarı](vault-format.md#adlar-ve-karşılaştırma) ve ad çakışması denetimi |
 | `turkce-buyuk-harf`, test | Ad çakışması iki okumayı sınar: Türkçe anahtar (`DENİZ`, `ışık`, `istanbul`) ve varsayılan küçük harf eşlemesi (`ian`, `.SELIN KAYA.md.icloud`). Her oluşturma ve yeniden adlandırma kasanın ayrı kopyasında çalışır. | Reddedilen işlem kasanın baytlarını değiştirmez. Eski şema sürümlü, eski anahtarlı indeks açılışta silinir. |
 
@@ -1052,4 +1059,4 @@ Kural kaynağı: [Eski adlar ve geçiş](vault-format.md#eski-adlar-ve-geçiş).
 - [Kasa biçimi](vault-format.md): ayrıştırıcı ve yazıcı kuralları.
 - [Mimari](architecture.md): Core modülleri.
 - [Geliştirme](development.md): test katmanları ve CI.
-- [Ekranlar](screens.md): özet sayılarının tanımı.
+- [Ekranlar](screens.md): Özetler ekranının öğeleri; sayıların tanımı [Mimari](architecture.md#özetler) belgesindedir.

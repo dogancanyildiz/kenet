@@ -50,6 +50,7 @@ struct DayView: View {
     /// A goal page pushed from the strip, on this page's stack (the Today tab's on iPhone, the
     /// detail column's on the Mac).
     @State var goalDestination: GoalDetailRoute?
+    @State var showsGoalCreation = false
     /// Whether the day's own graph has a node besides the day, as of the day it was queried for.
     @State var dayGraph: (date: CalendarDate, isOffered: Bool)?
     @State var showsDayGraph = false
@@ -72,6 +73,8 @@ struct DayView: View {
     @State var writtenDays: Set<Date> = []
     @State var weekEventCounts: [Date: Int] = [:]
     @State var insightChips: [TodayInsightChip] = []
+    /// ``IndexStore/isReturning(on:)``: the summary line invites after days without a record.
+    @State private var invitesReturn = false
     @State var chipEntityDestination: EntitySummary?
     @State var isHeaderCompact = false
     /// Visible scroll height between the top safe area and the bottom chrome (fold budget).
@@ -135,7 +138,7 @@ struct DayView: View {
             isTasksExpanded: isTasksExpanded, foldsOpenTasks: foldsOpenTasks,
             foldViewportHeight: viewportHeight,
             calendarEventCount: calendar.events(on: date).count,
-            greeting: greeting)
+            greeting: greeting, invitesReturn: isToday && invitesReturn)
     }
 
     var body: some View {
@@ -323,6 +326,8 @@ struct DayView: View {
                 store: store, goal: route.goal, day: LocalDay.today(at: clockNow()),
                 focusesAmount: route.focusesAmount, amountDay: route.amountDay
             )
+            // Another goal over an open page is a new page (the chain widget).
+            .id(route)
             .modifier(DayBackTitle(title: isToday ? nil : backTitle))
         }
         .navigationDestination(item: $weekDestination) { day in
@@ -342,6 +347,9 @@ struct DayView: View {
         }
         .onAppear { isVisible = true }
         .onDisappear { isVisible = false }
+        .sheet(isPresented: $showsGoalCreation) {
+            NavigationStack { GoalCreationView(store: store) }
+        }
         .sheet(isPresented: diaryPresented) {
             NavigationStack { DiaryView(store: store, date: date) }
         }
@@ -349,14 +357,14 @@ struct DayView: View {
             NavigationStack {
                 CloseDayView(
                     store: store, today: date, tasks: tasksModel.rows ?? [],
-                    goals: goalModels.model(store: store, day: date), step: route.step,
-                    summary: CloseDaySummary(
-                        events: presented.eventCount,
-                        completedTasks: presented.completedTaskCount,
-                        remainingTasks: presented.closeDayTaskCount))
+                    goals: goalModels.model(store: store, day: date), day: day, step: route.step
+                )
+                .successBand(store.success)
             }
             .inkAdaptiveFormPresentation()
         }
+        .onChange(of: intentNavigation?.goalRequest, initial: true) { openRequestedGoal() }
+        .onChange(of: intentNavigation?.shellSheets) { openRequestedGoal() }
         .onChange(of: notifications.navigationRequest?.id, initial: true) { openCloseDayFromReminder() }
         .onChange(of: store.lastUpdated == nil) { openCloseDayFromReminder() }
         .onChange(of: tasksModel.isCurrent) { openCloseDayFromReminder() }
@@ -460,6 +468,9 @@ struct DayView: View {
             insightChips = []
             return
         }
+        let returning = (try? await store.isReturning(on: date)) ?? false
+        guard !Task.isCancelled else { return }
+        invitesReturn = returning
 
         let yesterday = date.addingDays(-1)
         var yesterdayCount = 0
@@ -496,6 +507,24 @@ struct DayView: View {
             CloseDayReminder.claim(notifications.navigationRequest?.closeDayRequestID)
         else { return }
         closeDayRoute = CloseDayRoute(step: .diary)
+    }
+
+    /// The chain widget's number goal: its page over Today, whatever page was there, once Settings
+    /// or Search is gone. The page already open keeps what is typed and only takes the focus,
+    /// through the shell; a new page takes it from its route, as the shell's request could reach
+    /// the same goal's page in another tab first.
+    private func openRequestedGoal() {
+        guard isToday, let intentNavigation, intentNavigation.shellSheets.isEmpty,
+            intentNavigation.goalRequest != nil, let goal = intentNavigation.takeGoal()
+        else { return }
+        weekDestination = nil
+        chipEntityDestination = nil
+        showsDayGraph = false
+        if let navigation, goalDestination?.goal.id == goal.id {
+            navigation.goalAmountRequest = goal.id
+        } else {
+            goalDestination = GoalDetailRoute(goal: goal, focusesAmount: true)
+        }
     }
 
     /// The back item of a page pushed from this past day: "17 Eyl" (drawing).
@@ -544,27 +573,27 @@ struct DayView: View {
             deskPlan: TodayDeskPlan, onThisDay: OnThisDay?, isFolded: Bool
         ) -> TodayDeskPanelSections {
             let goals = loadedGoals?.day == date ? loadedGoals : nil
+            let closeDay = day.flatMap {
+                CloseDayEntry.resolve(isToday: true, presentation: presented, day: $0, goals: goalModel)
+            }
             return TodayDeskPanelSections(
                 store: store, plan: deskPlan, day: date, goals: goals?.goals ?? [],
                 statuses: goals.map { goalModel.shownStatuses($0.statuses) } ?? [:],
+                goalModel: goalModel, tasksModel: tasksModel,
                 onThisDay: onThisDay,
-                closeDayLabel: deskCloseDayLabel(presented: presented, goalModel: goalModel, day: day),
-                onCloseDay: { closeDayRoute = CloseDayRoute(step: .tasks) },
+                closeDayLabel: closeDay.map { deskCloseDayLabel($0, presented: presented) },
+                closeDaySymbol: closeDay == .dayDone ? "checkmark.circle.fill" : "moon.fill",
+                onCloseDay: { if let closeDay { closeDayRoute = CloseDayRoute(step: closeDay.step) } },
                 onOpenGoal: { goalDestination = GoalDetailRoute(goal: $0) },
+                onEnterAmount: { goalDestination = GoalDetailRoute(goal: $0, focusesAmount: true) },
                 sections: TodayDeskPlan.panelSections(isFolded: isFolded),
                 showsHeader: !isFolded)
         }
 
-        /// The panel's "Günü kapat" label, offered as the inline entry would be.
-        func deskCloseDayLabel(
-            presented: TodayPresentation, goalModel: GoalDayModel, day: DaySummary?
-        ) -> String? {
-            guard let day, goalModel.hasLoaded,
-                CloseDayEntry.isOffered(
-                    isToday: true, presentation: presented, hasDiary: CloseDayEntry.hasDiary(day))
-            else { return nil }
+        /// The panel button's label: the inline row's title, with the number of open tasks.
+        func deskCloseDayLabel(_ entry: CloseDayEntry, presented: TodayPresentation) -> String {
             let count = presented.closeDayTaskCount
-            let title = PresentationLocalization.string(localized: "Günü kapat", locale: locale)
+            let title = entry.title(locale: locale)
             if count > 0 {
                 return title + " · " + PresentationLocalization.string(localized: "\(count) görev", locale: locale)
             }
@@ -573,17 +602,22 @@ struct DayView: View {
     #endif
 
     /// A small accent row with a chevron under a full-width rule (the drawing's `--line`, 1 pt).
-    var closeDayEntry: some View {
+    func closeDayRow(_ entry: CloseDayEntry) -> some View {
         VStack(spacing: 4) {
             Rectangle()
                 .fill(Color.ink.line)
                 .frame(height: InkStroke.rule)
                 .accessibilityHidden(true)
             Button {
-                closeDayRoute = CloseDayRoute(step: .tasks)
+                closeDayRoute = CloseDayRoute(step: entry.step)
             } label: {
                 HStack {
-                    Text("Günü kapat")
+                    if entry == .dayDone {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(Color.ink.accent)
+                            .accessibilityHidden(true)
+                    }
+                    Text(verbatim: entry.title(locale: locale))
                         .font(.ink.section)
                         .foregroundStyle(Color.ink.accent)
                     Spacer(minLength: 0)

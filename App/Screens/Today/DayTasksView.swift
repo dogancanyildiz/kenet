@@ -20,7 +20,7 @@ struct DayTasksView: View {
 
     var body: some View {
         let rows = deskPlan?.dayListTaskRows(presentation.rows) ?? presentation.rows
-        let carriedIDs = Set(presentation.carriedOverTasks.map(\.id))
+        let carriedIDs = Set(presentation.carriedOver.map(\.id))
         if !rows.isEmpty {
             VStack(alignment: .leading, spacing: InkSpacing.row) {
                 SectionHeader(
@@ -33,7 +33,7 @@ struct DayTasksView: View {
                             localized: "\(presentation.remainingTaskCount) kaldı",
                             bundle: PresentationLocalization.bundle(locale), locale: locale)
                 )
-                .modifier(carriedOverCommands)
+                .modifier(carriedOverCommands())
                 InkCard(padded: true) {
                     if let error = model.errorText {
                         InfoBand(kind: .error, verbatim: error)
@@ -69,7 +69,7 @@ struct DayTasksView: View {
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel(text)
-                            .modifier(carriedOverCommands)
+                            .modifier(carriedOverCommands())
                         case .moreTasksDisclosure(let text):
                             Button(action: onExpandTasks) {
                                 // Only carried-over tasks behind the fold: same words and tint as
@@ -88,6 +88,7 @@ struct DayTasksView: View {
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel(text)
+                            .modifier(carriedOverCommands(on: presentation.hiddenOpenTasksAreCarriedOver))
                         case .completedDisclosure(let text):
                             Button(action: onExpandCompleted) {
                                 Text(verbatim: text)
@@ -110,9 +111,9 @@ struct DayTasksView: View {
     }
 
     /// Full carried-over list, including tasks folded behind the disclosure.
-    private var carriedOverCommands: MoveCarriedOverCommands {
+    private func carriedOverCommands(on isCarriedOverRow: Bool = true) -> MoveCarriedOverCommands {
         MoveCarriedOverCommands(
-            enabled: isToday && !model.groups.overdue.isEmpty, isBusy: isMovingCarriedOver,
+            enabled: isCarriedOverRow && isToday && !model.groups.overdue.isEmpty, isBusy: isMovingCarriedOver,
             move: moveCarriedOver)
     }
 

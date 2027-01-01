@@ -11,14 +11,14 @@
 
 | Konu | Değer |
 |---|---|
-| Son güncelleme | `2026-12-30` |
+| Son güncelleme | `2027-01-01` |
 | Aktif aşama | Yayın sonrası `1.0.x`: Düzeltmeler |
 | Aktif aşamanın işi | "1.0.x: Düzeltmeler" tablosu ve "Yayına kalanlar" tablosunun açık "İyi olur" satırları |
 | Birlikte yürüyen | Aşama 8 ve 11'in Şart kutuları Y6, Y7, Y10 kapandı (`2026-12-08`). Y8 yayın sonrası. |
 | Kod işi biten aşamalar | 0–7, 9, 10, 12, 14–17 |
-| Sürüm | `v1.0.1` `main` dalındadır (`2026-12-16`, #442). `v1.0.0` `main`'e `2026-12-07` çıktı. |
-| Mağaza durumu | iOS `1.0.1` yayında (`2026-12-16`). Mac `1.0.1` yayında (`2026-12-23`). 3 destek ürünü onaylı (`2026-12-17`). |
-| Kullanıcıda bekleyen | `1.1.0` cihaz denemesi (TestFlight); Karar: Y15 onayı |
+| Sürüm | `v1.1.0` `main` dalındadır (`2027-01-01`, #470). `v1.0.1` `main`'e `2026-12-16` (#442), `v1.0.0` `main`'e `2026-12-07` çıktı. |
+| Mağaza durumu | iOS `1.0.1` yayında (`2026-12-16`). Mac `1.0.1` yayında (`2026-12-23`). `1.1.0` iki platformda incelemede (`2027-01-01`). 3 destek ürünü onaylı (`2026-12-17`). |
+| Kullanıcıda bekleyen | Karar: Y15 onayı; `1.1.0` onaylanınca elle yayın |
 | Dağıtım kanalı | `main` App Store; `dev` TestFlight. Kullanıcı `2026-11-23` teyit etti. |
 | Mağaza yükleme | `testflight.sh --store` `main`'den yükler (#434). iOS ve Mac birlikte, elle yayına girer. CD (Y29) açık. |
 
@@ -160,7 +160,7 @@ Biten parçalar "Tamamlanan aşamalar" tablosundadır. Biten maddelerin cihaz de
 | Sürüm | Odak | Koşul |
 |---|---|---|
 | `1.0.x` | Saha düzeltmeleri ve eşitleme sağlamlığı. `1.0.1` `main`'de: #440, #441. | İlk kullanıcı geri bildirimi |
-| `1.1` | Başarı akışı, kısalan gün kapatma, çakışma kopyası silme, büyük yazı ve iPad düzeltmeleri | Cihaz denemesi |
+| `1.1` | Başarı akışı, kısalan gün kapatma, çakışma kopyası silme, büyük yazı ve iPad düzeltmeleri. `main`'de: #470. | Mağaza onayı |
 | `1.2` | Mac, Duo, otomasyon | Runner imajında Xcode 27 |
 | `1.3` ve sonrası | Karar bekleyen temalar | Her tema ayrı karar ister |
 

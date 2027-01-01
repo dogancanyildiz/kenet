@@ -27,8 +27,8 @@ Kenet, kişiler, konumlar ve olaylar üzerine kurulu bir kişisel günlük uygul
 
 | Konu | Durum |
 |---|---|
-| Son sürüm | `v1.0.1`, `main` dalında (2026-12-16) |
-| App Store | iPhone ve iPad `1.0.1` yayında (2026-12-16); Mac `1.0.1` yayında (2026-12-23) |
+| Son sürüm | `v1.1.0`, `main` dalında (2027-01-01) |
+| App Store | iPhone ve iPad `1.0.1` yayında (2026-12-16); Mac `1.0.1` yayında (2026-12-23); `1.1.0` incelemede (2027-01-01) |
 | Test dağıtımı | TestFlight dahili test; iPhone, iPad ve Mac |
 | Aktif aşama | [Yol haritasına](docs/roadmap.md) bak |
 
